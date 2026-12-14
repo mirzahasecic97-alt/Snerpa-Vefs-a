@@ -118,9 +118,9 @@
       <div class="lp-label">Svona virkar þetta</div>
       <h2 class="lp-h2">Fjögur einföld skref</h2>
       <div class="lp-steps">
-      <div class="lp-step"><h3>Skráðu þig hér að neðan</h3><p>Það tekur eina mínútu. Engin greiðsla núna.</p></div>
-      <div class="lp-step"><h3>Við staðfestum plássið</h3><p>Plássið er takmarkað. Við höfum samband og staðfestum skráninguna.</p></div>
-      <div class="lp-step is-hl"><h3>Greiðsla viku fyrir fyrstu æfingu</h3><p>Við sendum þér greiðsluleiðbeiningar viku áður en fyrstu æfingar hefjast.</p></div>
+      <div class="lp-step"><h3>Svaraðu nokkrum spurningum</h3><p>Það tekur hálfa mínútu. Engin greiðsla hér.</p></div>
+      <div class="lp-step"><h3>Gakktu frá skráningunni</h3><p>Við sendum þig beint áfram og þú lýkur skráningu í greiðsluvef Straums.</p></div>
+      <div class="lp-step is-hl"><h3>Greiðsla viku fyrir fyrstu æfingu</h3><p>Greiðsla fer fram viku áður en fyrstu æfingar hefjast.</p></div>
       <div class="lp-step"><h3>Mættu á fyrstu æfingu</h3><p>Allt klárt, þú þarft bara að mæta.</p></div>
       </div>
     </div>
@@ -132,68 +132,19 @@
         <div>
           <div class="lp-label">Skráning</div>
           <h2 class="lp-h2">Taktu frá pláss áður en það fyllist</h2>
-          <p class="lp-sub">Fylltu út formið. Engin greiðsla núna. Við höfum samband, staðfestum plássið og greiðsla fer fram viku áður en æfingar hefjast.</p>
+          <p class="lp-sub">Svaraðu nokkrum stuttum spurningum og við sendum þig beint í skráninguna. Plássið er takmarkað.</p>
           <p class="lp-sub" style="color:var(--yellow);font-weight:700">Skráning er opin, plássið er takmarkað.</p>
         </div>
         <div class="lp-card">
-          <div id="skraning-box">
-            <div class="lp-form-head">
-              <h3>Taktu frá pláss</h3>
-              <span class="lp-badge"><span class="lp-dot"></span>Takmarkað pláss</span>
+          <div class="fn" id="funnel">
+            <div class="fn-top">
+              <div class="fn-bar" role="progressbar" aria-label="Framvinda" aria-valuemin="0" aria-valuemax="100"><i id="fn-prog"></i></div>
+              <button type="button" class="fn-back" id="fn-back" hidden>&larr; Til baka</button>
             </div>
-            <form id="skraning-form" action="https://formspree.io/f/xppaojrk" method="POST">
-              <input type="hidden" name="_subject" value="Snerpa - SKRÁNING 60+ (lendingarsíða)">
-              <input class="lp-hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <div class="lp-two">
-              <div class="form-field">
-                <label for="f-name">Nafn</label>
-                <input id="f-name" type="text" name="name" autocomplete="name" required>
-              </div>
-              <div class="form-field">
-                <label for="f-kt">Kennitala</label>
-                <input id="f-kt" type="text" inputmode="numeric" name="kennitala" placeholder="XXXXXX-XXXX" autocomplete="off" required>
-              </div>
-            </div>
-            <div class="lp-two">
-              <div class="form-field">
-                <label for="f-group">Tími</label>
-                <select id="f-group" name="timi" data-endpoint-select>
-              <option value="kl. 10:00" data-endpoint="https://formspree.io/f/xppaojrk">kl. 10:00</option>
-              <option value="kl. 11:00" data-endpoint="https://formspree.io/f/xkjwpvby">kl. 11:00</option>
-                </select>
-              </div>
-              <div class="form-field">
-                <label for="f-day">Dagar</label>
-                <select id="f-day" name="dagar">
-                  <option value="Þriðjudagar og fimmtudagar">Þriðjudagar og fimmtudagar</option>
-                  <option value="Aðeins þriðjudagar">Aðeins þriðjudagar</option>
-                  <option value="Aðeins fimmtudagar">Aðeins fimmtudagar</option>
-                </select>
-              </div>
-            </div>
-            <label class="lp-check"><input type="checkbox" name="hjonatilbod" value="Já, hjónatilboð"> <span>Við erum tvö og viljum hjónatilboð</span></label>
-              <div class="lp-two">
-                <div class="form-field">
-                  <label for="f-email">Netfang</label>
-                  <input id="f-email" type="email" inputmode="email" name="email" autocomplete="email" required>
-                </div>
-                <div class="form-field">
-                  <label for="f-tel">Sími</label>
-                  <input id="f-tel" type="tel" inputmode="tel" name="tel" autocomplete="tel" required>
-                </div>
-              </div>
-              <div class="lp-pay"><span>&#9201;</span><span><b>Engin greiðsla núna.</b> Greiðsla fer fram viku áður en fyrstu æfingar hefjast.</span></div>
-              <button class="lp-btn lp-btn-block" type="submit">Taktu frá pláss</button>
-              <p class="form-status" data-form-status hidden></p>
-              <p class="lp-fine">Með því að senda inn formið samþykkir þú að við notum upplýsingarnar til að hafa samband við þig vegna skráningarinnar. Sjá <a href="/personuvernd">persónuverndarstefnu</a>.</p>
-            </form>
+            <div id="fn-stage" aria-live="polite"></div>
+            <noscript><p class="lp-fine">Kveiktu á JavaScript eða veldu hóp hér:</p><ul><li><a href="https://straumur.repeat.is/repeat_checkout/934f1f30-b8af-4a5a-8cfb-a5b3abd59e94/?products.0.uuid=56c9b8dd-d981-451f-99b7-11e7e4545181&products.0.quantity=1&currency=ISK&language=is&interval_type=MONTH&interval_count=1">solo-10</a></li><li><a href="https://straumur.repeat.is/repeat_checkout/934f1f30-b8af-4a5a-8cfb-a5b3abd59e94/?products.0.uuid=39fff986-21a0-4e0d-800a-8d4e2b4b1aaf&products.0.quantity=1&currency=ISK&language=is&interval_type=MONTH&interval_count=1">solo-11</a></li><li><a href="https://repeat.is/repeat_checkout/934f1f30-b8af-4a5a-8cfb-a5b3abd59e94/?products.0.uuid=cebd4b64-f68f-4013-88cb-413fb7e7a0f8&products.0.quantity=1&currency=ISK&language=is&interval_type=MONTH&interval_count=1">pair-10</a></li><li><a href="https://repeat.is/repeat_checkout/934f1f30-b8af-4a5a-8cfb-a5b3abd59e94/?products.0.uuid=09f4c772-cbcc-4cf9-b6aa-a08525d6cfe5&products.0.quantity=1&currency=ISK&language=is&interval_type=MONTH&interval_count=1">pair-11</a></li></ul></noscript>
           </div>
-          <div id="skraning-done" class="lp-success" hidden>
-            <div class="tick"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
-            <div class="big">Takk fyrir, við höfum móttekið skráninguna.</div>
-            <p>Við höfum samband fljótlega og staðfestum plássið. Greiðsla fer fram viku áður en fyrstu æfingar hefjast, við sendum þér leiðbeiningar þá.</p>
-            <p>Spurningar? Sendu okkur línu á <a href="mailto:info@snerpacoaching.is" style="color:#161616;text-decoration:underline">info@snerpacoaching.is</a>.</p>
-          </div>
+          <script type="application/json" id="fn-config">{"kind": "adult", "platform": "Straumur", "subject": "Snerpa - SKRÁNING 60+ (lendingarsíða)", "price": "19.990 kr á mánuði", "hint": "Þú gengur frá kennitölu og greiðslu á næstu síðu.", "urls": {"solo-10": "https://straumur.repeat.is/repeat_checkout/934f1f30-b8af-4a5a-8cfb-a5b3abd59e94/?products.0.uuid=56c9b8dd-d981-451f-99b7-11e7e4545181&products.0.quantity=1&currency=ISK&language=is&interval_type=MONTH&interval_count=1", "solo-11": "https://straumur.repeat.is/repeat_checkout/934f1f30-b8af-4a5a-8cfb-a5b3abd59e94/?products.0.uuid=39fff986-21a0-4e0d-800a-8d4e2b4b1aaf&products.0.quantity=1&currency=ISK&language=is&interval_type=MONTH&interval_count=1", "pair-10": "https://repeat.is/repeat_checkout/934f1f30-b8af-4a5a-8cfb-a5b3abd59e94/?products.0.uuid=cebd4b64-f68f-4013-88cb-413fb7e7a0f8&products.0.quantity=1&currency=ISK&language=is&interval_type=MONTH&interval_count=1", "pair-11": "https://repeat.is/repeat_checkout/934f1f30-b8af-4a5a-8cfb-a5b3abd59e94/?products.0.uuid=09f4c772-cbcc-4cf9-b6aa-a08525d6cfe5&products.0.quantity=1&currency=ISK&language=is&interval_type=MONTH&interval_count=1"}, "endpoint_by_time": {"10": "https://formspree.io/f/xppaojrk", "11": "https://formspree.io/f/xkjwpvby"}, "steps": [{"id": "who", "title": "Hver ætlar að æfa?", "options": [{"label": "Bara ég", "value": "solo"}, {"label": "Við hjónin saman (hjónatilboð)", "value": "pair"}]}, {"id": "time", "title": "Hvaða tími hentar best?", "sub": "Þriðjudaga og fimmtudaga í Studio Iðu.", "options": [{"label": "Kl. 10:00", "value": "10"}, {"label": "Kl. 11:00", "value": "11"}]}, {"id": "contact", "title": "Hvert sendum við upplýsingar?", "name_label": "Nafn"}], "key": "{who}-{time}"}</script>
         </div>
       </div>
     </div>

@@ -206,3 +206,38 @@ body.lp { background: var(--black); color: var(--white); }
   .lp-marquee-track, .lp-dot { animation: none; }
   .lp-btn, .lp-sticky { transition: none; }
 }
+
+/* ---------- Skráningartrekt (ein spurning í einu) ---------- */
+.fn-top { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; min-height: 28px; }
+.fn-bar { flex: 1; height: 8px; border-radius: 99px; background: #ececdf; overflow: hidden; }
+.fn-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--black); transition: width .45s cubic-bezier(.2,.8,.2,1); }
+.fn-back { flex: none; border: 0; background: none; padding: 6px 2px; font: 700 14px/1 var(--font); color: rgba(0,0,0,.6); cursor: pointer; }
+.fn-back:hover { color: var(--black); }
+#fn-stage { min-height: 330px; }
+.fn-step { animation: fn-in .38s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes fn-in { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+.fn-count { font: 800 12px/1 var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--yellow-deep); margin-bottom: 12px; }
+.fn-title { font: 800 clamp(26px, 6.4vw, 34px)/1.12 var(--font); letter-spacing: -.025em; color: var(--black); }
+.fn-sub { margin-top: 10px; font: 500 16px/1.55 var(--font); color: rgba(0,0,0,.62); }
+.fn-opts { display: grid; gap: 12px; margin-top: 24px; }
+.fn-opt {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 68px; padding: 0 22px;
+  border: 2px solid #e3e3d6; border-radius: 16px; background: #f7f7f1; color: var(--black);
+  font: 800 19px/1.2 var(--font); text-align: left; cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.fn-opt i { font-style: normal; font-size: 22px; color: rgba(0,0,0,.35); transition: transform .15s ease, color .15s ease; }
+.fn-opt:hover { border-color: var(--black); background: #fff; transform: translateY(-2px); }
+.fn-opt:hover i { color: var(--black); transform: translateX(4px); }
+.fn-opt.is-picked { background: var(--yellow); border-color: var(--black); }
+.fn-opt.is-picked i { color: var(--black); }
+.fn-slot { display: grid; gap: 6px; margin: 22px 0 6px; padding: 20px 22px; border-radius: 16px; background: var(--black); color: var(--white); border-left: 6px solid var(--yellow); }
+.fn-slot b { font: 800 24px/1.15 var(--font); color: var(--yellow); letter-spacing: -.01em; }
+.fn-slot span { font: 600 15px/1.4 var(--font); color: rgba(255,255,255,.8); }
+.fn-card .lp-btn, #fn-stage .lp-btn { margin-top: 20px; }
+.fn-link { display: block; margin: 16px auto 0; border: 0; background: none; font: 700 14.5px/1.3 var(--font); color: rgba(0,0,0,.55); text-decoration: underline; cursor: pointer; }
+#fn-stage form { margin-top: 22px; }
+.fn-go { text-align: center; padding-top: 10px; }
+.fn-spin { width: 46px; height: 46px; margin: 0 auto 20px; border-radius: 50%; border: 5px solid #ececdf; border-top-color: var(--black); animation: fn-spin .8s linear infinite; }
+@keyframes fn-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .fn-step, .fn-spin { animation: none; } .fn-bar i { transition: none; } }
