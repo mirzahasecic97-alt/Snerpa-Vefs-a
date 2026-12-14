@@ -6,6 +6,12 @@
 (function () {
   "use strict";
 
+  /* Myndband í hero: stoppa ef notandi vill minni hreyfingu */
+  var heroVid = document.querySelector(".lp-video");
+  if (heroVid && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    heroVid.removeAttribute("autoplay"); try { heroVid.pause(); } catch (e) {}
+  }
+
   var cfgEl = document.getElementById("fn-config");
   var stage = document.getElementById("fn-stage");
   var prog = document.getElementById("fn-prog");

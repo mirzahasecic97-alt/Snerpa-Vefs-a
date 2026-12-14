@@ -67,7 +67,7 @@ body.lp { background: var(--black); color: var(--white); }
 
 /* ---------- Gulur borði ---------- */
 .lp-marquee { overflow: hidden; background: var(--yellow); color: var(--black); border-top: 1px solid #000; border-bottom: 1px solid #000; }
-.lp-marquee-track { display: flex; width: max-content; animation: lp-slide 32s linear infinite; }
+.lp-marquee-track { display: flex; align-items: center; width: max-content; padding: 15px 0; animation: lp-slide 32s linear infinite; }
 .lp-marquee span { padding: 16px 12px; font: 800 14px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
 .lp-spin {
   flex: none; align-self: center; width: 96px; height: auto; margin: 0 48px; filter: brightness(0);
@@ -241,3 +241,12 @@ body.lp { background: var(--black); color: var(--white); }
 .fn-spin { width: 46px; height: 46px; margin: 0 auto 20px; border-radius: 50%; border: 5px solid #ececdf; border-top-color: var(--black); animation: fn-spin .8s linear infinite; }
 @keyframes fn-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .fn-step, .fn-spin { animation: none; } .fn-bar i { transition: none; } }
+
+/* ---------- Myndband í hero (fótbolti) ---------- */
+.lp-video { position: absolute; inset: 0; z-index: -4; width: 100%; height: 100%; object-fit: cover; object-position: 55% 50%; filter: grayscale(1) contrast(1.08) brightness(.62); }
+.lp-shade { position: absolute; inset: 0; z-index: -3; background:
+  linear-gradient(180deg, rgba(13,13,13,.55) 0%, rgba(13,13,13,.35) 40%, rgba(13,13,13,.9) 100%),
+  linear-gradient(90deg, rgba(13,13,13,.7) 0%, rgba(13,13,13,.15) 70%); }
+.lp-hero.has-video { background: var(--black); }
+.lp-hero.has-video::after { opacity: .6; }
+@media (min-width: 768px) { .lp-hero.has-video { min-height: 640px; display: flex; align-items: center; } .lp-hero.has-video > .lp-wrap { width: 100%; } }
