@@ -59,7 +59,25 @@
     if (cfg.kind === "kids") return (cfg.groups[groupKey()] || {}).endpoint;
     return cfg.endpoint_by_time[answers.time];
   }
-  function steps() { return cfg.steps; }
+  var skip = {};       // skref sem eru svöruð fyrir fram með ?hopur= / ?timi= / ?hver=
+  function steps() { return cfg.steps.filter(function (st) { return !skip[st.id]; }); }
+  function optionLabel(stepId, value) {
+    var st = cfg.steps.filter(function (x) { return x.id === stepId; })[0];
+    var o = st && st.options && st.options.filter(function (x) { return x.value === value; })[0];
+    return o ? o.label : null;
+  }
+  /* Forval af vefsíðunni, t.d. /skraning-fotbolti?hopur=9-11 */
+  try {
+    var pre = new URLSearchParams(window.location.search);
+    var hopur = pre.get("hopur"), timi = pre.get("timi"), hver = pre.get("hver");
+    if (cfg.kind === "kids" && hopur && cfg.groups[hopur]) {
+      answers.age = hopur; labels.age = cfg.groups[hopur].label; skip.age = true;
+    }
+    if (cfg.kind === "adult") {
+      if (timi && optionLabel("time", timi)) { answers.time = timi; labels.time = optionLabel("time", timi); skip.time = true; }
+      if (hver && optionLabel("who", hver)) { answers.who = hver; labels.who = optionLabel("who", hver); skip.who = true; }
+    }
+  } catch (e) { /* gamall vafri */ }
   function setProgress(pct) {
     lastPct = pct;
     prog.style.width = pct + "%";
@@ -119,6 +137,10 @@
         list.classList.add("is-locked");
         b.classList.add("is-picked");
         if (o.stop) { later(180, function () { showStop(o.stop); }); return; }
+        if (o.back && skip.age) {             // aldur kom af vefsíðunni: spyrja um hann núna
+          skip.age = false; delete answers.age; delete labels.age; trail = [0]; done = false;
+          later(180, function () { go(1); }); return;
+        }
         if (o.back) { later(180, function () { if (canPush && window.history.state && window.history.state.fn) window.history.back(); else stepBack(); }); return; }
         answers[s.id] = o.value; labels[s.id] = o.label;
         later(200, function () { go(i + 1); });
@@ -257,7 +279,7 @@
 
   /* Komið til baka úr Abler/Straumi með bakhnappi: byrja trektina upp á nýtt */
   window.addEventListener("pageshow", function (e) {
-    if (e.persisted && done) { answers = {}; labels = {}; startFresh(); }
+    if (e.persisted && done) { window.location.reload(); }
   });
 
   /* ---------- Upplýsingar um þjálfun (spjald) ---------- */
