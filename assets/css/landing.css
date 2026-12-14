@@ -250,3 +250,35 @@ body.lp { background: var(--black); color: var(--white); }
 .lp-hero.has-video { background: var(--black); }
 .lp-hero.has-video::after { opacity: .6; }
 @media (min-width: 768px) { .lp-hero.has-video { min-height: 640px; display: flex; align-items: center; } .lp-hero.has-video > .lp-wrap { width: 100%; } }
+
+/* ---------- Bara trektin (lp-only): spurningin birtist strax ---------- */
+.lp-only .lp-top-tag { display: inline-flex; align-items: center; gap: 8px; font: 800 12px/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--yellow); }
+.lp-only .lp-top-tag .lp-dot { width: 7px; height: 7px; }
+.lp-stage { min-height: calc(100svh - 62px); padding: 22px 0 34px; display: flex; align-items: flex-start; }
+.lp-stage > .lp-wrap { width: 100%; }
+.lp-stage-grid { display: grid; gap: 18px; }
+.lp-h1-sm { margin-top: 10px; font-size: clamp(42px, 12vw, 96px); }
+.lp-only .lp-h1 small { margin-bottom: 14px; font-size: clamp(16px, 4vw, 28px); }
+.lp-only .lp-age { margin-top: 12px; font-size: clamp(14px, 3.6vw, 22px); padding: 5px 12px; }
+.lp-intro-note { display: none; margin-top: 18px; max-width: 440px; font: 500 16px/1.55 var(--font); color: rgba(255,255,255,.75); }
+.lp-only .lp-card { margin-top: 0; padding: 22px 18px 20px; }
+.lp-only #fn-stage { min-height: 0; }
+.lp-only .fn-opt { min-height: 60px; font-size: 18px; }
+.lp-only .fn-opts { margin-top: 18px; gap: 10px; }
+.lp-foot-sm { padding: 22px 0 28px; font-size: 12.5px; }
+@media (min-width: 768px) {
+  .lp-stage { align-items: center; padding: 48px 0; }
+  .lp-only .lp-card { padding: 34px 32px 28px; }
+  .lp-intro-note { display: block; }
+}
+@media (min-width: 1000px) {
+  .lp-stage-grid { grid-template-columns: 1fr minmax(440px, 520px); gap: 64px; align-items: center; }
+}
+@media (max-width: 767px) {
+  .fn-started .lp-intro { display: none; }
+  .fn-started .lp-stage { padding-top: 14px; }
+}
+.fn-opts.is-locked { pointer-events: none; }
+.fn-back { min-height: 44px; padding: 10px 8px; }
+.fn-link { min-height: 44px; padding: 12px 8px; }
+.fn-top { min-height: 44px; }

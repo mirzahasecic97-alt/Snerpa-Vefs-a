@@ -2,7 +2,7 @@
    Skráningartrekt: ein spurning í einu, svo samskiptaupplýsingar, svo er
    notandinn sendur beint í Abler (eða Straum fyrir 60+).
    Upplýsingarnar fara fyrst í Formspree svo við missum engan sem hættir í Abler.
-   Auk þess: utm-breytur, val á hóp af spjöldum og föst skráningarstika í síma. */
+   Til baka virkar bæði með takkanum í spjaldinu og bakhnappi símans. */
 (function () {
   "use strict";
 
@@ -19,10 +19,15 @@
   if (!cfgEl || !stage) return;
 
   var cfg = JSON.parse(cfgEl.textContent);
-  var answers = {};   // id -> value
-  var labels = {};    // id -> sýnilegur texti
-  var history = [];   // röð skrefa sem hafa verið sýnd
-  var skip = {};      // skref sem eru þegar svöruð (valið af spjaldi)
+  var FALLBACK_ENDPOINT = "https://formspree.io/f/xdendnke"; // almenna formið, ef hitt hafnar
+  var answers = {};    // id -> gildi
+  var labels = {};     // id -> sýnilegur texti
+  var trail = [];      // röð skrefa sem hafa verið sýnd (-1 = stöðvunarskjár)
+  var nav = 0;         // hækkar við hverja skjáskiptingu; gamlir tímastillar hunsa sig
+  var renderedAt = 0;  // hunsa smelli fyrst eftir að skref birtist (tvísmellur)
+  var lastPct = 0;
+  var done = false;    // komin á lokaskjáinn
+  var canPush = !!(window.history && window.history.pushState);
 
   /* ---------- Auglýsingabreytur ---------- */
   var extra = {};
@@ -54,56 +59,72 @@
     if (cfg.kind === "kids") return (cfg.groups[groupKey()] || {}).endpoint;
     return cfg.endpoint_by_time[answers.time];
   }
-  function activeSteps() {
-    return cfg.steps.filter(function (s) { return !skip[s.id]; });
-  }
-  function setProgress(index, total) {
-    var pct = Math.round((index / total) * 100);
+  function steps() { return cfg.steps; }
+  function setProgress(pct) {
+    lastPct = pct;
     prog.style.width = pct + "%";
     prog.parentNode.setAttribute("aria-valuenow", String(pct));
   }
+  function ready() { return Date.now() - renderedAt > 350; }
 
   /* ---------- Birta skref ---------- */
-  function show(node, stepIndex) {
-    var steps = activeSteps();
+  function show(node, pct) {
+    nav++;
+    renderedAt = Date.now();
     stage.innerHTML = "";
     node.classList.add("fn-step");
     stage.appendChild(node);
-    setProgress(stepIndex, steps.length + 1);
-    backBtn.hidden = history.length < 2;
+    setProgress(pct == null ? lastPct : pct);
+    document.body.classList.toggle("fn-started", trail.length > 1);
+    backBtn.hidden = done || trail.length < 2;
   }
 
-  function go(i) {
-    var steps = activeSteps();
-    var s = steps[i];
-    if (!s) return finish();
-    if (history[history.length - 1] !== i) history.push(i);
-    if (s.id === "confirm") return showConfirm(i, s);
-    if (s.id === "contact") return showContact(i, s);
-    return showQuestion(i, s);
+  function pushEntry() {
+    if (canPush && trail.length > 1) {
+      try { window.history.pushState({ fn: trail.length }, ""); } catch (e) { canPush = false; }
+    }
   }
 
-  function showQuestion(i, s) {
+  function go(i, fromBack) {
+    var s = steps()[i];
+    if (!s) return;
+    if (trail[trail.length - 1] !== i) {
+      trail.push(i);
+      if (!fromBack) pushEntry();
+    }
+    var pct = Math.round((i / (steps().length + 1)) * 100);
+    if (s.id === "confirm") return showConfirm(i, s, pct);
+    if (s.id === "contact") return showContact(i, s, pct);
+    return showQuestion(i, s, pct);
+  }
+
+  function later(ms, fn) {
+    var token = nav;
+    setTimeout(function () { if (token === nav) fn(); }, ms);
+  }
+
+  function showQuestion(i, s, pct) {
     var box = el("div");
     box.appendChild(el("h3", "fn-title", esc(s.title)));
     if (s.sub) box.appendChild(el("p", "fn-sub", esc(s.sub)));
     var list = el("div", "fn-opts");
+    var locked = false;
     s.options.forEach(function (o) {
       var b = el("button", "fn-opt", "<span>" + esc(o.label) + "</span><i aria-hidden=\"true\">&rarr;</i>");
       b.type = "button";
       b.addEventListener("click", function () {
+        if (locked || !ready()) return;
+        locked = true;
+        list.classList.add("is-locked");
         b.classList.add("is-picked");
-        if (o.stop) {
-          setTimeout(function () { showStop(o.stop); }, 180);
-          return;
-        }
+        if (o.stop) { later(180, function () { showStop(o.stop); }); return; }
         answers[s.id] = o.value; labels[s.id] = o.label;
-        setTimeout(function () { go(i + 1); }, 200);
+        later(200, function () { go(i + 1); });
       });
       list.appendChild(b);
     });
     box.appendChild(list);
-    show(box, i);
+    show(box, pct);
   }
 
   function showStop(kind) {
@@ -111,36 +132,36 @@
     box.appendChild(el("h3", "fn-title", "Takk fyrir að skoða"));
     box.appendChild(el("p", "fn-sub", esc(cfg.stops[kind] || cfg.stops.nofit)));
     box.appendChild(el("a", "lp-btn lp-btn-block", "Senda okkur línu")).href = "mailto:info@snerpacoaching.is";
-    history.push(-1);
-    show(box, 0);
+    trail.push(-1);
+    pushEntry();
+    show(box, null);
   }
 
-  function showConfirm(i, s) {
+  function showConfirm(i, s, pct) {
     var g = cfg.groups[answers.age];
+    if (!g) { return go(1, true); }
     var box = el("div");
     box.appendChild(el("div", "fn-count", "Þinn hópur"));
     box.appendChild(el("h3", "fn-title", esc(g.label)));
-    var card = el("div", "fn-slot",
-      "<b>" + esc(g.slot) + "</b><span>" + esc(g.where) + "</span><span>" + esc(cfg.price) + "</span>");
-    box.appendChild(card);
+    box.appendChild(el("div", "fn-slot",
+      "<b>" + esc(g.slot) + "</b><span>" + esc(g.where) + "</span><span>" + esc(cfg.price) + "</span>"));
     box.appendChild(el("p", "fn-sub", "Passar þessi tími? Plássið er takmarkað."));
     var yes = el("button", "lp-btn lp-btn-block", "Já, taka frá pláss &rarr;");
     yes.type = "button";
-    yes.addEventListener("click", function () { go(i + 1); });
+    yes.addEventListener("click", function () { if (ready()) go(i + 1); });
     var no = el("button", "fn-link", "Þessi tími hentar ekki");
     no.type = "button";
-    no.addEventListener("click", function () { showStop("nofit"); });
+    no.addEventListener("click", function () { if (ready()) showStop("nofit"); });
     box.appendChild(yes); box.appendChild(no);
-    show(box, i);
+    show(box, pct);
   }
 
-  function showContact(i, s) {
+  function showContact(i, s, pct) {
     var box = el("div");
     box.appendChild(el("div", "fn-count", "Næstum búið"));
     box.appendChild(el("h3", "fn-title", esc(s.title)));
     box.appendChild(el("p", "fn-sub", "Svo þú tapir ekki plássinu. Næst ferðu beint í skráninguna í " + esc(cfg.platform) + "."));
     var f = el("form");
-    f.noValidate = false;
     f.innerHTML =
       '<div class="form-field"><label for="c-name">' + esc(s.name_label) + '</label><input id="c-name" name="name" type="text" autocomplete="name" required></div>' +
       '<div class="lp-two"><div class="form-field"><label for="c-tel">Sími</label><input id="c-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" required></div>' +
@@ -152,21 +173,26 @@
     f.addEventListener("submit", function (e) {
       e.preventDefault();
       if (f.querySelector('[name="_gotcha"]').value) return;
-      var data = {
-        name: f.name.value.trim(), tel: f.tel.value.trim(), email: f.email.value.trim()
-      };
-      f.querySelector("button[type=submit]").disabled = true;
-      finish(data);
+      var btn = f.querySelector("button[type=submit]");
+      if (btn.disabled) return;
+      btn.disabled = true;
+      finish({ name: f.name.value.trim(), tel: f.tel.value.trim(), email: f.email.value.trim() });
     });
     box.appendChild(f);
-    show(box, i);
+    show(box, pct);
     var first = f.querySelector("input");
     if (first && window.matchMedia("(min-width: 768px)").matches) first.focus();
   }
 
   /* ---------- Senda og áfram ---------- */
+  function post(url, fd) {
+    return fetch(url, { method: "POST", body: fd, headers: { Accept: "application/json" }, keepalive: true })
+      .then(function (r) { if (!r.ok) throw new Error("Formspree " + r.status); return r; });
+  }
+
   function finish(contact) {
     var url = targetUrl();
+    done = true;
     var box = el("div", "fn-go");
     box.innerHTML =
       '<div class="fn-spin" aria-hidden="true"></div>' +
@@ -174,60 +200,61 @@
       '<p class="fn-sub">Við sendum þig áfram í ' + esc(cfg.platform) + ' til að ganga frá skráningunni.</p>' +
       '<a class="lp-btn lp-btn-block" href="' + esc(url) + '">Opna skráninguna &rarr;</a>' +
       '<p class="lp-fine">Gerðist ekkert? Smelltu á takkann.</p>';
-    show(box, activeSteps().length);
-    backBtn.hidden = true;
+    show(box, 100);
 
-    var fd = new FormData();
-    fd.append("_subject", cfg.subject);
-    fd.append("name", contact.name); fd.append("tel", contact.tel); fd.append("email", contact.email);
-    Object.keys(answers).forEach(function (k) { fd.append("svar_" + k, labels[k] || answers[k]); });
-    fd.append("skráning_slóð", url);
-    Object.keys(extra).forEach(function (k) { fd.append(k, extra[k]); });
-
-    var sent = fetch(endpoint(), { method: "POST", body: fd, headers: { Accept: "application/json" }, keepalive: true }).catch(function () {});
-    var timeout = new Promise(function (r) { setTimeout(r, 3500); });
+    function build() {
+      var fd = new FormData();
+      fd.append("_subject", cfg.subject);
+      fd.append("name", contact.name); fd.append("tel", contact.tel); fd.append("email", contact.email);
+      Object.keys(answers).forEach(function (k) { fd.append("svar_" + k, labels[k] || answers[k]); });
+      fd.append("skráning_slóð", url);
+      Object.keys(extra).forEach(function (k) { fd.append(k, extra[k]); });
+      return fd;
+    }
+    // Ef formið hafnar (t.d. netfang sem Formspree samþykkir ekki) reynum við
+    // einu sinni á almenna formið svo skráningin tapist ekki.
+    var sent = post(endpoint(), build()).catch(function () {
+      var fd = build(); fd.set("_subject", cfg.subject + " (varaleið)");
+      return post(FALLBACK_ENDPOINT, fd).catch(function () {});
+    });
+    var timeout = new Promise(function (r) { setTimeout(r, 4000); });
     var minWait = new Promise(function (r) { setTimeout(r, 1400); });
-    Promise.all([Promise.race([sent, timeout]), minWait]).then(function () { window.location.href = url; });
+    var token = nav;
+    Promise.all([Promise.race([sent, timeout]), minWait]).then(function () {
+      if (token === nav) window.location.href = url;
+    });
   }
 
   /* ---------- Til baka ---------- */
-  backBtn.addEventListener("click", function () {
-    history.pop();                       // núverandi skref
-    var prev = history.pop();            // fyrra skref, go() bætir því aftur við
-    while (prev === -1 && history.length) prev = history.pop();
+  function stepBack() {
+    if (done) return;
+    trail.pop();                         // núverandi skjár
+    var prev = trail.pop();              // fyrra skref, go() bætir því aftur við
+    while (prev === -1 && trail.length) prev = trail.pop();
     if (prev == null || prev < 0) { startFresh(); return; }
-    go(prev);
+    go(prev, true);
+  }
+
+  backBtn.addEventListener("click", function () {
+    if (canPush && window.history.state && window.history.state.fn) window.history.back(); // popstate sér um rest
+    else stepBack();
+  });
+
+  window.addEventListener("popstate", function () {
+    if (done) return;
+    if (trail.length <= 1) return;       // á fyrstu spurningu: leyfa að fara af síðunni
+    stepBack();
   });
 
   function startFresh() {
-    history = [];
-    go(0);
+    trail = []; done = false;
+    go(0, true);
   }
 
-  /* ---------- Spjald valið: sleppa aldursspurningunni ---------- */
-  document.querySelectorAll("[data-pick]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var key = btn.getAttribute("data-pick");
-      if (cfg.kind === "kids" && cfg.groups[key]) {
-        skip.age = true; answers.age = key; labels.age = cfg.groups[key].label;
-      } else if (cfg.kind === "adult") {
-        var m = key.match(/(\d+)/);
-        if (m) { skip.time = true; answers.time = m[1]; labels.time = "Kl. " + m[1] + ":00"; }
-      }
-      startFresh();
-    });
+  /* Komið til baka úr Abler/Straumi með bakhnappi: byrja trektina upp á nýtt */
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted && done) { answers = {}; labels = {}; startFresh(); }
   });
 
   startFresh();
-
-  /* ---------- Föst skráningarstika í síma ---------- */
-  var sticky = document.getElementById("lp-sticky");
-  var hero = document.querySelector(".lp-hero");
-  var formSec = document.getElementById("skraning");
-  if (sticky && hero && formSec && "IntersectionObserver" in window) {
-    var heroGone = false, formSeen = false;
-    var update = function () { sticky.classList.toggle("is-on", heroGone && !formSeen); };
-    new IntersectionObserver(function (en) { heroGone = !en[0].isIntersecting; update(); }, { threshold: 0 }).observe(hero);
-    new IntersectionObserver(function (en) { formSeen = en[0].isIntersecting; update(); }, { threshold: 0.15 }).observe(formSec);
-  }
 })();
