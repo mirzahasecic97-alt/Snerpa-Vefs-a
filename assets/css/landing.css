@@ -70,10 +70,8 @@ body.lp { background: var(--black); color: var(--white); }
 .lp-marquee-track { display: flex; width: max-content; animation: lp-slide 32s linear infinite; }
 .lp-marquee span { padding: 16px 12px; font: 800 14px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
 .lp-spin {
-  flex: none; align-self: center; width: 44px; height: 28px; margin: 0 14px; filter: brightness(0);
-  animation: lp-turn 2.4s linear infinite;
+  flex: none; align-self: center; width: 96px; height: auto; margin: 0 22px; filter: brightness(0);
 }
-@keyframes lp-turn { to { transform: rotate(360deg); } }
 @keyframes lp-slide { to { transform: translateX(-50%); } }
 
 /* ---------- Almennir kaflar ---------- */
@@ -205,7 +203,6 @@ body.lp { background: var(--black); color: var(--white); }
   .lp-form-grid .lp-card { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lp-marquee-track, .lp-dot, .lp-spin {
-  flex: none; align-self: center; width: 44px; height: 28px; margin: 0 14px; filter: brightness(0);
-  animation: lp-turn 2.4s linear infinite;
+  .lp-marquee-track, .lp-dot { animation: none; }
+  .lp-btn, .lp-sticky { transition: none; }
 }
