@@ -70,7 +70,7 @@ body.lp { background: var(--black); color: var(--white); }
 .lp-marquee-track { display: flex; width: max-content; animation: lp-slide 32s linear infinite; }
 .lp-marquee span { padding: 16px 12px; font: 800 14px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
 .lp-spin {
-  flex: none; align-self: center; width: 96px; height: auto; margin: 0 22px; filter: brightness(0);
+  flex: none; align-self: center; width: 96px; height: auto; margin: 0 48px; filter: brightness(0);
 }
 @keyframes lp-slide { to { transform: translateX(-50%); } }
 
