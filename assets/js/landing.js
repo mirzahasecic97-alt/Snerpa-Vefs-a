@@ -105,7 +105,8 @@
 
   function showQuestion(i, s, pct) {
     var box = el("div");
-    box.appendChild(el("h3", "fn-title", esc(s.title)));
+    var title = s.title.replace("{hopur}", labels.age || "");
+    box.appendChild(el("h3", "fn-title", esc(title)));
     if (s.sub) box.appendChild(el("p", "fn-sub", esc(s.sub)));
     var list = el("div", "fn-opts");
     var locked = false;
@@ -118,6 +119,7 @@
         list.classList.add("is-locked");
         b.classList.add("is-picked");
         if (o.stop) { later(180, function () { showStop(o.stop); }); return; }
+        if (o.back) { later(180, function () { if (canPush && window.history.state && window.history.state.fn) window.history.back(); else stepBack(); }); return; }
         answers[s.id] = o.value; labels[s.id] = o.label;
         later(200, function () { go(i + 1); });
       });
