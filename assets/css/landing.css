@@ -282,3 +282,50 @@ body.lp { background: var(--black); color: var(--white); }
 .fn-back { min-height: 44px; padding: 10px 8px; }
 .fn-link { min-height: 44px; padding: 12px 8px; }
 .fn-top { min-height: 44px; }
+
+/* ---------- Upplýsingar um þjálfun (spjald yfir síðunni) ---------- */
+.lp-info-link {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; margin-top: 12px;
+  border-radius: 14px; border: 1.5px solid rgba(255,255,255,.28); background: rgba(13,13,13,.45);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  color: var(--white); font: 800 15.5px/1.2 var(--font); text-align: center;
+}
+.lp-info-link:hover { color: var(--yellow); border-color: var(--yellow); }
+body.sheet-open { overflow: hidden; }
+.lp-sheet {
+  width: 100%; max-width: 760px; max-height: 92svh; margin: auto auto 0; padding: 0; border: 0;
+  border-radius: 22px 22px 0 0; background: #121212; color: var(--white); overflow: hidden;
+  box-shadow: 0 -20px 60px rgba(0,0,0,.6);
+}
+.lp-sheet[open] { display: flex; flex-direction: column; animation: lp-sheet-in .32s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes lp-sheet-in { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.lp-sheet::backdrop { background: rgba(0,0,0,.65); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.lp-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 14px 22px; border-bottom: 1px solid var(--border-on-dark); }
+.lp-sheet-head h2 { margin: 0; font: 800 20px/1.1 var(--font); letter-spacing: -.01em; text-transform: uppercase; color: var(--yellow); }
+.lp-sheet-x { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.1); color: var(--white); font: 400 28px/1 var(--font); cursor: pointer; }
+.lp-sheet-x:hover { background: rgba(255,255,255,.2); }
+.lp-sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px 22px calc(26px + env(safe-area-inset-bottom)); }
+.lp-sheet-video { margin: 0 0 18px; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 9; background: #000; }
+.lp-sheet-video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lp-sheet-lead { margin: 0; font: 500 16.5px/1.6 var(--font); color: rgba(255,255,255,.8); }
+.lp-sheet .lp-facts, .lp-sheet .lp-feats, .lp-sheet .lp-quotes, .lp-sheet .lp-coach, .lp-sheet .lp-faq { margin-top: 16px; }
+.lp-sheet .lp-fact { padding: 16px 18px; }
+.lp-sheet .lp-fact .v { font-size: 20px; margin-top: 8px; }
+.lp-sheet .lp-fact.is-price .v { font-size: 30px; }
+.lp-sheet-h { margin: 30px 0 0; font: 800 20px/1.2 var(--font); letter-spacing: -.01em; }
+.lp-sheet-groups { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.lp-sheet-groups li { display: grid; gap: 2px; padding: 14px 16px; border-radius: 12px; background: rgba(255,255,255,.05); border-left: 5px solid var(--yellow); }
+.lp-sheet-groups b { font: 800 15px/1.3 var(--font); color: var(--yellow); }
+.lp-sheet-groups span { font: 600 14.5px/1.4 var(--font); color: rgba(255,255,255,.8); }
+.lp-sheet .lp-feat { padding: 16px 0; }
+.lp-sheet .lp-quote blockquote { font-size: 17px; }
+.lp-sheet .lp-faq summary { font-size: 16.5px; padding: 16px 0; }
+.lp-sheet-cta { margin-top: 26px; display: grid; gap: 6px; }
+.lp-sheet-more { display: block; padding: 12px 0; text-align: center; font: 700 14px/1.3 var(--font); color: rgba(255,255,255,.6); text-decoration: underline; }
+.lp-sheet-more:hover { color: var(--white); }
+@media (min-width: 768px) {
+  .lp-sheet { margin: auto; border-radius: 22px; max-height: 88vh; }
+  .lp-sheet .lp-facts { grid-template-columns: repeat(3, 1fr); }
+  .lp-sheet .lp-quotes { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .lp-sheet[open] { animation: none; } }

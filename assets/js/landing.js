@@ -243,6 +243,7 @@
   });
 
   window.addEventListener("popstate", function () {
+    if (sheetOpen()) { closeSheet(true); return; }
     if (done) return;
     if (trail.length <= 1) return;       // á fyrstu spurningu: leyfa að fara af síðunni
     stepBack();
@@ -257,6 +258,40 @@
   window.addEventListener("pageshow", function (e) {
     if (e.persisted && done) { answers = {}; labels = {}; startFresh(); }
   });
+
+  /* ---------- Upplýsingar um þjálfun (spjald) ---------- */
+  var sheet = document.getElementById("info");
+  var sheetVid = sheet ? sheet.querySelector("[data-sheet-video]") : null;
+  function sheetOpen() { return !!(sheet && sheet.open); }
+  function closeSheet(fromPop) {
+    if (!sheetOpen()) return;
+    if (!fromPop && canPush && window.history.state && window.history.state.sheet) { window.history.back(); return; }
+    sheet.close();
+  }
+  if (sheet && typeof sheet.showModal === "function") {
+    document.querySelectorAll("[data-sheet-open]").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        sheet.showModal();
+        document.body.classList.add("sheet-open");
+        var body = sheet.querySelector(".lp-sheet-body"); if (body) body.scrollTop = 0;
+        if (sheetVid) { try { sheetVid.play(); } catch (err) {} }
+        if (canPush) { try { window.history.pushState({ sheet: 1 }, ""); } catch (err) {} }
+      });
+    });
+    sheet.querySelectorAll("[data-sheet-close]").forEach(function (b) {
+      b.addEventListener("click", function () { closeSheet(false); });
+    });
+    sheet.addEventListener("click", function (e) { if (e.target === sheet) closeSheet(false); }); // smellt á bakgrunn
+    sheet.addEventListener("cancel", function (e) { e.preventDefault(); closeSheet(false); });    // Esc
+    sheet.addEventListener("close", function () {
+      document.body.classList.remove("sheet-open");
+      if (sheetVid) { try { sheetVid.pause(); } catch (err) {} }
+      // Ef spjaldinu var lokað án þess að fara til baka í sögunni, hreinsa færsluna
+      if (canPush && window.history.state && window.history.state.sheet) { window.history.back(); }
+    });
+  }
+  /* Án dialog-stuðnings fer hlekkurinn einfaldlega á upplýsingasíðuna */
 
   startFresh();
 })();
