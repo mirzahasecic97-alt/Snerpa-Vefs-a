@@ -148,7 +148,7 @@
     box.appendChild(el("div", "fn-slot",
       "<b>" + esc(g.slot) + "</b><span>" + esc(g.where) + "</span><span>" + esc(cfg.price) + "</span>"));
     box.appendChild(el("p", "fn-sub", "Passar þessi tími? Plássið er takmarkað."));
-    var yes = el("button", "lp-btn lp-btn-block", "Já, taka frá pláss &rarr;");
+    var yes = el("button", "lp-btn lp-btn-block", "Já, skrá &rarr;");
     yes.type = "button";
     yes.addEventListener("click", function () { if (ready()) go(i + 1); });
     var no = el("button", "fn-link", "Þessi tími hentar ekki");
@@ -162,7 +162,7 @@
     var box = el("div");
     box.appendChild(el("div", "fn-count", "Næstum búið"));
     box.appendChild(el("h3", "fn-title", esc(s.title)));
-    box.appendChild(el("p", "fn-sub", "Svo þú tapir ekki plássinu. Næst ferðu beint í skráninguna í " + esc(cfg.platform) + "."));
+    box.appendChild(el("p", "fn-sub", "Næst ferðu beint í skráninguna í " + esc(cfg.platform) + "."));
     var f = el("form");
     f.innerHTML =
       '<div class="form-field"><label for="c-name">' + esc(s.name_label) + '</label><input id="c-name" name="name" type="text" autocomplete="name" required></div>' +
