@@ -146,7 +146,8 @@
     box.appendChild(el("div", "fn-count", "Þinn hópur"));
     box.appendChild(el("h3", "fn-title", esc(g.label)));
     box.appendChild(el("div", "fn-slot",
-      "<b>" + esc(g.slot) + "</b><span>" + esc(g.where) + "</span><span>" + esc(cfg.price) + "</span>"));
+      "<b>" + esc(g.slot) + "</b><span>" + esc(g.where) + "</span><span>" + esc(cfg.price) + "</span>" +
+      (cfg.season ? "<span>" + esc(cfg.season) + "</span>" : "")));
     box.appendChild(el("p", "fn-sub", "Passar þessi tími? Plássið er takmarkað."));
     var yes = el("button", "lp-btn lp-btn-block", "Já, skrá &rarr;");
     yes.type = "button";
@@ -169,7 +170,7 @@
       '<div class="lp-two"><div class="form-field"><label for="c-tel">Sími</label><input id="c-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" required></div>' +
       '<div class="form-field"><label for="c-email">Netfang</label><input id="c-email" name="email" type="email" inputmode="email" autocomplete="email" required></div></div>' +
       '<input class="lp-hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-      '<div class="lp-pay"><span>&#9201;</span><span><b>Greiðsla fer fram viku áður en fyrstu æfingar hefjast.</b> ' + esc(cfg.hint) + '</span></div>' +
+      '<div class="lp-pay"><span><b>' + esc(cfg.pay || "") + '</b> ' + esc(cfg.hint) + '</span></div>' +
       '<button class="lp-btn lp-btn-block" type="submit">Áfram í skráningu &rarr;</button>' +
       '<p class="lp-fine">Með því að halda áfram samþykkir þú að við notum upplýsingarnar til að hafa samband vegna skráningarinnar. Sjá <a href="/personuvernd">persónuverndarstefnu</a>.</p>';
     f.addEventListener("submit", function (e) {
