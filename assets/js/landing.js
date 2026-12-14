@@ -248,7 +248,7 @@
       box.innerHTML =
         '<div class="fn-done" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>' +
         '<h3 class="fn-title">Takk, skráningin er móttekin!</h3>' +
-        '<p class="fn-sub">Við höfum samband á næstu dögum, staðfestum skráninguna og sendum þér greiðsluhlekk.</p>' +
+        '<p class="fn-sub">Við erum aðeins með 18 pláss í hverjum hóp. Við látum þig vita hvort barnið hafi komist inn í hópinn, og ef svo er sendum við þér greiðsluhlekk.</p>' +
         '<p class="lp-fine">Spurningar? Sendu okkur línu á <a href="mailto:info@snerpacoaching.is">info@snerpacoaching.is</a>.</p>';
       show(box, 100);
     }).catch(function () {
