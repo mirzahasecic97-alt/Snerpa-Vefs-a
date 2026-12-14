@@ -185,15 +185,21 @@
     var box = el("div");
     box.appendChild(el("div", "fn-count", "Næstum búið"));
     box.appendChild(el("h3", "fn-title", esc(s.title)));
-    box.appendChild(el("p", "fn-sub", "Næst ferðu beint í skráninguna í " + esc(cfg.platform) + "."));
+    box.appendChild(el("p", "fn-sub", cfg.collect
+      ? "Við höfum samband og staðfestum skráninguna."
+      : "Næst ferðu beint í skráninguna í " + esc(cfg.platform) + "."));
     var f = el("form");
     f.innerHTML =
       '<div class="form-field"><label for="c-name">' + esc(s.name_label) + '</label><input id="c-name" name="name" type="text" autocomplete="name" required></div>' +
+      (cfg.kind === "kids"
+        ? '<div class="form-field"><label for="c-kt">Kennitala barnsins</label><input id="c-kt" name="kt" type="text" inputmode="numeric" placeholder="XXXXXX-XXXX" autocomplete="off" pattern="\\d{6}-?\\d{4}" title="Kennitala: 10 tölustafir" required></div>'
+        : '') +
       '<div class="lp-two"><div class="form-field"><label for="c-tel">Sími</label><input id="c-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" required></div>' +
       '<div class="form-field"><label for="c-email">Netfang</label><input id="c-email" name="email" type="email" inputmode="email" autocomplete="email" required></div></div>' +
       '<input class="lp-hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<div class="lp-pay"><span><b>' + esc(cfg.pay || "") + '</b> ' + esc(cfg.hint) + '</span></div>' +
-      '<button class="lp-btn lp-btn-block" type="submit">Áfram í skráningu &rarr;</button>' +
+      '<button class="lp-btn lp-btn-block" type="submit">' + (cfg.collect ? "Skrá" : "Áfram í skráningu") + ' &rarr;</button>' +
+      '<p class="form-status is-error" data-fn-error hidden></p>' +
       '<p class="lp-fine">Með því að halda áfram samþykkir þú að við notum upplýsingarnar til að hafa samband vegna skráningarinnar. Sjá <a href="/personuvernd">persónuverndarstefnu</a>.</p>';
     f.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -201,7 +207,10 @@
       var btn = f.querySelector("button[type=submit]");
       if (btn.disabled) return;
       btn.disabled = true;
-      finish({ name: f.name.value.trim(), tel: f.tel.value.trim(), email: f.email.value.trim() });
+      var contact = { name: f.name.value.trim(), tel: f.tel.value.trim(), email: f.email.value.trim(),
+                      kt: f.kt ? f.kt.value.replace(/\s/g, "") : "" };
+      if (cfg.collect) collect(contact, btn, f.querySelector("[data-fn-error]"));
+      else finish(contact);
     });
     box.appendChild(f);
     show(box, pct);
@@ -213,6 +222,42 @@
   function post(url, fd) {
     return fetch(url, { method: "POST", body: fd, headers: { Accept: "application/json" }, keepalive: true })
       .then(function (r) { if (!r.ok) throw new Error("Formspree " + r.status); return r; });
+  }
+
+  function buildFd(contact, url, note) {
+    var fd = new FormData();
+    fd.append("_subject", cfg.subject + (note ? " " + note : ""));
+    fd.append("name", contact.name); fd.append("tel", contact.tel); fd.append("email", contact.email);
+    if (contact.kt) fd.append("kennitala_barns", contact.kt);
+    Object.keys(answers).forEach(function (k) { fd.append("svar_" + k, labels[k] || answers[k]); });
+    if (url) fd.append("skráning_slóð", url);
+    Object.keys(extra).forEach(function (k) { fd.append(k, extra[k]); });
+    return fd;
+  }
+
+  /* Söfnun: engin Abler-tenging. Skráningin verður að berast, annars sýnum við villu. */
+  function collect(contact, btn, errEl) {
+    var label = btn.innerHTML;
+    btn.innerHTML = "Sendi...";
+    if (errEl) errEl.hidden = true;
+    post(endpoint(), buildFd(contact, targetUrl(), "(söfnun)")).catch(function () {
+      return post(FALLBACK_ENDPOINT, buildFd(contact, targetUrl(), "(söfnun, varaleið)"));
+    }).then(function () {
+      done = true;
+      var box = el("div", "fn-go");
+      box.innerHTML =
+        '<div class="fn-done" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>' +
+        '<h3 class="fn-title">Takk, skráningin er móttekin!</h3>' +
+        '<p class="fn-sub">Við höfum samband á næstu dögum, staðfestum skráninguna og sendum þér greiðsluhlekk.</p>' +
+        '<p class="lp-fine">Spurningar? Sendu okkur línu á <a href="mailto:info@snerpacoaching.is">info@snerpacoaching.is</a>.</p>';
+      show(box, 100);
+    }).catch(function () {
+      btn.disabled = false; btn.innerHTML = label;
+      if (errEl) {
+        errEl.textContent = "Úps, skráningin fór ekki í gegn. Reyndu aftur eða sendu okkur línu á info@snerpacoaching.is.";
+        errEl.hidden = false;
+      }
+    });
   }
 
   function finish(contact) {
@@ -227,15 +272,7 @@
       '<p class="lp-fine">Gerðist ekkert? Smelltu á takkann.</p>';
     show(box, 100);
 
-    function build() {
-      var fd = new FormData();
-      fd.append("_subject", cfg.subject);
-      fd.append("name", contact.name); fd.append("tel", contact.tel); fd.append("email", contact.email);
-      Object.keys(answers).forEach(function (k) { fd.append("svar_" + k, labels[k] || answers[k]); });
-      fd.append("skráning_slóð", url);
-      Object.keys(extra).forEach(function (k) { fd.append(k, extra[k]); });
-      return fd;
-    }
+    function build() { return buildFd(contact, url, ""); }
     // Ef formið hafnar (t.d. netfang sem Formspree samþykkir ekki) reynum við
     // einu sinni á almenna formið svo skráningin tapist ekki.
     var sent = post(endpoint(), build()).catch(function () {
