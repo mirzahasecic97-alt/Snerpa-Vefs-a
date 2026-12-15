@@ -243,10 +243,10 @@ body.lp { background: var(--black); color: var(--white); }
 @media (prefers-reduced-motion: reduce) { .fn-step, .fn-spin { animation: none; } .fn-bar i { transition: none; } }
 
 /* ---------- Myndband í hero (fótbolti) ---------- */
-.lp-video { position: absolute; inset: 0; z-index: -4; width: 100%; height: 100%; object-fit: cover; object-position: 55% 50%; filter: grayscale(1) contrast(1.08) brightness(.62); }
+.lp-video { position: absolute; inset: 0; z-index: -4; width: 100%; height: 100%; object-fit: cover; object-position: 55% 50%; filter: grayscale(1) contrast(1.08) brightness(.95); }
 .lp-shade { position: absolute; inset: 0; z-index: -3; background:
-  linear-gradient(180deg, rgba(13,13,13,.55) 0%, rgba(13,13,13,.35) 40%, rgba(13,13,13,.9) 100%),
-  linear-gradient(90deg, rgba(13,13,13,.7) 0%, rgba(13,13,13,.15) 70%); }
+  linear-gradient(180deg, rgba(13,13,13,.4) 0%, rgba(13,13,13,.1) 40%, rgba(13,13,13,.5) 100%),
+  linear-gradient(90deg, rgba(13,13,13,.6) 0%, rgba(13,13,13,0) 65%); }
 .lp-hero.has-video { background: var(--black); }
 .lp-hero.has-video::after { opacity: .6; }
 @media (min-width: 768px) { .lp-hero.has-video { min-height: 640px; display: flex; align-items: center; } .lp-hero.has-video > .lp-wrap { width: 100%; } }

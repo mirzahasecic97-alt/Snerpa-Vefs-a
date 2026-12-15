@@ -60,7 +60,20 @@
     return cfg.endpoint_by_time[answers.time];
   }
   var skip = {};       // skref sem eru svöruð fyrir fram með ?hopur= / ?timi= / ?hver=
-  function steps() { return cfg.steps.filter(function (st) { return !skip[st.id]; }); }
+  function steps() {
+    return cfg.steps.filter(function (st) {
+      if (skip[st.id]) return false;
+      if (st.only && answers.age && st.only.indexOf(answers.age) < 0) return false; // t.d. ekki spurt um eldri hóp fyrir 12 til 14
+      return true;
+    });
+  }
+  function olderNote() {
+    var fit = cfg.steps.filter(function (x) { return x.id === "fit"; })[0];
+    if (!fit || !fit.older || answers.fit !== "Já") return "";
+    var g = cfg.groups[fit.older[answers.age]];
+    return g ? ", gæti farið í " + g.label : "";
+  }
+  function stepIndex(id) { return steps().map(function (st) { return st.id; }).indexOf(id); }
   function optionLabel(stepId, value) {
     var st = cfg.steps.filter(function (x) { return x.id === stepId; })[0];
     var o = st && st.options && st.options.filter(function (x) { return x.value === value; })[0];
@@ -123,9 +136,11 @@
 
   function showQuestion(i, s, pct) {
     var box = el("div");
-    var title = s.title.replace("{hopur}", labels.age || "");
+    var older = s.older && cfg.groups[s.older[answers.age]];
+    var title = s.title.replace("{hopur}", labels.age || "").replace("{eldri}", older ? older.label : "");
     box.appendChild(el("h3", "fn-title", esc(title)));
-    if (s.sub) box.appendChild(el("p", "fn-sub", esc(s.sub)));
+    var sub = s.sub ? s.sub.replace("{eldri}", older ? older.label : "") : "";
+    if (sub) box.appendChild(el("p", "fn-sub", esc(sub)));
     var list = el("div", "fn-opts");
     var locked = false;
     s.options.forEach(function (o) {
@@ -138,10 +153,18 @@
         b.classList.add("is-picked");
         if (o.stop) { later(180, function () { showStop(o.stop); }); return; }
         if (o.back && skip.age) {             // aldur kom af vefsíðunni: spyrja um hann núna
-          skip.age = false; delete answers.age; delete labels.age; trail = [0]; done = false;
-          later(180, function () { go(1); }); return;
+          skip.age = false; delete answers.age; delete labels.age; done = false;
+          var ai = stepIndex("age");
+          trail = []; for (var t = 0; t < ai; t++) trail.push(t);
+          later(180, function () { go(ai); }); return;
         }
         if (o.back) { later(180, function () { if (canPush && window.history.state && window.history.state.fn) window.history.back(); else stepBack(); }); return; }
+        // ný svör ógilda svör við síðari skrefum (t.d. eldri hópur ef aldri er breytt)
+        var after = false;
+        cfg.steps.forEach(function (x) {
+          if (x.id === s.id) { after = true; return; }
+          if (after && !skip[x.id]) { delete answers[x.id]; delete labels[x.id]; }
+        });
         answers[s.id] = o.value; labels[s.id] = o.label;
         later(200, function () { go(i + 1); });
       });
@@ -153,7 +176,7 @@
 
   function showStop(kind) {
     var box = el("div");
-    box.appendChild(el("h3", "fn-title", "Takk fyrir að skoða"));
+    box.appendChild(el("h3", "fn-title", esc((cfg.stop_titles || {})[kind] || "Takk fyrir að skoða")));
     box.appendChild(el("p", "fn-sub", esc(cfg.stops[kind] || cfg.stops.nofit)));
     box.appendChild(el("a", "lp-btn lp-btn-block", "Senda okkur línu")).href = "mailto:info@snerpacoaching.is";
     trail.push(-1);
@@ -163,7 +186,7 @@
 
   function showConfirm(i, s, pct) {
     var g = cfg.groups[answers.age];
-    if (!g) { return go(1, true); }
+    if (!g) { return go(stepIndex("age"), true); }
     var box = el("div");
     box.appendChild(el("div", "fn-count", "Þinn hópur"));
     box.appendChild(el("h3", "fn-title", esc(g.label)));
@@ -240,8 +263,8 @@
     var label = btn.innerHTML;
     btn.innerHTML = "Sendi...";
     if (errEl) errEl.hidden = true;
-    post(endpoint(), buildFd(contact, targetUrl(), "(söfnun)")).catch(function () {
-      return post(FALLBACK_ENDPOINT, buildFd(contact, targetUrl(), "(söfnun, varaleið)"));
+    post(endpoint(), buildFd(contact, targetUrl(), "(söfnun" + olderNote() + ")")).catch(function () {
+      return post(FALLBACK_ENDPOINT, buildFd(contact, targetUrl(), "(söfnun, varaleið" + olderNote() + ")"));
     }).then(function () {
       done = true;
       var box = el("div", "fn-go");
