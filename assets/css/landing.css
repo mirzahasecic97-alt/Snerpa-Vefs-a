@@ -361,3 +361,5 @@ body.sheet-open { overflow: hidden; }
 .lp-sheet-groups .lp-plan li b { color: var(--white); font-size: 14.5px; }
 .lp-plan p { margin: 6px 0 0; font: 500 13px/1.45 var(--font); color: rgba(255,255,255,.6); }
 .lp-sheet-groups .lp-plan li { display: grid; grid-template-columns: 82px 1fr; gap: 10px; padding: 7px 0; border-radius: 0; background: none; border-left: 0; border-top: 1px solid rgba(255,255,255,.12); }
+/* Fótbolti (myndband): fylla allan skjáinn eins og hinar síðurnar */
+.lp-hero.lp-stage.has-video { min-height: calc(100vh - 62px); min-height: calc(100svh - 62px); }
