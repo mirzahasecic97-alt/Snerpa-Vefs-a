@@ -204,7 +204,8 @@
     box.appendChild(el("div", "fn-count", "Þinn hópur"));
     box.appendChild(el("h3", "fn-title", esc(g.label)));
     box.appendChild(el("div", "fn-slot",
-      "<b>" + esc(g.slot) + "</b><span>" + esc(g.where) + "</span><span>" + esc(cfg.price) + "</span>" +
+      "<b>" + esc(g.slot) + "</b>" + (g.start ? "<span>Fyrsta æfing " + esc(g.start) + "</span>" : "") +
+      "<span>" + esc(g.where) + "</span><span>" + esc(cfg.price) + "</span>" +
       (cfg.season ? "<span>" + esc(cfg.season) + "</span>" : "")));
     box.appendChild(el("p", "fn-sub", "Passar þessi tími? Plássið er takmarkað."));
     var yes = el("button", "lp-btn lp-btn-block", "Já, skrá &rarr;");
@@ -311,11 +312,13 @@
       return post(FALLBACK_ENDPOINT, buildFd(contact, targetUrl(), "(söfnun, varaleið" + olderNote() + ")"));
     }).then(function () {
       done = true;
+      var startTxt = (cfg.groups[groupKey()] || {}).start;
       var box = el("div", "fn-go");
       box.innerHTML =
         '<div class="fn-done" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>' +
         '<h3 class="fn-title">Takk, skráningin er móttekin!</h3>' +
-        '<p class="fn-sub">Við erum aðeins með 18 pláss í hverjum hóp. Við látum þig vita hvort barnið hafi komist inn í hópinn, og ef svo er sendum við þér greiðsluhlekk.</p>' +
+        '<p class="fn-sub">Við erum aðeins með 18 pláss í hverjum hóp. Við látum þig vita hvort barnið hafi komist inn í hópinn, og ef svo er sendum við þér greiðsluhlekk í gegnum Sportabler þegar nær dregur fyrstu æfingu.</p>' +
+        (startTxt ? '<p class="fn-sub">Fyrsta æfing er ' + esc(startTxt) + '.</p>' : '') +
         '<p class="lp-fine">Spurningar? Sendu okkur línu á <a href="mailto:info@snerpacoaching.is">info@snerpacoaching.is</a>.</p>';
       show(box, 100);
     }).catch(function () {
