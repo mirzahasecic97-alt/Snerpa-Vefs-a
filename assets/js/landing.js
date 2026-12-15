@@ -96,6 +96,8 @@
     var g = cfg.groups[fit.older[answers.age]];
     return g ? ", gæti farið í " + g.label : "";
   }
+  // "á greiðslusíðu Straums" / "í Abler" (rétt fallbeyging)
+  function platformTo() { return cfg.platform === "Straumur" ? "á greiðslusíðu Straums" : "í " + cfg.platform; }
   function stepIndex(id) { return steps().map(function (st) { return st.id; }).indexOf(id); }
   function optionLabel(stepId, value) {
     var st = cfg.steps.filter(function (x) { return x.id === stepId; })[0];
@@ -275,7 +277,7 @@
     box.appendChild(el("h3", "fn-title", esc(s.title)));
     box.appendChild(el("p", "fn-sub", cfg.collect
       ? "Við höfum samband og staðfestum skráninguna."
-      : "Næst ferðu beint í skráninguna í " + esc(cfg.platform) + "."));
+      : "Næst ferðu beint " + esc(platformTo()) + "."));
     var f = el("form");
     f.innerHTML =
       '<div class="form-field"><label for="c-name">' + esc(s.name_label) + '</label><input id="c-name" name="name" type="text" autocomplete="name" required></div>' +
@@ -288,6 +290,7 @@
       '<div class="lp-pay"><span><b>' + esc(cfg.pay || "") + '</b> ' + esc(cfg.hint) + '</span></div>' +
       '<button class="lp-btn lp-btn-block" type="submit">' + (cfg.collect ? "Skrá" : "Áfram í skráningu") + ' &rarr;</button>' +
       '<p class="form-status is-error" data-fn-error hidden></p>' +
+      (cfg.trial ? '<p class="fn-trial">' + esc(cfg.trial.q) + ' <a href="' + esc(cfg.trial.href) + '">' + esc(cfg.trial.label) + ' &rarr;</a></p>' : '') +
       '<p class="lp-fine">Með því að halda áfram samþykkir þú að við notum upplýsingarnar til að hafa samband vegna skráningarinnar. Sjá <a href="/personuvernd">persónuverndarstefnu</a>.</p>';
     f.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -357,7 +360,7 @@
     box.innerHTML =
       '<div class="fn-spin" aria-hidden="true"></div>' +
       '<h3 class="fn-title">Þú ert næstum komin(n)</h3>' +
-      '<p class="fn-sub">Við sendum þig áfram í ' + esc(cfg.platform) + ' til að ganga frá skráningunni.</p>' +
+      '<p class="fn-sub">Við sendum þig áfram ' + esc(platformTo()) + ' til að ganga frá skráningunni.</p>' +
       '<a class="lp-btn lp-btn-block" href="' + esc(url) + '">Opna skráninguna &rarr;</a>' +
       '<p class="lp-fine">Gerðist ekkert? Smelltu á takkann.</p>';
     show(box, 100);

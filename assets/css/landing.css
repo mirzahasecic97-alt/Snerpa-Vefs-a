@@ -468,3 +468,5 @@ body.sheet-open { overflow: hidden; }
 .lp-trial a { display: inline-block; font-weight: 700; color: var(--yellow); text-decoration: underline; text-underline-offset: 3px; }
 .lp-trial a:hover { color: var(--white); }
 .lp-trial + .lp-info-link { margin-top: 2px; }
+.fn-trial { margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid #ececea; text-align: center; font: 500 14px/1.5 var(--font); color: rgba(0,0,0,.6); }
+.fn-trial a { display: inline-block; font-weight: 700; color: var(--black); text-decoration: underline; text-underline-offset: 3px; }
