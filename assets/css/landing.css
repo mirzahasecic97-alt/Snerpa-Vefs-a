@@ -449,3 +449,4 @@ body.sheet-open { overflow: hidden; }
 @media (min-width: 1000px) {
   .lp-stage-grid { grid-template-columns: 1fr minmax(380px, 430px); gap: 56px; }
 }
+.lp-foot-sm .lp-wrap { display: flex; flex-wrap: wrap; gap: 4px 18px; }
