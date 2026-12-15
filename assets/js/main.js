@@ -105,13 +105,22 @@
       { y: 2026, m: 8,  training: [6,13,20,27],       off: {} },
       { y: 2026, m: 9,  training: [4,11,18,25],        off: {} },
       { y: 2026, m: 10, training: [1,8,15,22,29],      off: {} },
-      { y: 2026, m: 11, training: [6,13,20],           off: { 27: "Jólafrí" } },
+      { y: 2026, m: 11, training: [6,13,20],           off: {} },
       { y: 2027, m: 0,  training: [10,17,24,31],       off: {} },
       { y: 2027, m: 1,  training: [7,14,21,28],        off: {} },
       { y: 2027, m: 2,  training: [7,14,21],           off: { 28: "Páskadagur" } },
       { y: 2027, m: 3,  training: [4,11,18,25],        off: {} },
       { y: 2027, m: 4,  training: [2,9,23,30],         off: { 16: "Hvítasunnudagur" } }
     ];
+    // Frí fyrir allar æfingar (fótbolti, handbolti og 60+), fyrsti og síðasti dagur meðtaldir
+    var breaks = [
+      { from: new Date(2026, 11, 21), to: new Date(2027, 0, 4), name: "Jólafrí" }
+    ];
+    function breakName(y, m, d) {
+      var t = new Date(y, m, d);
+      for (var b = 0; b < breaks.length; b++) if (t >= breaks[b].from && t <= breaks[b].to) return breaks[b].name;
+      return "";
+    }
     var idx = 0;
     var now = new Date();
     months.forEach(function (mo, i) { if (mo.y === now.getFullYear() && mo.m === now.getMonth()) idx = i; });
@@ -138,13 +147,15 @@
         if (mo.y === now.getFullYear() && mo.m === now.getMonth() && d === now.getDate()) cell.className += " is-today";
         var weekday = new Date(mo.y, mo.m, d).getDay(); // 0=Sun..6=Sat
 
-        if (mo.off[d]) {
+        var brk = (weekday === 0 || weekday === 2 || weekday === 4 || weekday === 6) ? breakName(mo.y, mo.m, d) : "";
+        var offName = mo.off[d] || brk;
+        if (offName) {
           cell.className += " is-off";
-          cell.title = mo.off[d];
-          cell.setAttribute("aria-label", d + ". - frí, " + mo.off[d]);
+          cell.title = offName;
+          cell.setAttribute("aria-label", d + ". " + offName);
         } else if (mo.training.indexOf(d) !== -1) {
           cell.className += " is-training";
-          cell.title = "Knattspyrnu 6-8 kl. 12:30, 9-11 kl. 13:30 · Handbolti 9-11 kl. 10:00, 12-14 kl. 11:00";
+          cell.title = "Knattspyrnu 6-8 kl. 12:30, 9-11 kl. 13:30 · Handbolti 12 til 13 kl. 10:00, 14 til 15 kl. 11:00";
           cell.setAttribute("aria-label", d + ". - æfing");
         } else if (weekday === 6) { // Saturday
           cell.className += " is-sat";
@@ -522,7 +533,7 @@
     // Formid gefur vikudagsheiti en ekki dagsetningu. Vid reiknum naesta
     // slikan dag svo haegt se ad senda aminningu ad morgni aefingadags.
     // Handboltaformid er ekki med serstaka dag- og timareiti, their eru
-    // inni i aldurshopnum: "9-11 ara, sunnudaga kl. 10:00".
+    // inni i aldurshopnum: "12 til 13 ara, sunnudaga kl. 10:00".
     var dagurTexti = gogn.dagur || gogn.aldurshopur;
     var timiTexti = gogn.timi || gogn.aldurshopur;
     gogn.aefing_ts = naestiDagur(dagurTexti, timiTexti);
