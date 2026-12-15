@@ -204,9 +204,16 @@
     box.appendChild(el("div", "fn-count", "Þinn hópur"));
     box.appendChild(el("h3", "fn-title", esc(g.label)));
     box.appendChild(el("div", "fn-slot",
-      "<b>" + esc(g.slot) + "</b>" + (g.start ? "<span>Fyrsta æfing " + esc(g.start) + "</span>" : "") +
+      "<b>" + esc(g.slot) + "</b>" +
       "<span>" + esc(g.where) + "</span><span>" + esc(cfg.price) + "</span>" +
       (cfg.season ? "<span>" + esc(cfg.season) + "</span>" : "")));
+    if (g.start) box.appendChild(el("div", "fn-start", "<span>Fyrsta æfing</span><b>" + esc(g.start) + "</b>"));
+    if (g.plan) {
+      var rows = g.plan.months.map(function (m) { return "<li><span>" + esc(m[0]) + "</span><b>" + esc(m[1]) + "</b></li>"; }).join("");
+      box.appendChild(el("details", "fn-plan",
+        "<summary>Sjá æfingaplanið (" + esc(g.plan.count) + ")</summary><ul>" + rows + "</ul>" +
+        (g.plan.note ? "<p>" + esc(g.plan.note) + "</p>" : "")));
+    }
     box.appendChild(el("p", "fn-sub", "Passar þessi tími? Plássið er takmarkað."));
     var yes = el("button", "lp-btn lp-btn-block", "Já, skrá &rarr;");
     yes.type = "button";
@@ -229,7 +236,8 @@
     var a = cfg.groups[altKey];
     var box = el("div");
     box.appendChild(el("h3", "fn-title", "Viltu frekar skrá barnið í " + esc(a.label) + " hópinn?"));
-    box.appendChild(el("div", "fn-slot", "<b>" + esc(a.slot) + "</b><span>" + esc(a.where) + "</span>"));
+    box.appendChild(el("div", "fn-slot", "<b>" + esc(a.slot) + "</b><span>" + esc(a.where) + "</span>" +
+      (a.start ? "<span>Fyrsta æfing " + esc(a.start) + "</span>" : "")));
     var yes = el("button", "lp-btn lp-btn-block", "Já, skrá í " + esc(a.label) + " hóp &rarr;");
     yes.type = "button";
     yes.addEventListener("click", function () {
@@ -405,6 +413,9 @@
         sheet.showModal();
         document.body.classList.add("sheet-open");
         var body = sheet.querySelector(".lp-sheet-body"); if (body) body.scrollTop = 0;
+        var to = a.getAttribute("data-sheet-to");   // t.d. beint á æfingaplanið
+        var target = to && document.getElementById(to);
+        if (body && target) body.scrollTop = target.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
         if (sheetVid) { try { sheetVid.play(); } catch (err) {} }
         if (canPush) { try { window.history.pushState({ sheet: 1 }, ""); } catch (err) {} }
       });

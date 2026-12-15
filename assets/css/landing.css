@@ -333,3 +333,31 @@ body.sheet-open { overflow: hidden; }
 .fn-done { width: 60px; height: 60px; margin: 0 auto 18px; border-radius: 50%; background: var(--yellow); display: grid; place-items: center; }
 #fn-stage .lp-fine a { color: #161616; text-decoration: underline; }
 #fn-stage .form-status { margin-top: 12px; }
+
+/* ---------- Fyrsta æfing og æfingaplan ---------- */
+.lp-start { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: var(--yellow); color: var(--black); max-width: 440px; }
+.lp-start span { font: 800 11.5px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; }
+.lp-start b { font: 800 clamp(17px, 4.4vw, 22px)/1.2 var(--font); letter-spacing: -.01em; }
+.lp-start a { flex-basis: 100%; font: 700 13.5px/1.3 var(--font); color: var(--black); text-decoration: underline; text-underline-offset: 3px; }
+.fn-start { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 10px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--yellow); color: var(--black); }
+.fn-start span { font: 800 11.5px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; }
+.fn-start b { font: 800 18px/1.2 var(--font); }
+.fn-plan { margin: 10px 0 4px; border: 1.5px solid #e4e4dc; border-radius: 12px; background: #f7f7f2; }
+.fn-plan summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; padding: 12px 16px; cursor: pointer; font: 800 15px/1.3 var(--font); color: var(--black); }
+.fn-plan summary::-webkit-details-marker { display: none; }
+.fn-plan summary::after { content: "+"; font: 800 22px/1 var(--font); flex: none; transition: transform .2s ease; }
+.fn-plan[open] summary::after { transform: rotate(45deg); }
+.fn-plan ul, .lp-plan ul { list-style: none; margin: 0; padding: 0 16px 6px; display: grid; gap: 2px; }
+.fn-plan li, .lp-plan li { display: grid; grid-template-columns: 82px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid #e4e4dc; font: 600 14.5px/1.4 var(--font); }
+.fn-plan li span { color: #55554d; }
+.fn-plan li b { font-weight: 800; }
+.fn-plan p { margin: 0; padding: 0 16px 14px; font: 500 13px/1.45 var(--font); color: #55554d; }
+.lp-sheet-groups .lp-first { margin-top: 6px; color: var(--yellow); font-weight: 800; }
+.lp-plan { margin-top: 8px; }
+.lp-plan summary { cursor: pointer; padding: 8px 0; font: 800 14.5px/1.3 var(--font); color: var(--white); text-decoration: underline; text-underline-offset: 3px; }
+.lp-plan ul { padding: 0 0 4px; }
+.lp-plan li { border-top-color: rgba(255,255,255,.12); }
+.lp-sheet-groups .lp-plan li span { color: rgba(255,255,255,.65); }
+.lp-sheet-groups .lp-plan li b { color: var(--white); font-size: 14.5px; }
+.lp-plan p { margin: 6px 0 0; font: 500 13px/1.45 var(--font); color: rgba(255,255,255,.6); }
+.lp-sheet-groups .lp-plan li { display: grid; grid-template-columns: 82px 1fr; gap: 10px; padding: 7px 0; border-radius: 0; background: none; border-left: 0; border-top: 1px solid rgba(255,255,255,.12); }

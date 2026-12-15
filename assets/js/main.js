@@ -109,12 +109,13 @@
       { y: 2027, m: 0,  training: [10,17,24,31],       off: {} },
       { y: 2027, m: 1,  training: [7,14,21,28],        off: {} },
       { y: 2027, m: 2,  training: [7,14,21],           off: { 28: "Páskadagur" } },
-      { y: 2027, m: 3,  training: [4,11,18,25],        off: {} },
-      { y: 2027, m: 4,  training: [2,9,23,30],         off: { 16: "Hvítasunnudagur" } }
+      { y: 2027, m: 3,  training: [4,11,18,25],        off: { 22: "Sumardagurinn fyrsti" } },
+      { y: 2027, m: 4,  training: [2,9,23,30],         off: { 1: "Verkalýðsdagurinn", 6: "Uppstigningardagur", 16: "Hvítasunnudagur" } }
     ];
     // Frí fyrir allar æfingar (fótbolti, handbolti og 60+), fyrsti og síðasti dagur meðtaldir
     var breaks = [
-      { from: new Date(2026, 11, 21), to: new Date(2027, 0, 4), name: "Jólafrí" }
+      { from: new Date(2026, 11, 21), to: new Date(2027, 0, 4), name: "Jólafrí" },
+      { from: new Date(2027, 2, 25), to: new Date(2027, 2, 29), name: "Páskafrí" }
     ];
     function breakName(y, m, d) {
       var t = new Date(y, m, d);
