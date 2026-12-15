@@ -6,6 +6,18 @@
 (function () {
   "use strict";
 
+  /* Umsagnir efst á síðunni: ein í einu, skiptir á 6 sekúndna fresti */
+  var revs = document.querySelectorAll("[data-reviews] .lp-rev");
+  if (revs.length > 1) {
+    var revAt = 0;
+    setInterval(function () {
+      if (document.hidden) return;
+      revs[revAt].classList.remove("is-on");
+      revAt = (revAt + 1) % revs.length;
+      revs[revAt].classList.add("is-on");
+    }, 6000);
+  }
+
   /* Myndband í hero: stoppa ef notandi vill minni hreyfingu */
   var heroVid = document.querySelector(".lp-video");
   if (heroVid && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
