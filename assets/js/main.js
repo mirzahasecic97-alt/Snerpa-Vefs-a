@@ -156,7 +156,7 @@
           cell.setAttribute("aria-label", d + ". " + offName);
         } else if (mo.training.indexOf(d) !== -1) {
           cell.className += " is-training";
-          cell.title = "Knattspyrnu 6-8 kl. 12:30, 9-11 kl. 13:30 · Handbolti 12 til 13 kl. 10:00, 14 til 15 kl. 11:00";
+          cell.title = "Fótbolti 6 til 8 ára kl. 12:30 og 9 til 11 ára kl. 13:30. Handbolti 12 til 13 ára kl. 10:00 og 14 til 15 ára kl. 11:00.";
           cell.setAttribute("aria-label", d + ". - æfing");
         } else if (weekday === 6) { // Saturday
           cell.className += " is-sat";
@@ -252,7 +252,7 @@
       }
 
       if (summary) {
-        summary.textContent = (selection.coach || "-") + " · " + (selection.pkg || "-");
+        summary.textContent = (selection.coach || "-") + ", " + (selection.pkg || "-");
       }
     }
 
