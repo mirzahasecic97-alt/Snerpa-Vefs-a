@@ -50,6 +50,7 @@
     return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
   }
   function groupKey() {
+    if (answers.group) return answers.group; // t.d. 10 eða 11 ára skráð í yngri hópinn
     return cfg.key.replace(/\{(\w+)\}/g, function (m, k) { return answers[k] || ""; });
   }
   function targetUrl() {
@@ -64,10 +65,20 @@
     return cfg.steps.filter(function (st) {
       if (skip[st.id]) return false;
       if (st.only && answers.age && st.only.indexOf(answers.age) < 0) return false; // t.d. ekki spurt um eldri hóp fyrir 12 til 14
+      if (st.when) {                       // aðeins spurt ef fyrra svar passar, t.d. "Yngra en 12 ára"
+        for (var k in st.when) if (st.when[k].indexOf(answers[k]) < 0) return false;
+      }
       return true;
     });
   }
   function olderNote() {
+    if (answers.time_alt && answers.group && cfg.groups[answers.group]) {
+      return ", í " + cfg.groups[answers.group].label + " hóp þar sem tíminn hentaði ekki";
+    }
+    if (answers.group && labels.young_age) {
+      var yg = cfg.groups[answers.group];
+      return ", " + labels.young_age + (yg ? " í " + yg.label + " hóp" : "");
+    }
     var fit = cfg.steps.filter(function (x) { return x.id === "fit"; })[0];
     if (!fit || !fit.older || answers.fit !== "Já") return "";
     var g = cfg.groups[fit.older[answers.age]];
@@ -165,7 +176,9 @@
           if (x.id === s.id) { after = true; return; }
           if (after && !skip[x.id]) { delete answers[x.id]; delete labels[x.id]; }
         });
+        delete answers.group; delete labels.group; delete answers.time_alt; delete labels.time_alt;
         answers[s.id] = o.value; labels[s.id] = o.label;
+        if (o.group && cfg.groups[o.group]) { answers.group = o.group; labels.group = cfg.groups[o.group].label; }
         later(200, function () { go(i + 1); });
       });
       list.appendChild(b);
@@ -185,7 +198,7 @@
   }
 
   function showConfirm(i, s, pct) {
-    var g = cfg.groups[answers.age];
+    var g = cfg.groups[groupKey()];
     if (!g) { return go(stepIndex("age"), true); }
     var box = el("div");
     box.appendChild(el("div", "fn-count", "Þinn hópur"));
@@ -199,9 +212,40 @@
     yes.addEventListener("click", function () { if (ready()) go(i + 1); });
     var no = el("button", "fn-link", "Þessi tími hentar ekki");
     no.type = "button";
-    no.addEventListener("click", function () { if (ready()) showStop("nofit"); });
+    no.addEventListener("click", function () {
+      if (!ready()) return;
+      var altKey = cfg.alt && cfg.alt[groupKey()];
+      // Yngri hópur: bjóða eldri hópinn (ekki fyrir 10 og 11 ára sem voru þegar færð upp)
+      if (altKey && cfg.groups[altKey] && !labels.young_age) showAlt(i, altKey);
+      else showStop("nofit");
+    });
     box.appendChild(yes); box.appendChild(no);
     show(box, pct);
+  }
+
+  /* Tími hentar ekki: bjóða annan hóp */
+  function showAlt(confirmIdx, altKey) {
+    var a = cfg.groups[altKey];
+    var box = el("div");
+    box.appendChild(el("h3", "fn-title", "Viltu frekar skrá barnið í " + esc(a.label) + " hópinn?"));
+    box.appendChild(el("div", "fn-slot", "<b>" + esc(a.slot) + "</b><span>" + esc(a.where) + "</span>"));
+    var yes = el("button", "lp-btn lp-btn-block", "Já, skrá í " + esc(a.label) + " hóp &rarr;");
+    yes.type = "button";
+    yes.addEventListener("click", function () {
+      if (!ready()) return;
+      var from = cfg.groups[groupKey()];
+      answers.group = altKey; labels.group = a.label;
+      answers.time_alt = "Já"; labels.time_alt = "Tíminn hjá " + (from ? from.label : "yngri hópnum") + " hentaði ekki";
+      if (trail[trail.length - 1] === -1) trail.pop(); // þessi skjár verður staðfestingin
+      go(confirmIdx, true);
+    });
+    var no = el("button", "fn-link", "Nei, sá tími hentar heldur ekki");
+    no.type = "button";
+    no.addEventListener("click", function () { if (ready()) showStop("nofit"); });
+    box.appendChild(yes); box.appendChild(no);
+    trail.push(-1);
+    pushEntry();
+    show(box, null);
   }
 
   function showContact(i, s, pct) {
