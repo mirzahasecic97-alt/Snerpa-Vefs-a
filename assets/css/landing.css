@@ -464,3 +464,7 @@ body.sheet-open { overflow: hidden; }
 .lp-revs-head .lp-g { flex: none; width: 16px; height: 16px; padding: 2px; box-sizing: content-box; border-radius: 50%; background: #fff; }
 .lp-revs-head .lp-revs-stars { font-size: 13px; letter-spacing: .15em; }
 .lp-revs-src { font: 600 12.5px/1 var(--font); color: rgba(255,255,255,.6); }
+.lp-trial { margin: 14px 0 0; text-align: center; font: 500 14.5px/1.5 var(--font); color: rgba(255,255,255,.75); }
+.lp-trial a { display: inline-block; font-weight: 700; color: var(--yellow); text-decoration: underline; text-underline-offset: 3px; }
+.lp-trial a:hover { color: var(--white); }
+.lp-trial + .lp-info-link { margin-top: 2px; }
