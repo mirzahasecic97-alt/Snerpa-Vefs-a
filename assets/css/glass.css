@@ -127,3 +127,13 @@
 @media (prefers-reduced-motion: reduce) { .g-prog { transition: none; } .g-prog:hover { transform: none; } }
 .glass .accordion-sign { background: rgba(255, 255, 255, .08); color: var(--yellow); }
 .glass .accordion-trigger { font-weight: 600; }
+
+/* Snerpa Level: hnappur fyrir meðlimi efst í hero */
+.hero-level { display: inline-flex; align-items: center; gap: 9px; margin: 0 auto 22px; padding: 9px 16px 9px 14px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,0,.45); color: #fff; text-decoration: none; font: 700 13.5px/1 var(--font); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0 26px rgba(255,255,0,.14); transition: background-color .15s ease, transform .15s ease; }
+.hero-level svg { display: block; transform: skewX(-12deg); }
+.hero-level svg rect { fill: var(--yellow); }
+.hero-level svg rect.next { fill: none; stroke: var(--yellow); stroke-width: 1.4; stroke-dasharray: 2.2 1.6; }
+.hero-level img { display: block; height: 12px; width: auto; }
+.hero-level span { color: rgba(255,255,255,.78); padding-left: 9px; border-left: 1px solid rgba(255,255,255,.2); }
+.hero-level i { font-style: normal; color: var(--yellow); }
+.hero-level:hover { background: rgba(255,255,0,.12); transform: translateY(-1px); }
