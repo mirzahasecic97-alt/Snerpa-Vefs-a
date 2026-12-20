@@ -166,6 +166,7 @@
       signIn: function () { demoIn(true); location.href = location.pathname; return ok(null); },
       sendCode: function () { return ok(true); },
       verifyCode: function (email, code) { if (!/^\d{6,10}$/.test(code)) return Promise.reject(new Error("kóði")); demoIn(true); return ok(true); },
+      signInPassword: function () { demoIn(true); return ok(true); },
       signOut: function () { demoIn(false); return ok(null); },
       isStaff: function () { return ok(true); },
       listGroups: function () { return ok(D.groups.slice().sort(function (a, b) { return a.sort - b.sort; })); },
@@ -326,6 +327,10 @@
       verifyCode: function (email, code) {
         return sb.auth.verifyOtp({ email: email, token: code, type: "email" }).then(function (r) { if (r.error) throw r.error; return true; });
       },
+      // Aðgangar sem Snerpa stofnar sjálf (netfang og lykilorð)
+      signInPassword: function (email, pw) {
+        return sb.auth.signInWithPassword({ email: email, password: pw }).then(function (r) { if (r.error) throw r.error; return true; });
+      },
       isStaff: function () { return run(sb.from("staff").select("email").limit(1)).then(function (d) { return d.length > 0; }); },
       listGroups: function () { return run(sb.from("groups").select("*").order("sort")); },
       myPlayers: function () { return run(sb.rpc("my_players")); },
@@ -470,10 +475,17 @@
     };
   }
 
+  // Prufugögn aðeins á tölvu forritarans. Á vefnum er Level lokað þar til gagnagrunnurinn er tengdur.
+  function localDev() { return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); }
+  function makeClosedApi() {
+    function no() { return Promise.reject(new Error("lokað")); }
+    return { mode: "closed", getUser: function () { return Promise.resolve(null); }, signIn: no, sendCode: no, verifyCode: no, signInPassword: no,
+      signOut: function () { return Promise.resolve(null); } };
+  }
   function makeApi() {
     var cfg = window.LEVEL_CONFIG || {};
     var configured = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
-    if (!configured) return makeDemoApi();
+    if (!configured) return localDev() ? makeDemoApi() : makeClosedApi();
     if (!window.supabase) return null; // tengisafnið hlóðst ekki: sýna villu, aldrei prufuham
     return makeSupabaseApi(cfg);
   }
@@ -577,25 +589,47 @@
 
   /* ---------- Innskráning: Google eða kóði í tölvupósti ---------- */
   function loginBox(gIcon) {
-    return (inAppBrowser()
+    var cfg = window.LEVEL_CONFIG || {};
+    var google = cfg.google !== false;
+    return (!google ? '' : inAppBrowser()
         ? '<p class="lp-inapp">Google virkar ekki inni í Facebook eða Instagram. Notaðu kóða í tölvupósti hér fyrir neðan, eða opnaðu síðuna í Safari eða Chrome.</p>'
         : '<button type="button" class="btn google lp-signin" data-signin="1">' + gIcon + 'Skrá inn með Google</button>') +
-      '<div class="or"><span>eða með netfangi</span></div>' +
-      '<form class="code-form" data-step="email" novalidate>' +
+      (google ? '<div class="or"><span>eða með netfangi</span></div>' : '') +
+      '<form class="code-form" data-step="' + (cfg.code === false ? 'pw' : 'email') + '" novalidate>' +
         '<label class="sr" for="lg-email">Netfang</label>' +
         '<input type="email" id="lg-email" autocomplete="email" inputmode="email" placeholder="netfang@daemi.is" required>' +
-        '<button type="submit" class="btn ghost">Senda kóða</button>' +
+        '<label class="sr" for="lg-pw">Lykilorð</label>' +
+        '<input type="password" id="lg-pw" autocomplete="current-password" placeholder="Lykilorð"' + (cfg.code === false ? '' : ' hidden') + '>' +
+        '<button type="submit" class="btn' + (google ? ' ghost' : '') + '">' + (cfg.code === false ? 'Skrá inn' : 'Senda kóða') + '</button>' +
+        (cfg.code === false ? '' : '<button type="button" class="link-btn pw-toggle">Ég er með lykilorð</button>') +
       '</form>';
   }
   function bindLogin(root, api, done) {
     var email = "";
     root.querySelectorAll("[data-signin]").forEach(function (b) {
-      b.addEventListener("click", function () { api.signIn().catch(function () { toast("Innskráning tókst ekki. Reyndu aftur.", true); }); });
+      b.addEventListener("click", function () { api.signIn().catch(function (err) { toast(err && err.message === "lokað" ? "Snerpa Level opnar fljótlega." : "Innskráning tókst ekki. Reyndu aftur.", true); }); });
+    });
+    root.querySelectorAll(".pw-toggle").forEach(function (t) {
+      t.addEventListener("click", function () {
+        var f = t.closest(".code-form"), pw = f.querySelector("#lg-pw");
+        f.dataset.step = "pw"; pw.hidden = false; pw.focus();
+        f.querySelector("button[type=submit]").textContent = "Skrá inn"; t.remove();
+      });
     });
     root.querySelectorAll(".code-form").forEach(function (f) {
       f.addEventListener("submit", function (e) {
         e.preventDefault();
         var btn = f.querySelector("button[type=submit]");
+        if (f.dataset.step === "pw") {
+          var em = (f.querySelector("#lg-email").value || "").trim().toLowerCase(), pv = f.querySelector("#lg-pw").value || "";
+          if (!em || !pv) { toast("Sláðu inn netfang og lykilorð.", true); return; }
+          btn.disabled = true;
+          api.signInPassword(em, pv).then(function () { done(); }).catch(function (err) {
+            btn.disabled = false;
+            toast(err && err.message === "lokað" ? "Snerpa Level opnar fljótlega." : "Rangt netfang eða lykilorð.", true);
+          });
+          return;
+        }
         if (f.dataset.step === "email") {
           var v = (f.querySelector("input").value || "").trim().toLowerCase();
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { toast("Sláðu inn netfang.", true); return; }
@@ -607,7 +641,7 @@
               '<button type="submit" class="btn">Skrá inn</button><button type="button" class="link-btn code-back">Annað netfang</button>';
             f.querySelector(".code-back").addEventListener("click", function () { location.reload(); });
             f.querySelector("input").focus();
-          }).catch(function () { btn.disabled = false; toast("Ekki tókst að senda kóða. Bíddu aðeins og reyndu aftur.", true); });
+          }).catch(function (err) { btn.disabled = false; toast(err && err.message === "lokað" ? "Snerpa Level opnar fljótlega." : "Ekki tókst að senda kóða. Bíddu aðeins og reyndu aftur.", true); });
         } else {
           var c = (f.querySelector("input").value || "").replace(/\s/g, "");
           if (!/^\d{6,10}$/.test(c)) { toast("Kóðinn er 6 tölustafir.", true); return; }
