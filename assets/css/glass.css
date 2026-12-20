@@ -1,0 +1,129 @@
+/* ==========================================================================
+   Snerpa Þjálfun: gler og einfaldleiki
+   Hlaðið á eftir styles.css á síðum með <body class="glass">.
+   Dökkur grunnur, mattir glerkassar, lítill texti.
+   ========================================================================== */
+
+.glass {
+  --g-bg: rgba(255, 255, 255, .055);
+  --g-bg-hi: rgba(255, 255, 255, .09);
+  --g-border: rgba(255, 255, 255, .12);
+  --g-text: rgba(255, 255, 255, .92);
+  --g-muted: rgba(255, 255, 255, .58);
+  --g-radius: 20px;
+}
+
+/* Glerkassi: sami grunnur alls staðar */
+.glass .g-card,
+.glass .program-card,
+.glass .coach-card,
+.glass .review-card,
+.glass .accordion-item,
+.glass .newsletter-box {
+  background: var(--g-bg);
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  color: var(--g-text);
+}
+
+/* Haus */
+.glass .site-header {
+  background: rgba(13, 13, 13, .55);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border-bottom-color: rgba(255, 255, 255, .07);
+}
+
+/* Kaflar: allir dökkir og loftmiklir */
+.glass .section,
+.glass .section.bg-white,
+.glass .section.bg-cream { background: transparent; color: #fff; }
+.glass .section { padding: 64px 0; }
+.glass .section .eyebrow { color: var(--yellow); }
+.glass .section h2 { color: #fff; font-size: clamp(26px, 5vw, 40px); letter-spacing: -.025em; margin-bottom: 24px; }
+.glass .section .section-lead { color: var(--g-muted); }
+@media (min-width: 768px) { .glass .section { padding: 96px 0; } }
+
+/* Forsíða: hero fyllir skjáinn */
+.glass .hero.hero-glass {
+  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100svh - var(--header-h));
+  display: flex; flex-direction: column; justify-content: center;
+  padding-top: 40px; padding-bottom: 56px;
+}
+.glass .hero.hero-glass > .container { width: 100%; }
+.glass .hero.hero-center h1 { font-size: clamp(40px, 9.5vw, 84px); letter-spacing: -.035em; line-height: 1.02; }
+.glass .hero.hero-center .lead { color: var(--g-muted); font-size: 18px; margin-bottom: 30px; }
+.glass .hero-cta { flex-direction: row; justify-content: center; max-width: none; gap: 10px; flex-wrap: wrap; }
+.glass .hero-cta .btn { width: auto; min-height: 54px; padding: 0 26px; font-size: 16px; border-radius: 999px; }
+.glass .btn-glass {
+  background: var(--g-bg-hi); color: #fff; border: 1px solid var(--g-border);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.glass .btn-glass:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+.glass .hero-sports { margin-top: 34px; }
+
+/* Tölur */
+.g-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.g-stat { padding: 20px 14px; text-align: center; }
+.g-stat b { display: block; font: 800 clamp(24px, 6vw, 38px)/1 var(--font); color: var(--yellow); letter-spacing: -.02em; }
+.g-stat span { display: block; margin-top: 8px; font: 600 13px/1.35 var(--font); color: var(--g-muted); }
+
+/* Leiðirnar: einföld glerspjöld, allt spjaldið er hlekkur */
+.g-progs { display: grid; gap: 14px; }
+@media (min-width: 640px) { .g-progs { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1000px) { .g-progs { grid-template-columns: repeat(3, 1fr); } }
+.g-prog { display: flex; flex-direction: column; overflow: hidden; text-decoration: none; transition: transform .2s ease, border-color .2s ease, background-color .2s ease; }
+.g-prog:hover { transform: translateY(-3px); border-color: rgba(255, 255, 0, .45); background: var(--g-bg-hi); }
+.g-prog img { width: 100%; height: 180px; object-fit: cover; object-position: center 41%; filter: saturate(.9); }
+.g-prog-body { padding: 18px 20px 4px; }
+.g-prog h3 { margin: 0; font: 800 20px/1.2 var(--font); color: #fff; letter-spacing: -.01em; }
+.g-prog p { margin: 6px 0 0; font: 500 14.5px/1.45 var(--font); color: var(--g-muted); }
+.g-prog-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding: 16px 20px 18px; }
+.g-prog-foot span { font: 700 14.5px/1 var(--font); color: #fff; }
+.g-prog-foot i { font-style: normal; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--yellow); color: var(--black); font: 800 13.5px/1 var(--font); }
+.g-prog-foot i.is-soon { background: rgba(255, 255, 255, .12); color: #fff; }
+
+/* Um okkur: ein setning */
+.g-about { padding: 28px 24px; text-align: center; }
+.g-about p { margin: 0 auto; max-width: 560px; font: 600 clamp(18px, 3.6vw, 24px)/1.45 var(--font); color: #fff; letter-spacing: -.01em; }
+.g-about p span { color: var(--yellow); }
+
+/* Þjálfarar */
+.glass .coach-card { padding: 20px 12px; }
+.glass .coach-card h3 { color: #fff; }
+.glass .coach-role { color: var(--g-muted); }
+.glass .coach-spec { color: var(--yellow); }
+.glass .coach-avatar { background: rgba(255, 255, 255, .1); color: var(--yellow); }
+
+/* Umsagnir */
+.glass .reviews-summary { color: var(--g-muted); }
+.glass .reviews-summary .stars, .glass .review-stars { color: var(--yellow); }
+.glass .reviews-summary strong { color: #fff; }
+.glass .review-card { padding: 24px 22px; }
+.glass .review-card blockquote { color: #fff; font-weight: 500; }
+.glass .review-name { color: var(--g-muted); }
+.glass .reviews-dot { background: rgba(255, 255, 255, .25); }
+.glass .reviews-dot.is-active { background: var(--yellow); }
+.glass .reviews-arrow { color: #fff; border-color: var(--g-border); background: var(--g-bg); }
+.glass .reviews-arrow:hover { background: #fff; color: var(--black); }
+.glass .reviews-arrow:disabled { background: transparent; color: #fff; }
+
+/* Spurningar */
+.glass .accordion { gap: 8px; }
+.glass .accordion-item { border-radius: 16px; }
+.glass .accordion-trigger { color: #fff; background: transparent; }
+.glass .accordion-sign { color: var(--yellow); }
+.glass .accordion-panel { color: var(--g-muted); }
+.glass .accordion-panel a { color: var(--yellow); }
+
+/* Fótur */
+.glass .site-footer { background: rgba(13, 13, 13, .5); border-top: 1px solid rgba(255, 255, 255, .07); }
+.glass .newsletter-box { padding: 22px; }
+.glass .newsletter-form input { background: rgba(255, 255, 255, .06); border-color: var(--g-border); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) { .g-prog { transition: none; } .g-prog:hover { transform: none; } }
+.glass .accordion-sign { background: rgba(255, 255, 255, .08); color: var(--yellow); }
+.glass .accordion-trigger { font-weight: 600; }
