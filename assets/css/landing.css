@@ -470,3 +470,8 @@ body.sheet-open { overflow: hidden; }
 .lp-trial + .lp-info-link { margin-top: 2px; }
 .fn-trial { margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid #ececea; text-align: center; font: 500 14px/1.5 var(--font); color: rgba(0,0,0,.6); }
 .fn-trial a { display: inline-block; font-weight: 700; color: var(--black); text-decoration: underline; text-underline-offset: 3px; }
+.lp-top-right { display: flex; align-items: center; gap: 12px; }
+.lp-top .lang-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); }
+.lp-top .lang-switch a { min-width: 30px; padding: 5px 7px; border-radius: 999px; font: 700 11.5px/1 var(--font); text-align: center; color: rgba(255,255,255,.65); text-decoration: none; }
+.lp-top .lang-switch a[aria-current="true"] { background: var(--yellow); color: var(--black); }
+@media (max-width: 420px) { .lp-only .lp-top-tag { display: none; } }

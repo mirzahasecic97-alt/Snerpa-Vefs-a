@@ -4,6 +4,48 @@
 (function () {
   "use strict";
 
+  /* ---------- Tungumál (lang á <html>): íslenska, enska eða pólska ---------- */
+  var LANG = (document.documentElement.getAttribute("lang") || "is").slice(0, 2);
+  var TXT = {
+    is: {
+      months: ["Janúar","Febrúar","Mars","Apríl","Maí","Júní","Júlí","Ágúst","September","Október","Nóvember","Desember"],
+      easter_sun: "Páskadagur", may1: "Verkalýðsdagurinn", ascension: "Uppstigningardagur", whitsun: "Hvítasunnudagur",
+      xmas: "Jólafrí", easter: "Páskafrí", summer_first: "Sumardagurinn fyrsti",
+      sun_title: "Fótbolti 6 til 8 ára kl. 12:30 og 9 til 11 ára kl. 13:30. Handbolti 12 til 13 ára kl. 10:00 og 14 til 15 ára kl. 11:00.",
+      sun_aria: "æfing", sat_title: "Fótbolti 12 til 14 ára kl. 12:00", sat_aria: "12 til 14 ára æfing kl. 12:00",
+      week_title: "60+ Æfingar kl. 10:00 og kl. 11:00", week_aria: "60+ æfing", off: "frí",
+      send_inquiry: "Senda fyrirspurn", next: "Áfram", sending: "Sendi...",
+      thanks_soon: "Takk fyrir! Við höfum samband fljótlega.", thanks_sent: "Takk fyrir! Skilaboðin voru send.",
+      oops: "Úps, eitthvað fór úrskeiðis. Reyndu aftur eða sendu okkur línu á info@snerpacoaching.is.",
+      go_review: "Fara í umsögn", go_coach: "Fara á þjálfara"
+    },
+    en: {
+      months: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+      easter_sun: "Easter Sunday", may1: "Labour Day", ascension: "Ascension Day", whitsun: "Whit Sunday",
+      xmas: "Christmas break", easter: "Easter break", summer_first: "First Day of Summer",
+      sun_title: "Football ages 6 to 8 at 12:30 and 9 to 11 at 13:30. Handball ages 12 to 13 at 10:00 and 14 to 15 at 11:00.",
+      sun_aria: "training", sat_title: "Football ages 12 to 14 at 12:00", sat_aria: "ages 12 to 14 training at 12:00",
+      week_title: "60+ Training at 10:00 and 11:00", week_aria: "60+ training", off: "no training",
+      send_inquiry: "Send inquiry", next: "Next", sending: "Sending...",
+      thanks_soon: "Thank you! We'll be in touch soon.", thanks_sent: "Thank you! Your message was sent.",
+      oops: "Sorry, something went wrong. Please try again or email info@snerpacoaching.is.",
+      go_review: "Go to review", go_coach: "Go to coach"
+    },
+    pl: {
+      months: ["Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec","Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"],
+      easter_sun: "Niedziela Wielkanocna", may1: "Święto Pracy", ascension: "Wniebowstąpienie", whitsun: "Zielone Świątki",
+      xmas: "Przerwa świąteczna", easter: "Przerwa wielkanocna", summer_first: "Pierwszy dzień lata",
+      sun_title: "Piłka nożna 6 do 8 lat o 12:30 i 9 do 11 lat o 13:30. Piłka ręczna 12 do 13 lat o 10:00 i 14 do 15 lat o 11:00.",
+      sun_aria: "trening", sat_title: "Piłka nożna 12 do 14 lat o 12:00", sat_aria: "trening 12 do 14 lat o 12:00",
+      week_title: "Treningi 60+ o 10:00 i 11:00", week_aria: "trening 60+", off: "brak treningu",
+      send_inquiry: "Wyślij zapytanie", next: "Dalej", sending: "Wysyłanie...",
+      thanks_soon: "Dziękujemy! Wkrótce się odezwiemy.", thanks_sent: "Dziękujemy! Wiadomość została wysłana.",
+      oops: "Niestety, coś poszło nie tak. Spróbuj ponownie lub napisz na info@snerpacoaching.is.",
+      go_review: "Przejdź do opinii", go_coach: "Przejdź do trenera"
+    }
+  };
+  function t(k) { return (TXT[LANG] && TXT[LANG][k]) || TXT.is[k] || k; }
+
   /* ---------- Mobile menu ---------- */
   function initMobileMenu() {
     var toggle = document.getElementById("menuToggle");
@@ -99,7 +141,7 @@
     var prevBtn = document.getElementById("calPrev");
     var nextBtn = document.getElementById("calNext");
 
-    var monthNames = ["Janúar","Febrúar","Mars","Apríl","Maí","Júní","Júlí","Ágúst","September","Október","Nóvember","Desember"];
+    var monthNames = t("months");
 
     var months = [
       { y: 2026, m: 8,  training: [6,13,20,27],       off: {} },
@@ -108,14 +150,14 @@
       { y: 2026, m: 11, training: [6,13,20],           off: {} },
       { y: 2027, m: 0,  training: [10,17,24,31],       off: {} },
       { y: 2027, m: 1,  training: [7,14,21,28],        off: {} },
-      { y: 2027, m: 2,  training: [7,14,21],           off: { 28: "Páskadagur" } },
-      { y: 2027, m: 3,  training: [4,11,18,25],        off: { 22: "Sumardagurinn fyrsti" } },
-      { y: 2027, m: 4,  training: [2,9,23,30],         off: { 1: "Verkalýðsdagurinn", 6: "Uppstigningardagur", 16: "Hvítasunnudagur" } }
+      { y: 2027, m: 2,  training: [7,14,21],           off: { 28: t("easter_sun") } },
+      { y: 2027, m: 3,  training: [4,11,18,25],        off: { 22: t("summer_first") } },
+      { y: 2027, m: 4,  training: [2,9,23,30],         off: { 1: t("may1"), 6: t("ascension"), 16: t("whitsun") } }
     ];
     // Frí fyrir allar æfingar (fótbolti, handbolti og 60+), fyrsti og síðasti dagur meðtaldir
     var breaks = [
-      { from: new Date(2026, 11, 21), to: new Date(2027, 0, 4), name: "Jólafrí" },
-      { from: new Date(2027, 2, 25), to: new Date(2027, 2, 29), name: "Páskafrí" }
+      { from: new Date(2026, 11, 21), to: new Date(2027, 0, 4), name: t("xmas") },
+      { from: new Date(2027, 2, 25), to: new Date(2027, 2, 29), name: t("easter") }
     ];
     function breakName(y, m, d) {
       var t = new Date(y, m, d);
@@ -156,16 +198,16 @@
           cell.setAttribute("aria-label", d + ". " + offName);
         } else if (mo.training.indexOf(d) !== -1) {
           cell.className += " is-training";
-          cell.title = "Fótbolti 6 til 8 ára kl. 12:30 og 9 til 11 ára kl. 13:30. Handbolti 12 til 13 ára kl. 10:00 og 14 til 15 ára kl. 11:00.";
-          cell.setAttribute("aria-label", d + ". - æfing");
+          cell.title = t("sun_title");
+          cell.setAttribute("aria-label", d + ". " + t("sun_aria"));
         } else if (weekday === 6) { // Saturday
           cell.className += " is-sat";
-          cell.title = "Knattspyrnu 12-14 ára kl. 12:00";
-          cell.setAttribute("aria-label", d + ". - 12-14 ára æfing kl. 12:00");
+          cell.title = t("sat_title");
+          cell.setAttribute("aria-label", d + ". " + t("sat_aria"));
         } else if (weekday === 2 || weekday === 4) { // Tue/Thu
           cell.className += " is-week";
-          cell.title = "60+ Æfingar kl. 10:00 og kl. 11:00";
-          cell.setAttribute("aria-label", d + ". - 60+ æfing");
+          cell.title = t("week_title");
+          cell.setAttribute("aria-label", d + ". " + t("week_aria"));
         }
         grid.appendChild(cell);
       }
@@ -244,10 +286,10 @@
 
       var done = current === 0 ? !!selection.coach : current === 1 ? !!selection.pkg : true;
       if (current === 2) {
-        nextBtn.textContent = "Senda fyrirspurn";
+        nextBtn.textContent = t("send_inquiry");
         nextBtn.disabled = false;
       } else {
-        nextBtn.textContent = "Áfram";
+        nextBtn.textContent = t("next");
         nextBtn.disabled = !done;
       }
 
@@ -315,7 +357,7 @@
       payload.append("Annað", data.notes || "");
 
       nextBtn.disabled = true;
-      nextBtn.textContent = "Sendi...";
+      nextBtn.textContent = t("sending");
 
       fetch("https://formspree.io/f/xvkorkdj", {
         method: "POST",
@@ -326,15 +368,15 @@
         if (form) form.reset();
         nextBtn.hidden = true;
         if (statusEl) {
-          statusEl.textContent = "Takk fyrir! Við höfum samband fljótlega.";
+          statusEl.textContent = t("thanks_soon");
           statusEl.className = "form-status is-success";
           statusEl.hidden = false;
         }
       }).catch(function () {
         nextBtn.disabled = false;
-        nextBtn.textContent = "Senda fyrirspurn";
+        nextBtn.textContent = t("send_inquiry");
         if (statusEl) {
-          statusEl.textContent = "Úps, eitthvað fór úrskeiðis. Reyndu aftur eða sendu okkur línu á info@snerpacoaching.is.";
+          statusEl.textContent = t("oops");
           statusEl.className = "form-status is-error";
           statusEl.hidden = false;
         }
@@ -459,14 +501,14 @@
   function initReviews() {
     initCarousel({
       trackId: "reviewsTrack", dotsId: "reviewsDots", prevId: "reviewsPrev", nextId: "reviewsNext",
-      dotLabel: "Fara í umsögn"
+      dotLabel: t("go_review")
     });
   }
 
   function initCoaches() {
     initCarousel({
       trackId: "coachesTrack", dotsId: "coachesDots", prevId: "coachesPrev", nextId: "coachesNext",
-      dotLabel: "Fara á þjálfara"
+      dotLabel: t("go_coach")
     });
   }
 
@@ -568,13 +610,13 @@
         sendaATilMake(form);
         form.reset();
         if (status) {
-          status.textContent = "Takk fyrir! Skilaboðin voru send.";
+          status.textContent = t("thanks_sent");
           status.className = "form-status is-success";
           status.hidden = false;
         }
       }).catch(function () {
         if (status) {
-          status.textContent = "Úps, eitthvað fór úrskeiðis. Reyndu aftur eða sendu okkur línu á info@snerpacoaching.is.";
+          status.textContent = t("oops");
           status.className = "form-status is-error";
           status.hidden = false;
         }
@@ -638,8 +680,66 @@
     items.forEach(function (el) { el.classList.add("reveal"); io.observe(el); });
   }
 
+
+  /* ---------- Tungumálaval í fyrstu heimsókn (aðeins á forsíðunum) ----------
+     Spyr einu sinni: íslenska, enska eða pólska. Valið er geymt í tækinu.
+     Auglýsingar sem vísa beint á skráningarsíður sýna þetta ekki. */
+  var LANG_KEY = "snerpa-lang";
+  function rememberLang(l) { try { localStorage.setItem(LANG_KEY, l); } catch (e) {} }
+  function initLangPicker() {
+    document.querySelectorAll(".lang-switch a[lang]").forEach(function (a) {
+      a.addEventListener("click", function () { rememberLang(a.getAttribute("lang")); });
+    });
+    var path = location.pathname.replace(/index\.html$/, "");
+    var homes = { "/": "is", "/en/": "en", "/en": "en", "/pl/": "pl", "/pl": "pl" };
+    if (!(path in homes)) return;
+    var stored = null;
+    try { stored = localStorage.getItem(LANG_KEY); } catch (e) { return; }
+    if (stored) return;
+    if (/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent || "")) return;
+
+    var guess = ((navigator.languages && navigator.languages[0]) || navigator.language || "is").slice(0, 2).toLowerCase();
+    var opts = [["is", "Íslenska", "/"], ["en", "English", "/en/"], ["pl", "Polski", "/pl/"]];
+    var box = document.createElement("div");
+    box.className = "lang-pick";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-labelledby", "lang-pick-title");
+    box.innerHTML =
+      '<div class="lang-pick-card">' +
+        '<img src="/assets/img/wordmark.png" alt="Snerpa Þjálfun" width="120" height="20">' +
+        '<h2 id="lang-pick-title">Veldu tungumál</h2>' +
+        '<p>Choose your language<br>Wybierz język</p>' +
+        '<div class="lang-pick-opts">' + opts.map(function (o) {
+          return '<button type="button" data-lang="' + o[0] + '" data-href="' + o[2] + '"' + (o[0] === guess ? ' class="is-guess"' : '') + '>' +
+            '<b>' + o[1] + '</b><span>' + o[0].toUpperCase() + '</span></button>';
+        }).join("") + '</div>' +
+      '</div>';
+    document.body.appendChild(box);
+    document.documentElement.classList.add("lang-pick-open");
+    var current = homes[path];
+    function choose(l, href) {
+      rememberLang(l);
+      if (l === current) {
+        box.remove(); document.documentElement.classList.remove("lang-pick-open");
+      } else {
+        location.href = href;
+      }
+    }
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-lang]");
+      if (b) choose(b.getAttribute("data-lang"), b.getAttribute("data-href"));
+      else if (e.target === box) choose(current, path);
+    });
+    document.addEventListener("keydown", function esc(e) {
+      if (e.key === "Escape" && document.body.contains(box)) { choose(current, path); document.removeEventListener("keydown", esc); }
+    });
+    var first = box.querySelector(".is-guess") || box.querySelector("button");
+    if (first) first.focus();
+  }
   document.addEventListener("DOMContentLoaded", function () {
     initMobileMenu();
+    initLangPicker();
     initNavDropdown();
     initDynamicFormAction();
     initTrainingCalendar();

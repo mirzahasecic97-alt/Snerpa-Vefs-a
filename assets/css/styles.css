@@ -673,3 +673,26 @@ body::before {
 
 .cal-day.is-today { outline: 3px solid var(--near-black); outline-offset: -3px; }
 @media (max-width: 480px) { .cal-day { font-size: 16px; } .cal-header h3 { font-size: 17px; } }
+
+
+/* Tungumálaval: IS, EN, PL */
+.lang-switch { display: inline-flex; gap: 2px; padding: 3px; margin-left: auto; margin-right: 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); }
+.lang-switch a { min-width: 32px; padding: 6px 8px; border-radius: 999px; font: 700 12px/1 var(--font); letter-spacing: .04em; text-align: center; color: rgba(255,255,255,.65); }
+.lang-switch a:hover { color: #fff; }
+.lang-switch a[aria-current="true"] { background: var(--yellow); color: var(--black); }
+@media (min-width: 900px) { .lang-switch { margin-left: 14px; margin-right: 0; order: 3; } .menu-toggle { order: 4; } }
+/* Tungumálavalið tekur pláss "Okkar þjálfun" takkans, sem er sami hlekkur og Þjálfun */
+.nav:has(.lang-switch) .nav-cta { display: none; }
+
+/* Tungumálaval í fyrstu heimsókn */
+.lang-pick { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(5,5,5,.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.lang-pick-card { width: 100%; max-width: 380px; padding: 30px 22px 22px; text-align: center; border-radius: 22px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); color: #fff; -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); box-shadow: 0 30px 80px -30px rgba(0,0,0,.8); }
+.lang-pick-card img { height: 22px; width: auto; margin: 0 auto 18px; }
+.lang-pick-card h2 { margin: 0; font: 800 26px/1.15 var(--font); letter-spacing: -.02em; }
+.lang-pick-card p { margin: 8px 0 20px; font: 500 14.5px/1.5 var(--font); color: rgba(255,255,255,.6); }
+.lang-pick-opts { display: grid; gap: 10px; }
+.lang-pick-opts button { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05); color: #fff; font: 700 17px/1 var(--font); cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+.lang-pick-opts button span { font: 700 12px/1 var(--font); letter-spacing: .08em; color: rgba(255,255,255,.5); }
+.lang-pick-opts button:hover, .lang-pick-opts button:focus-visible { background: var(--yellow); border-color: var(--yellow); color: var(--black); outline: none; }
+.lang-pick-opts button:hover span, .lang-pick-opts button:focus-visible span { color: var(--black); }
+.lang-pick-open, .lang-pick-open body { overflow: hidden; }

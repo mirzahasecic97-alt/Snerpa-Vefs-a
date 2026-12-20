@@ -6,6 +6,65 @@
 (function () {
   "use strict";
 
+  /* ---------- Tungumál: sama trekt á íslensku, ensku og pólsku (lang á <html>) ---------- */
+  var LANG = (document.documentElement.getAttribute("lang") || "is").slice(0, 2);
+  var PATH = LANG === "is" ? "" : "/" + LANG;
+  var TXT = {
+    is: {
+      thanks_look: "Takk fyrir að skoða", mail_us: "Senda okkur línu", your_group: "Þinn hópur", first_training: "Fyrsta æfing",
+      see_plan: "Sjá æfingaplanið ({n})", time_ok_q: "Passar þessi tími? Plássið er takmarkað.", yes_signup: "Já, skrá",
+      time_no: "Þessi tími hentar ekki", alt_title: "Viltu frekar skrá barnið í {g} hópinn?", alt_yes: "Já, skrá í {g} hóp",
+      alt_no: "Nei, sá tími hentar heldur ekki", first_training_at: "Fyrsta æfing {d}", almost: "Næstum búið",
+      contact_collect: "Við höfum samband og staðfestum skráninguna.", contact_go: "Næst ferðu beint {to}.",
+      to_straumur: "á greiðslusíðu Straums", to_platform: "í {p}", kt: "Kennitala barnsins", kt_title: "Kennitala: 10 tölustafir",
+      phone: "Sími", email: "Netfang", submit_collect: "Skrá", submit_go: "Áfram í skráningu",
+      fine: 'Með því að halda áfram samþykkir þú að við notum upplýsingarnar til að hafa samband vegna skráningarinnar. Sjá <a href="{priv}">persónuverndarstefnu</a>.',
+      sending: "Sendi...", ok_title: "Takk, skráningin er móttekin!",
+      ok_body: "Við erum aðeins með 18 pláss í hverjum hóp. Við látum þig vita hvort barnið hafi komist inn í hópinn, og ef svo er sendum við þér greiðsluhlekk í gegnum Sportabler þegar nær dregur fyrstu æfingu.",
+      ok_first: "Fyrsta æfing er {d}.", questions: "Spurningar? Sendu okkur línu á {m}.",
+      err: "Úps, skráningin fór ekki í gegn. Reyndu aftur eða sendu okkur línu á info@snerpacoaching.is.",
+      almost_there: "Þú ert næstum komin(n)", redirect: "Við sendum þig áfram {to} til að ganga frá skráningunni.",
+      open_signup: "Opna skráninguna", nothing: "Gerðist ekkert? Smelltu á takkann."
+    },
+    en: {
+      thanks_look: "Thanks for your interest", mail_us: "Send us a message", your_group: "Your group", first_training: "First session",
+      see_plan: "See the training plan ({n})", time_ok_q: "Does this time suit you? Spots are limited.", yes_signup: "Yes, sign up",
+      time_no: "This time doesn't suit us", alt_title: "Would you rather sign your child up for this group instead: {g}?", alt_yes: "Yes, sign up for this group",
+      alt_no: "No, that time doesn't suit us either", first_training_at: "First session {d}", almost: "Almost done",
+      contact_collect: "We'll be in touch to confirm the sign-up.", contact_go: "Next you'll go straight {to}.",
+      to_straumur: "to the Straumur payment page", to_platform: "to {p}", kt: "Child's kennitala (Icelandic ID number)", kt_title: "Kennitala: 10 digits",
+      phone: "Phone", email: "Email", submit_collect: "Sign up", submit_go: "Continue to sign-up",
+      fine: 'By continuing you agree that we use this information to contact you about the sign-up. See our <a href="{priv}">privacy policy</a>.',
+      sending: "Sending...", ok_title: "Thank you, your sign-up has been received!",
+      ok_body: "We only have 18 spots in each group. We'll let you know whether your child got a place, and if so we'll send you a payment link through Sportabler closer to the first session.",
+      ok_first: "The first session is {d}.", questions: "Questions? Email us at {m}.",
+      err: "Sorry, the sign-up didn't go through. Please try again or email info@snerpacoaching.is.",
+      almost_there: "You're almost there", redirect: "We're sending you {to} to complete the sign-up.",
+      open_signup: "Open the sign-up", nothing: "Nothing happened? Tap the button."
+    },
+    pl: {
+      thanks_look: "Dziękujemy za zainteresowanie", mail_us: "Napisz do nas", your_group: "Twoja grupa", first_training: "Pierwszy trening",
+      see_plan: "Zobacz plan treningów ({n})", time_ok_q: "Czy ten termin pasuje? Liczba miejsc jest ograniczona.", yes_signup: "Tak, zapisz",
+      time_no: "Ten termin nam nie pasuje", alt_title: "Czy wolisz zapisać dziecko do grupy {g}?", alt_yes: "Tak, zapisz do grupy {g}",
+      alt_no: "Nie, ten termin też nam nie pasuje", first_training_at: "Pierwszy trening: {d}", almost: "Prawie gotowe",
+      contact_collect: "Skontaktujemy się, aby potwierdzić zapis.", contact_go: "Następnie przejdziesz bezpośrednio {to}.",
+      to_straumur: "na stronę płatności Straumur", to_platform: "do {p}", kt: "Kennitala dziecka (islandzki numer identyfikacyjny)", kt_title: "Kennitala: 10 cyfr",
+      phone: "Telefon", email: "E-mail", submit_collect: "Zapisz", submit_go: "Przejdź do zapisu",
+      fine: 'Kontynuując, zgadzasz się na wykorzystanie tych danych do kontaktu w sprawie zapisu. Zobacz <a href="{priv}">politykę prywatności</a>.',
+      sending: "Wysyłanie...", ok_title: "Dziękujemy, zgłoszenie zostało przyjęte!",
+      ok_body: "W każdej grupie mamy tylko 18 miejsc. Damy znać, czy dziecko dostało miejsce, a jeśli tak, przed pierwszym treningiem wyślemy link do płatności przez Sportabler.",
+      ok_first: "Pierwszy trening: {d}.", questions: "Pytania? Napisz do nas: {m}.",
+      err: "Niestety, zapis się nie powiódł. Spróbuj ponownie lub napisz na info@snerpacoaching.is.",
+      almost_there: "Już prawie gotowe", redirect: "Przekierowujemy Cię {to}, aby dokończyć zapis.",
+      open_signup: "Otwórz zapis", nothing: "Nic się nie stało? Kliknij przycisk."
+    }
+  };
+  function t(k, v) {
+    var s = (TXT[LANG] && TXT[LANG][k]) || TXT.is[k] || k;
+    if (v) Object.keys(v).forEach(function (n) { s = s.split("{" + n + "}").join(v[n]); });
+    return s;
+  }
+
   /* Umsagnir efst á síðunni: ein í einu, skiptir á 6 sekúndna fresti */
   var revs = document.querySelectorAll("[data-reviews] .lp-rev");
   if (revs.length > 1) {
@@ -97,7 +156,7 @@
     return g ? ", gæti farið í " + g.label : "";
   }
   // "á greiðslusíðu Straums" / "í Abler" (rétt fallbeyging)
-  function platformTo() { return cfg.platform === "Straumur" ? "á greiðslusíðu Straums" : "í " + cfg.platform; }
+  function platformTo() { return cfg.platform === "Straumur" ? t("to_straumur") : t("to_platform", { p: cfg.platform }); }
   function stepIndex(id) { return steps().map(function (st) { return st.id; }).indexOf(id); }
   function optionLabel(stepId, value) {
     var st = cfg.steps.filter(function (x) { return x.id === stepId; })[0];
@@ -203,9 +262,9 @@
 
   function showStop(kind) {
     var box = el("div");
-    box.appendChild(el("h3", "fn-title", esc((cfg.stop_titles || {})[kind] || "Takk fyrir að skoða")));
+    box.appendChild(el("h3", "fn-title", esc((cfg.stop_titles || {})[kind] || t("thanks_look"))));
     box.appendChild(el("p", "fn-sub", esc(cfg.stops[kind] || cfg.stops.nofit)));
-    box.appendChild(el("a", "lp-btn lp-btn-block", "Senda okkur línu")).href = "mailto:info@snerpacoaching.is";
+    box.appendChild(el("a", "lp-btn lp-btn-block", esc(t("mail_us")))).href = "mailto:info@snerpacoaching.is";
     trail.push(-1);
     pushEntry();
     show(box, null);
@@ -215,24 +274,24 @@
     var g = cfg.groups[groupKey()];
     if (!g) { return go(stepIndex("age"), true); }
     var box = el("div");
-    box.appendChild(el("div", "fn-count", "Þinn hópur"));
+    box.appendChild(el("div", "fn-count", esc(t("your_group"))));
     box.appendChild(el("h3", "fn-title", esc(g.label)));
     box.appendChild(el("div", "fn-slot",
       "<b>" + esc(g.slot) + "</b>" +
       "<span>" + esc(g.where) + "</span><span>" + esc(cfg.price) + "</span>" +
       (cfg.season ? "<span>" + esc(cfg.season) + "</span>" : "")));
-    if (g.start) box.appendChild(el("div", "fn-start", "<span>Fyrsta æfing</span><b>" + esc(g.start) + "</b>"));
+    if (g.start) box.appendChild(el("div", "fn-start", "<span>" + esc(t("first_training")) + "</span><b>" + esc(g.start) + "</b>"));
     if (g.plan) {
       var rows = g.plan.months.map(function (m) { return "<li><span>" + esc(m[0]) + "</span><b>" + esc(m[1]) + "</b></li>"; }).join("");
       box.appendChild(el("details", "fn-plan",
-        "<summary>Sjá æfingaplanið (" + esc(g.plan.count) + ")</summary><ul>" + rows + "</ul>" +
+        "<summary>" + esc(t("see_plan", { n: g.plan.count })) + "</summary><ul>" + rows + "</ul>" +
         (g.plan.note ? "<p>" + esc(g.plan.note) + "</p>" : "")));
     }
-    box.appendChild(el("p", "fn-sub", "Passar þessi tími? Plássið er takmarkað."));
-    var yes = el("button", "lp-btn lp-btn-block", "Já, skrá &rarr;");
+    box.appendChild(el("p", "fn-sub", esc(t("time_ok_q"))));
+    var yes = el("button", "lp-btn lp-btn-block", esc(t("yes_signup")) + " &rarr;");
     yes.type = "button";
     yes.addEventListener("click", function () { if (ready()) go(i + 1); });
-    var no = el("button", "fn-link", "Þessi tími hentar ekki");
+    var no = el("button", "fn-link", esc(t("time_no")));
     no.type = "button";
     no.addEventListener("click", function () {
       if (!ready()) return;
@@ -249,10 +308,10 @@
   function showAlt(confirmIdx, altKey) {
     var a = cfg.groups[altKey];
     var box = el("div");
-    box.appendChild(el("h3", "fn-title", "Viltu frekar skrá barnið í " + esc(a.label) + " hópinn?"));
+    box.appendChild(el("h3", "fn-title", esc(t("alt_title", { g: a.label }))));
     box.appendChild(el("div", "fn-slot", "<b>" + esc(a.slot) + "</b><span>" + esc(a.where) + "</span>" +
-      (a.start ? "<span>Fyrsta æfing " + esc(a.start) + "</span>" : "")));
-    var yes = el("button", "lp-btn lp-btn-block", "Já, skrá í " + esc(a.label) + " hóp &rarr;");
+      (a.start ? "<span>" + esc(t("first_training_at", { d: a.start })) + "</span>" : "")));
+    var yes = el("button", "lp-btn lp-btn-block", esc(t("alt_yes", { g: a.label })) + " &rarr;");
     yes.type = "button";
     yes.addEventListener("click", function () {
       if (!ready()) return;
@@ -262,7 +321,7 @@
       if (trail[trail.length - 1] === -1) trail.pop(); // þessi skjár verður staðfestingin
       go(confirmIdx, true);
     });
-    var no = el("button", "fn-link", "Nei, sá tími hentar heldur ekki");
+    var no = el("button", "fn-link", esc(t("alt_no")));
     no.type = "button";
     no.addEventListener("click", function () { if (ready()) showStop("nofit"); });
     box.appendChild(yes); box.appendChild(no);
@@ -273,25 +332,25 @@
 
   function showContact(i, s, pct) {
     var box = el("div");
-    box.appendChild(el("div", "fn-count", "Næstum búið"));
+    box.appendChild(el("div", "fn-count", esc(t("almost"))));
     box.appendChild(el("h3", "fn-title", esc(s.title)));
     box.appendChild(el("p", "fn-sub", cfg.collect
-      ? "Við höfum samband og staðfestum skráninguna."
-      : "Næst ferðu beint " + esc(platformTo()) + "."));
+      ? esc(t("contact_collect"))
+      : esc(t("contact_go", { to: platformTo() }))));
     var f = el("form");
     f.innerHTML =
       '<div class="form-field"><label for="c-name">' + esc(s.name_label) + '</label><input id="c-name" name="name" type="text" autocomplete="name" required></div>' +
       (cfg.kind === "kids"
-        ? '<div class="form-field"><label for="c-kt">Kennitala barnsins</label><input id="c-kt" name="kt" type="text" inputmode="numeric" placeholder="XXXXXX-XXXX" autocomplete="off" pattern="\\d{6}-?\\d{4}" title="Kennitala: 10 tölustafir" required></div>'
+        ? '<div class="form-field"><label for="c-kt">' + esc(t("kt")) + '</label><input id="c-kt" name="kt" type="text" inputmode="numeric" placeholder="XXXXXX-XXXX" autocomplete="off" pattern="\\d{6}-?\\d{4}" title="' + esc(t("kt_title")) + '" required></div>'
         : '') +
-      '<div class="lp-two"><div class="form-field"><label for="c-tel">Sími</label><input id="c-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" required></div>' +
-      '<div class="form-field"><label for="c-email">Netfang</label><input id="c-email" name="email" type="email" inputmode="email" autocomplete="email" required></div></div>' +
+      '<div class="lp-two"><div class="form-field"><label for="c-tel">' + esc(t("phone")) + '</label><input id="c-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" required></div>' +
+      '<div class="form-field"><label for="c-email">' + esc(t("email")) + '</label><input id="c-email" name="email" type="email" inputmode="email" autocomplete="email" required></div></div>' +
       '<input class="lp-hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<div class="lp-pay"><span><b>' + esc(cfg.pay || "") + '</b> ' + esc(cfg.hint) + '</span></div>' +
-      '<button class="lp-btn lp-btn-block" type="submit">' + (cfg.collect ? "Skrá" : "Áfram í skráningu") + ' &rarr;</button>' +
+      '<button class="lp-btn lp-btn-block" type="submit">' + esc(cfg.collect ? t("submit_collect") : t("submit_go")) + ' &rarr;</button>' +
       '<p class="form-status is-error" data-fn-error hidden></p>' +
       (cfg.trial ? '<p class="fn-trial">' + esc(cfg.trial.q) + ' <a href="' + esc(cfg.trial.href) + '">' + esc(cfg.trial.label) + ' &rarr;</a></p>' : '') +
-      '<p class="lp-fine">Með því að halda áfram samþykkir þú að við notum upplýsingarnar til að hafa samband vegna skráningarinnar. Sjá <a href="/personuvernd">persónuverndarstefnu</a>.</p>';
+      '<p class="lp-fine">' + t("fine", { priv: PATH + "/personuvernd" }) + '</p>';
     f.addEventListener("submit", function (e) {
       e.preventDefault();
       if (f.querySelector('[name="_gotcha"]').value) return;
@@ -322,6 +381,7 @@
     if (contact.kt) fd.append("kennitala_barns", contact.kt);
     Object.keys(answers).forEach(function (k) { fd.append("svar_" + k, labels[k] || answers[k]); });
     if (url) fd.append("skráning_slóð", url);
+    if (LANG !== "is") fd.append("tungumál", LANG === "en" ? "enska" : LANG === "pl" ? "pólska" : LANG);
     Object.keys(extra).forEach(function (k) { fd.append(k, extra[k]); });
     return fd;
   }
@@ -329,7 +389,7 @@
   /* Söfnun: engin Abler-tenging. Skráningin verður að berast, annars sýnum við villu. */
   function collect(contact, btn, errEl) {
     var label = btn.innerHTML;
-    btn.innerHTML = "Sendi...";
+    btn.innerHTML = esc(t("sending"));
     if (errEl) errEl.hidden = true;
     post(endpoint(), buildFd(contact, targetUrl(), "(söfnun" + olderNote() + ")")).catch(function () {
       return post(FALLBACK_ENDPOINT, buildFd(contact, targetUrl(), "(söfnun, varaleið" + olderNote() + ")"));
@@ -339,15 +399,15 @@
       var box = el("div", "fn-go");
       box.innerHTML =
         '<div class="fn-done" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>' +
-        '<h3 class="fn-title">Takk, skráningin er móttekin!</h3>' +
-        '<p class="fn-sub">Við erum aðeins með 18 pláss í hverjum hóp. Við látum þig vita hvort barnið hafi komist inn í hópinn, og ef svo er sendum við þér greiðsluhlekk í gegnum Sportabler þegar nær dregur fyrstu æfingu.</p>' +
-        (startTxt ? '<p class="fn-sub">Fyrsta æfing er ' + esc(startTxt) + '.</p>' : '') +
-        '<p class="lp-fine">Spurningar? Sendu okkur línu á <a href="mailto:info@snerpacoaching.is">info@snerpacoaching.is</a>.</p>';
+        '<h3 class="fn-title">' + esc(t("ok_title")) + '</h3>' +
+        '<p class="fn-sub">' + esc(t("ok_body")) + '</p>' +
+        (startTxt ? '<p class="fn-sub">' + esc(t("ok_first", { d: startTxt })) + '</p>' : '') +
+        '<p class="lp-fine">' + t("questions", { m: '<a href="mailto:info@snerpacoaching.is">info@snerpacoaching.is</a>' }) + '</p>';
       show(box, 100);
     }).catch(function () {
       btn.disabled = false; btn.innerHTML = label;
       if (errEl) {
-        errEl.textContent = "Úps, skráningin fór ekki í gegn. Reyndu aftur eða sendu okkur línu á info@snerpacoaching.is.";
+        errEl.textContent = t("err");
         errEl.hidden = false;
       }
     });
@@ -359,10 +419,10 @@
     var box = el("div", "fn-go");
     box.innerHTML =
       '<div class="fn-spin" aria-hidden="true"></div>' +
-      '<h3 class="fn-title">Þú ert næstum komin(n)</h3>' +
-      '<p class="fn-sub">Við sendum þig áfram ' + esc(platformTo()) + ' til að ganga frá skráningunni.</p>' +
-      '<a class="lp-btn lp-btn-block" href="' + esc(url) + '">Opna skráninguna &rarr;</a>' +
-      '<p class="lp-fine">Gerðist ekkert? Smelltu á takkann.</p>';
+      '<h3 class="fn-title">' + esc(t("almost_there")) + '</h3>' +
+      '<p class="fn-sub">' + esc(t("redirect", { to: platformTo() })) + '</p>' +
+      '<a class="lp-btn lp-btn-block" href="' + esc(url) + '">' + esc(t("open_signup")) + ' &rarr;</a>' +
+      '<p class="lp-fine">' + esc(t("nothing")) + '</p>';
     show(box, 100);
 
     function build() { return buildFd(contact, url, ""); }
