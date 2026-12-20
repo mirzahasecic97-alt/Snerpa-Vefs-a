@@ -699,7 +699,7 @@
     if (/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent || "")) return;
 
     var guess = ((navigator.languages && navigator.languages[0]) || navigator.language || "is").slice(0, 2).toLowerCase();
-    var opts = [["is", "Íslenska", "/"], ["en", "English", "/en/"], ["pl", "Polski", "/pl/"]];
+    var opts = [["is", "Íslenska", "/"], ["en", "English", "/en"], ["pl", "Polski", "/pl"]];
     var box = document.createElement("div");
     box.className = "lang-pick";
     box.setAttribute("role", "dialog");
