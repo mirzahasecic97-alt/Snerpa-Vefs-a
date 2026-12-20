@@ -150,6 +150,10 @@
   }
 
   /* ---------- Gagnalag: sama viðmót fyrir Supabase og prufuham ---------- */
+  function demoIn(v) {
+    try { if (v === undefined) return sessionStorage.getItem("level-demo") === "1"; if (v) sessionStorage.setItem("level-demo", "1"); else sessionStorage.removeItem("level-demo"); }
+    catch (e) { return v === undefined ? true : null; }
+  }
   function makeDemoApi() {
     var D = demoData();
     var user = { email: "thjalfari@daemi.is", name: "Prufuþjálfari" };
@@ -157,11 +161,12 @@
     function ok(v) { return Promise.resolve(JSON.parse(JSON.stringify(v))); }
     return {
       mode: "demo",
-      getUser: function () { return ok(/[?&]login=1/.test(location.search) ? null : user); }, // ?login=1 sýnir innskráningarskjáinn
-      signIn: function () { return ok(null); },
+      // Prufuhamur: kynningarsíðan fyrst, hvaða innskráning sem er opnar prufugögnin (gildir í þessum flipa)
+      getUser: function () { return ok(demoIn() && !/[?&]login=1/.test(location.search) ? user : null); },
+      signIn: function () { demoIn(true); location.href = location.pathname; return ok(null); },
       sendCode: function () { return ok(true); },
-      verifyCode: function (email, code) { return /^\d{6,10}$/.test(code) ? ok(true) : Promise.reject(new Error("kóði")); },
-      signOut: function () { return ok(null); },
+      verifyCode: function (email, code) { if (!/^\d{6,10}$/.test(code)) return Promise.reject(new Error("kóði")); demoIn(true); return ok(true); },
+      signOut: function () { demoIn(false); return ok(null); },
       isStaff: function () { return ok(true); },
       listGroups: function () { return ok(D.groups.slice().sort(function (a, b) { return a.sort - b.sort; })); },
       myPlayers: function () { return ok(D.players.slice().sort(function (a, b) { return (b.active - a.active) || a.name.localeCompare(b.name, "is"); })); },
