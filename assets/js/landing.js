@@ -98,6 +98,7 @@
   var renderedAt = 0;  // hunsa smelli fyrst eftir að skref birtist (tvísmellur)
   var lastPct = 0;
   var done = false;    // komin á lokaskjáinn
+  var busy = false;    // prufubókun á leiðinni; til baka óvirkt á meðan
   var canPush = !!(window.history && window.history.pushState);
 
   /* ---------- Auglýsingabreytur ---------- */
@@ -158,11 +159,21 @@
   // "á greiðslusíðu Straums" / "í Abler" (rétt fallbeyging)
   function platformTo() { return cfg.platform === "Straumur" ? t("to_straumur") : t("to_platform", { p: cfg.platform }); }
   function stepIndex(id) { return steps().map(function (st) { return st.id; }).indexOf(id); }
-  function optionLabel(stepId, value) {
+  function optionOf(stepId, value) {
     var st = cfg.steps.filter(function (x) { return x.id === stepId; })[0];
-    var o = st && st.options && st.options.filter(function (x) { return x.value === value; })[0];
+    return (st && st.options && st.options.filter(function (x) { return x.value === value; })[0]) || null;
+  }
+  function optionLabel(stepId, value) {
+    var o = optionOf(stepId, value);
     return o ? o.label : null;
   }
+  /* Texti sem fer eftir því hver æfir, t.d. verð: {"solo": "...", "pair": "..."} */
+  function pick(v) {
+    if (v && typeof v === "object") return v[answers.who] != null ? v[answers.who] : (v.solo != null ? v.solo : "");
+    return v == null ? "" : v;
+  }
+  /* Valið "Prófa frítt" í lokaskrefinu (60+): bókum prufuæfingu í stað greiðslu */
+  function trialMode() { return !!(cfg.trial && cfg.trial.book && answers.plan === "prufa"); }
   /* Forval af vefsíðunni, t.d. /skraning-fotbolti?hopur=9-11 */
   try {
     var pre = new URLSearchParams(window.location.search);
@@ -207,7 +218,9 @@
       trail.push(i);
       if (!fromBack) pushEntry();
     }
-    var pct = Math.round((i / (steps().length + 1)) * 100);
+    // 60+: reikna með valfrjálsa dagsskrefinu alltaf, svo stikan hoppi ekki fram og til baka
+    var total = cfg.kind === "adult" ? cfg.steps.filter(function (st) { return !skip[st.id]; }).length : steps().length;
+    var pct = Math.round((i / (total + 1)) * 100);
     if (s.id === "confirm") return showConfirm(i, s, pct);
     if (s.id === "contact") return showContact(i, s, pct);
     return showQuestion(i, s, pct);
@@ -228,7 +241,9 @@
     var list = el("div", "fn-opts");
     var locked = false;
     s.options.forEach(function (o) {
-      var b = el("button", "fn-opt", "<span>" + esc(o.label) + "</span><i aria-hidden=\"true\">&rarr;</i>");
+      var note = pick(o.note);
+      var b = el("button", "fn-opt" + (note ? " has-note" : ""),
+        "<span>" + esc(o.label) + (note ? "<small>" + esc(note) + "</small>" : "") + "</span><i aria-hidden=\"true\">&rarr;</i>");
       b.type = "button";
       b.addEventListener("click", function () {
         if (locked || !ready()) return;
@@ -331,11 +346,13 @@
   }
 
   function showContact(i, s, pct) {
+    var trial = trialMode();
+    var tb = trial ? cfg.trial.book : null;
     var box = el("div");
     box.appendChild(el("div", "fn-count", esc(t("almost"))));
-    box.appendChild(el("h3", "fn-title", esc(s.title)));
-    box.appendChild(el("p", "fn-sub", cfg.collect
-      ? esc(t("contact_collect"))
+    box.appendChild(el("h3", "fn-title", esc(trial ? tb.title : s.title)));
+    box.appendChild(el("p", "fn-sub", trial ? esc(tb.sub)
+      : cfg.collect ? esc(t("contact_collect"))
       : esc(t("contact_go", { to: platformTo() }))));
     var f = el("form");
     f.innerHTML =
@@ -346,10 +363,11 @@
       '<div class="lp-two"><div class="form-field"><label for="c-tel">' + esc(t("phone")) + '</label><input id="c-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" required></div>' +
       '<div class="form-field"><label for="c-email">' + esc(t("email")) + '</label><input id="c-email" name="email" type="email" inputmode="email" autocomplete="email" required></div></div>' +
       '<input class="lp-hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-      '<div class="lp-pay"><span><b>' + esc(cfg.pay || "") + '</b> ' + esc(cfg.hint) + '</span></div>' +
-      '<button class="lp-btn lp-btn-block" type="submit">' + esc(cfg.collect ? t("submit_collect") : t("submit_go")) + ' &rarr;</button>' +
+      '<div class="lp-pay"><span><b>' + esc(trial ? tb.pay : pick(cfg.pay)) + '</b> ' + esc(trial ? tb.hint : pick(cfg.hint)) + '</span></div>' +
+      '<button class="lp-btn lp-btn-block" type="submit">' + esc(trial ? tb.submit : cfg.collect ? t("submit_collect") : t("submit_go")) + ' &rarr;</button>' +
       '<p class="form-status is-error" data-fn-error hidden></p>' +
-      (cfg.trial ? '<p class="fn-trial">' + esc(cfg.trial.q) + ' <a href="' + esc(cfg.trial.href) + '">' + esc(cfg.trial.label) + ' &rarr;</a></p>' : '') +
+      // Prufuhlekkurinn er óþarfi þegar valið var milli kaupa og prufu í fyrra skrefi
+      (cfg.trial && !answers.plan ? '<p class="fn-trial">' + esc(cfg.trial.q) + ' <a href="' + esc(cfg.trial.href) + '">' + esc(cfg.trial.label) + ' &rarr;</a></p>' : '') +
       '<p class="lp-fine">' + t("fine", { priv: PATH + "/personuvernd" }) + '</p>';
     f.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -359,7 +377,8 @@
       btn.disabled = true;
       var contact = { name: f.name.value.trim(), tel: f.tel.value.trim(), email: f.email.value.trim(),
                       kt: f.kt ? f.kt.value.replace(/\s/g, "") : "" };
-      if (cfg.collect) collect(contact, btn, f.querySelector("[data-fn-error]"));
+      if (trial) bookTrial(contact, btn, f.querySelector("[data-fn-error]"));
+      else if (cfg.collect) collect(contact, btn, f.querySelector("[data-fn-error]"));
       else finish(contact);
     });
     box.appendChild(f);
@@ -413,6 +432,85 @@
     });
   }
 
+  /* ---------- Frí prufuæfing (60+): valið "Prófa frítt" í lokaskrefinu ---------- */
+  var IS_DAYS = ["sunnudaginn", "mánudaginn", "þriðjudaginn", "miðvikudaginn", "fimmtudaginn", "föstudaginn", "laugardaginn"];
+  var IS_MONTHS = ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember", "desember"];
+  /* Allt reiknað í íslenskum tíma (UTC, ekkert sumartímarugl) óháð klukku tækisins */
+  function fmtDate(d, lang) {
+    if (lang === "is") return IS_DAYS[d.getUTCDay()] + " " + d.getUTCDate() + ". " + IS_MONTHS[d.getUTCMonth()];
+    try { return d.toLocaleDateString(lang === "pl" ? "pl-PL" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }); }
+    catch (e) { return d.toUTCString().slice(0, 11); }
+  }
+  /* Næsti valinn vikudagur, ekki fyrr en æfingar hefjast (book.from) og ekki tími sem er liðinn */
+  function trialDate() {
+    var o = optionOf("day", answers.day);
+    if (!o || o.dow == null) return null;
+    var now = new Date();
+    var base = now;
+    var from = cfg.trial.book.from;
+    if (from) {
+      var p = from.split("-");
+      var f = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+      if (f > base) base = f;
+    }
+    var d = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate(), parseInt(answers.time, 10) || 0));
+    d.setUTCDate(d.getUTCDate() + (o.dow - d.getUTCDay() + 7) % 7);
+    if (d <= now) d.setUTCDate(d.getUTCDate() + 7);
+    return d;
+  }
+  /* Afrit í Make eins og prufuformið á /profa-fritt sendir (áminning að morgni æfingadags).
+     Kennitala fer aldrei með. Ef Make svarar ekki finnur notandinn ekki fyrir því. */
+  function sendMake(contact, when) {
+    var tb = cfg.trial.book;
+    if (!tb.make_hook) return;
+    var body = {
+      nafn: contact.name, netfang: contact.email, simi: contact.tel,
+      ithrott: tb.make_sport || "", dagur: answers.day || "",
+      timi: (tb.make_time || "").split("{t}").join(answers.time || ""),
+      aldurshopur: "", aefing_ts: when ? when.toISOString() : ""
+    };
+    try {
+      fetch(tb.make_hook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true })
+        .catch(function () {});
+    } catch (e) {}
+  }
+  function bookTrial(contact, btn, errEl) {
+    var tb = cfg.trial.book;
+    var when = trialDate();
+    var label = btn.innerHTML;
+    btn.innerHTML = esc(t("sending"));
+    if (errEl) errEl.hidden = true;
+    // Ekki hægt að fara til baka á meðan bókunin er send, svo hún getur ekki lent ofan á annað skref
+    busy = true; backBtn.hidden = true;
+    function build(note) {
+      var fd = buildFd(contact, "", "");
+      fd.set("_subject", tb.subject + (note || ""));
+      if (when) fd.append("prufuæfing", fmtDate(when, "is") + " kl. " + answers.time + ":00");
+      return fd;
+    }
+    post(endpoint(), build()).catch(function () {
+      return post(FALLBACK_ENDPOINT, build(" (varaleið)"));
+    }).then(function () {
+      busy = false;
+      sendMake(contact, when);
+      done = true;
+      var body = when
+        ? tb.ok_body.split("{d}").join(fmtDate(when, LANG)).split("{t}").join(answers.time)
+        : (tb.ok_body_nodate || "");
+      var box = el("div", "fn-go");
+      box.innerHTML =
+        '<div class="fn-done" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>' +
+        '<h3 class="fn-title">' + esc(tb.ok_title) + '</h3>' +
+        (body ? '<p class="fn-sub">' + esc(body) + '</p>' : '') +
+        '<p class="lp-fine">' + t("questions", { m: '<a href="mailto:info@snerpacoaching.is">info@snerpacoaching.is</a>' }) + '</p>';
+      show(box, 100);
+    }).catch(function () {
+      busy = false; backBtn.hidden = trail.length < 2;
+      btn.disabled = false; btn.innerHTML = label;
+      if (errEl) { errEl.textContent = t("err"); errEl.hidden = false; }
+    });
+  }
+
   function finish(contact) {
     var url = targetUrl();
     done = true;
@@ -442,7 +540,7 @@
 
   /* ---------- Til baka ---------- */
   function stepBack() {
-    if (done) return;
+    if (done || busy) return;
     trail.pop();                         // núverandi skjár
     var prev = trail.pop();              // fyrra skref, go() bætir því aftur við
     while (prev === -1 && trail.length) prev = trail.pop();

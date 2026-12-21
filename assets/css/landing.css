@@ -475,3 +475,18 @@ body.sheet-open { overflow: hidden; }
 .lp-top .lang-switch a { min-width: 30px; padding: 5px 7px; border-radius: 999px; font: 700 11.5px/1 var(--font); text-align: center; color: rgba(255,255,255,.65); text-decoration: none; }
 .lp-top .lang-switch a[aria-current="true"] { background: var(--yellow); color: var(--black); }
 @media (max-width: 420px) { .lp-only .lp-top-tag { display: none; } }
+
+/* Svar með skýringu undir, t.d. verð í lokaskrefinu (kaupa eða prófa) */
+.fn-opt span { display: grid; gap: 3px; }
+.fn-opt small { font: 500 13px/1.35 var(--font); color: rgba(0,0,0,.55); }
+.fn-opt.is-picked small { color: rgba(0,0,0,.75); }
+.lp-only .fn-opt.has-note { min-height: 64px; padding-top: 10px; padding-bottom: 10px; }
+
+/* Plássmælir efst (60+): hve mörg pláss eru tekin */
+.lp-spots { margin-top: 18px; max-width: 440px; }
+.lp-spots-q { margin: 0; font: 700 17px/1.35 var(--font); letter-spacing: -.01em; color: var(--white); }
+.lp-spots-bar { height: 8px; margin-top: 10px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
+.lp-spots-bar i { display: block; height: 100%; border-radius: inherit; background: var(--yellow); }
+.lp-spots-txt { margin: 8px 0 0; font: 500 14px/1.4 var(--font); color: rgba(255,255,255,.75); }
+.lp-spots-txt b { font-weight: 700; color: var(--yellow); }
+.lp-spots-note { margin: 4px 0 0; font: 500 13px/1.4 var(--font); color: rgba(255,255,255,.55); }
