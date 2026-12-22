@@ -32,10 +32,10 @@ body.lp { background: var(--black); color: var(--white); }
   min-height: 62px; padding: 0 34px; border-radius: 14px; border: 0;
   background: var(--yellow); color: var(--black);
   font: 800 19px/1 var(--font); letter-spacing: -.1px; cursor: pointer; text-align: center;
-  box-shadow: 0 0 0 0 rgba(255,255,0,.5);
+  box-shadow: 0 0 0 0 rgba(170, 180, 192,.5);
   transition: transform .15s ease, background-color .15s ease, box-shadow .2s ease;
 }
-.lp-btn:hover { background: var(--yellow-dark); color: var(--black); transform: translateY(-2px); box-shadow: 0 12px 30px -10px rgba(255,255,0,.55); }
+.lp-btn:hover { background: var(--yellow-dark); color: var(--black); transform: translateY(-2px); box-shadow: 0 12px 30px -10px rgba(170, 180, 192,.55); }
 .lp-btn:active { transform: translateY(0); }
 .lp-btn[disabled] { opacity: .6; cursor: wait; transform: none; }
 .lp-btn-block { width: 100%; }
@@ -51,7 +51,7 @@ body.lp { background: var(--black); color: var(--white); }
 }
 .lp-hero::after { /* gul ljómi */
   content: ""; position: absolute; z-index: -2; width: 640px; height: 640px; right: -220px; top: -160px; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255,255,0,.20), rgba(255,255,0,0));
+  background: radial-gradient(closest-side, rgba(170, 180, 192,.20), rgba(170, 180, 192,0));
 }
 .lp-mark {
   position: absolute; z-index: -1; right: -60px; bottom: -40px; width: min(78vw, 560px); opacity: .07;
@@ -60,11 +60,11 @@ body.lp { background: var(--black); color: var(--white); }
 .lp-eyebrow { font: 800 12px/1.3 var(--font); letter-spacing: .2em; color: var(--yellow); text-transform: uppercase; }
 .lp-pill {
   display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 9px 16px;
-  border: 1px solid rgba(255,255,0,.45); border-radius: 999px; background: rgba(255,255,0,.08);
+  border: 1px solid rgba(170, 180, 192,.45); border-radius: 999px; background: rgba(170, 180, 192,.08);
   font: 800 12.5px/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--yellow);
 }
 .lp-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--yellow); animation: lp-pulse 1.6s ease-out infinite; }
-@keyframes lp-pulse { 0% { box-shadow: 0 0 0 0 rgba(255,255,0,.6); } 100% { box-shadow: 0 0 0 12px rgba(255,255,0,0); } }
+@keyframes lp-pulse { 0% { box-shadow: 0 0 0 0 rgba(170, 180, 192,.6); } 100% { box-shadow: 0 0 0 12px rgba(170, 180, 192,0); } }
 
 .lp-h1 { margin-top: 20px; font: 800 clamp(54px, 15vw, 132px)/.9 var(--font); letter-spacing: -.035em; text-transform: uppercase; color: var(--yellow); }
 .lp-h1 small { display: block; margin-bottom: 26px; font: 800 clamp(22px, 5.5vw, 40px)/1 var(--font); letter-spacing: -.01em; color: var(--white); }
@@ -145,23 +145,23 @@ body.lp { background: var(--black); color: var(--white); }
 }
 .lp-step h3 { font: 800 19px/1.25 var(--font); }
 .lp-step p { margin-top: 6px; font: 500 15px/1.55 var(--font); color: rgba(255,255,255,.68); }
-.lp-step.is-hl { border-color: rgba(255,255,0,.55); background: rgba(255,255,0,.07); }
+.lp-step.is-hl { border-color: rgba(170, 180, 192,.55); background: rgba(170, 180, 192,.07); }
 
 /* Skráningarform */
 .lp-form-sec { padding: 72px 0; background: linear-gradient(180deg, var(--black) 0%, #1a1a02 100%); }
-.lp-card { margin-top: 28px; padding: 26px 22px 24px; border-radius: 22px; background: var(--white); color: var(--black); box-shadow: 0 30px 80px -30px rgba(255,255,0,.35); }
+.lp-card { margin-top: 28px; padding: 26px 22px 24px; border-radius: 22px; background: var(--white); color: var(--black); box-shadow: 0 30px 80px -30px rgba(170, 180, 192,.35); }
 .lp-card .lp-form-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
 .lp-card h3 { font: 800 24px/1.15 var(--font); letter-spacing: -.02em; }
 .lp-badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; background: var(--black); color: var(--yellow); font: 800 11.5px/1 var(--font); letter-spacing: .1em; text-transform: uppercase; }
 .lp-badge .lp-dot { width: 7px; height: 7px; }
 .lp-card .form-field label { color: var(--black); font-size: 13.5px; }
-.lp-card .form-field input, .lp-card .form-field select { background: #f4f4ee; height: 54px; }
+.lp-card .form-field input, .lp-card .form-field select { background: #f1f3f5; height: 54px; }
 .lp-two { display: grid; gap: 0 14px; }
 .lp-check { display: flex; gap: 12px; align-items: flex-start; margin: 2px 0 18px; font: 600 14.5px/1.5 var(--font); }
 .lp-check input { width: 22px; height: 22px; margin-top: 1px; flex: none; accent-color: #161616; }
 .lp-fine { margin-top: 14px; font: 500 13px/1.55 var(--font); color: rgba(0,0,0,.58); }
 .lp-fine a { color: #161616; text-decoration: underline; }
-.lp-pay { display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 20px; padding: 14px 16px; border-radius: 12px; background: #f4f4ee; border-left: 5px solid var(--yellow); font: 600 14.5px/1.5 var(--font); }
+.lp-pay { display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 20px; padding: 14px 16px; border-radius: 12px; background: #f1f3f5; border-left: 5px solid var(--yellow); font: 600 14.5px/1.5 var(--font); }
 .lp-pay b { color: var(--black); }
 .lp-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .lp-success { padding: 8px 0 4px; }
@@ -231,7 +231,7 @@ body.lp { background: var(--black); color: var(--white); }
 .fn-opts { display: grid; gap: 12px; margin-top: 24px; }
 .fn-opt {
   display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 68px; padding: 0 22px;
-  border: 2px solid #e3e3d6; border-radius: 16px; background: #f7f7f1; color: var(--black);
+  border: 2px solid #dfe3e7; border-radius: 16px; background: #f6f7f9; color: var(--black);
   font: 800 19px/1.2 var(--font); text-align: left; cursor: pointer;
   transition: transform .15s ease, border-color .15s ease, background-color .15s ease;
 }
@@ -397,7 +397,7 @@ body.sheet-open { overflow: hidden; }
 /* Spjaldið */
 .lp-only .lp-card { padding: 18px 16px 16px; border-radius: 18px; box-shadow: 0 20px 50px -25px rgba(0,0,0,.6); }
 .fn-top { margin-bottom: 14px; gap: 12px; }
-.fn-bar { height: 3px; background: #ececea; }
+.fn-bar { height: 3px; background: #e8ebee; }
 .fn-back { font: 600 13px/1 var(--font); color: rgba(0,0,0,.45); }
 .fn-title { font: 700 clamp(19px, 5vw, 22px)/1.25 var(--font); letter-spacing: -.015em; }
 .fn-sub { margin-top: 6px; font: 500 14.5px/1.5 var(--font); color: rgba(0,0,0,.55); }
@@ -405,7 +405,7 @@ body.sheet-open { overflow: hidden; }
 
 /* Svarmöguleikar: minni og rólegri */
 .lp-only .fn-opts { margin-top: 14px; gap: 8px; }
-.lp-only .fn-opt { min-height: 48px; padding: 0 16px; border: 1px solid #e4e4df; border-radius: 12px; background: #fff; font: 600 15.5px/1.3 var(--font); }
+.lp-only .fn-opt { min-height: 48px; padding: 0 16px; border: 1px solid #e0e4e8; border-radius: 12px; background: #fff; font: 600 15.5px/1.3 var(--font); }
 .fn-opt i { font-size: 16px; color: rgba(0,0,0,.25); }
 .fn-opt:hover { border-color: #161616; background: #fff; transform: none; }
 .fn-opt.is-picked { background: var(--yellow); border-color: var(--yellow); }
@@ -414,10 +414,10 @@ body.sheet-open { overflow: hidden; }
 .fn-slot { gap: 2px; margin: 12px 0 0; padding: 0; border-radius: 0; background: none; border-left: 0; color: var(--black); }
 .fn-slot b { font: 700 18px/1.3 var(--font); color: var(--black); letter-spacing: -.01em; }
 .fn-slot span { font: 500 14.5px/1.45 var(--font); color: rgba(0,0,0,.6); }
-.fn-start { margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid #ececea; border-radius: 0; background: none; gap: 2px 8px; }
+.fn-start { margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid #e8ebee; border-radius: 0; background: none; gap: 2px 8px; }
 .fn-start span { font: 500 14.5px/1.4 var(--font); letter-spacing: 0; text-transform: none; color: rgba(0,0,0,.55); }
 .fn-start b { font: 700 14.5px/1.4 var(--font); }
-.fn-plan { margin: 10px 0 0; border: 0; border-top: 1px solid #ececea; border-radius: 0; background: none; }
+.fn-plan { margin: 10px 0 0; border: 0; border-top: 1px solid #e8ebee; border-radius: 0; background: none; }
 .fn-plan summary { min-height: 40px; padding: 8px 0; font: 600 14px/1.3 var(--font); color: rgba(0,0,0,.7); }
 .fn-plan summary::after { font: 500 18px/1 var(--font); color: rgba(0,0,0,.4); }
 .fn-plan ul { padding: 0 0 4px; }
@@ -432,7 +432,7 @@ body.sheet-open { overflow: hidden; }
 #fn-stage form { margin-top: 14px; }
 .lp-only .form-field { gap: 6px; margin-bottom: 12px; }
 .lp-only .lp-card .form-field label { font: 600 13px/1.3 var(--font); color: rgba(0,0,0,.7); }
-.lp-only .lp-card .form-field input { height: 46px; border: 1px solid #e0e0da; border-radius: 10px; background: #fff; }
+.lp-only .lp-card .form-field input { height: 46px; border: 1px solid #dde1e5; border-radius: 10px; background: #fff; }
 .lp-only .lp-pay { margin: 2px 0 0; padding: 0; border: 0; border-radius: 0; background: none; font: 500 13.5px/1.5 var(--font); color: rgba(0,0,0,.6); }
 .lp-only .lp-pay b { font-weight: 700; color: var(--black); }
 .lp-only .lp-fine { margin-top: 10px; font-size: 12px; color: rgba(0,0,0,.45); }
@@ -468,7 +468,7 @@ body.sheet-open { overflow: hidden; }
 .lp-trial a { display: inline-block; font-weight: 700; color: var(--yellow); text-decoration: underline; text-underline-offset: 3px; }
 .lp-trial a:hover { color: var(--white); }
 .lp-trial + .lp-info-link { margin-top: 2px; }
-.fn-trial { margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid #ececea; text-align: center; font: 500 14px/1.5 var(--font); color: rgba(0,0,0,.6); }
+.fn-trial { margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid #e8ebee; text-align: center; font: 500 14px/1.5 var(--font); color: rgba(0,0,0,.6); }
 .fn-trial a { display: inline-block; font-weight: 700; color: var(--black); text-decoration: underline; text-underline-offset: 3px; }
 .lp-top-right { display: flex; align-items: center; gap: 12px; }
 .lp-top .lang-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); }
@@ -490,3 +490,14 @@ body.sheet-open { overflow: hidden; }
 .lp-spots-txt { margin: 8px 0 0; font: 500 14px/1.4 var(--font); color: rgba(255,255,255,.75); }
 .lp-spots-txt b { font-weight: 700; color: var(--yellow); }
 .lp-spots-note { margin: 4px 0 0; font: 500 13px/1.4 var(--font); color: rgba(255,255,255,.55); }
+
+/* Stálgrátt útlit (desember 2026): gult aðeins sem smá merki */
+.lp-dot { background: var(--signal); }
+.lp-spots-bar i { background: var(--signal); }
+.lp-revs-stars, .lp-quote .st { color: var(--signal); }
+.lp-pay { border-left-color: var(--steel); }
+/* Inni í hvíta spjaldinu: valið svar svart, ekki hvítt á hvítu */
+.fn-opt.is-picked, .lp-only .fn-opt.is-picked { background: var(--black); border-color: var(--black); color: var(--white); }
+.fn-opt.is-picked i, .fn-opt.is-picked small { color: rgba(255,255,255,.75); }
+.fn-done, .lp-success .tick { background: var(--black); }
+.fn-done svg, .lp-success .tick svg { stroke: var(--white); }

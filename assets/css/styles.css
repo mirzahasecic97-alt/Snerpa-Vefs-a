@@ -33,14 +33,22 @@
 }
 
 :root {
-  --yellow: #FFFF00;
-  --yellow-dark: #E6E600;
-  --yellow-deep: #8A8A00;
+  /* Litir (desember 2026): svart, hvítt og stálgrátt, gult aðeins sem smá merki.
+     --yellow heitir enn svo af sögulegum ástæðum en er nú áherslulitur (hvítt).
+     Ekta gult er --signal og er aðeins notað á örfáum stöðum. */
+  --yellow: #ffffff;
+  --yellow-dark: #dfe3e7;
+  --yellow-deep: #4b5560;
+  --signal: #FFFF00;
+  --signal-deep: #8A8A00;
+  --steel: #8c96a1;
+  --steel-light: #c3c9d0;
+  --steel-dark: #2a2f35;
   --white: #ffffff;
   --near-black: #161616;
   --black: #0d0d0d;
-  --cream: #f6f6f1;
-  --off-white: #fafaf7;
+  --cream: #f3f4f5;
+  --off-white: #f8f9fa;
 
   --text-on-dark: rgba(255, 255, 255, .66);
   --text-on-dark-strong: #ffffff;
@@ -236,14 +244,14 @@ button { cursor: pointer; }
   .nav-dropdown.is-open .nav-dropdown-menu{opacity:1;visibility:visible;}
   .nav-dropdown-menu-inner{min-width:222px;background:var(--near-black);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px;box-shadow:0 12px 28px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:2px;}
   .nav-dropdown-menu-inner a{display:block;padding:10px 14px;border-radius:9px;color:var(--white);font:600 14px/1.3 var(--font);white-space:nowrap;}
-  .nav-dropdown-menu-inner a:hover,.nav-dropdown-menu-inner a:focus-visible{background:rgba(255,255,0,.12);color:var(--yellow);}
+  .nav-dropdown-menu-inner a:hover,.nav-dropdown-menu-inner a:focus-visible{background:rgba(170, 180, 192,.12);color:var(--yellow);}
   .nav-dropdown-menu-inner a.is-current{color:var(--yellow);}
 }
 
 /* ---------- Hero ---------- */
 .hero {
   padding: 44px 0 48px;
-  background: radial-gradient(120% 80% at 80% 0%, rgba(255,255,0,.16) 0%, rgba(13,13,13,0) 60%),
+  background: radial-gradient(120% 80% at 80% 0%, rgba(170, 180, 192,.16) 0%, rgba(13,13,13,0) 60%),
               linear-gradient(180deg, var(--near-black) 0%, var(--black) 100%);
   color: var(--white);
 }
@@ -279,7 +287,7 @@ button { cursor: pointer; }
   border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18);
   color: var(--white); font: 700 13.5px/1.2 var(--font); letter-spacing: .01em; transition: border-color .15s ease, background-color .15s ease;
 }
-.hero-live:hover { color: var(--white); border-color: var(--yellow); background: rgba(255,255,0,.08); }
+.hero-live:hover { color: var(--white); border-color: var(--yellow); background: rgba(170, 180, 192,.08); }
 .hero-live .dot { width: 9px; height: 9px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 0 rgba(61,220,132,.6); animation: heroPulse 2s infinite; }
 @keyframes heroPulse { 0% { box-shadow: 0 0 0 0 rgba(61,220,132,.55); } 70% { box-shadow: 0 0 0 9px rgba(61,220,132,0); } 100% { box-shadow: 0 0 0 0 rgba(61,220,132,0); } }
 @media (prefers-reduced-motion: reduce) { .hero-live .dot { animation: none; } }
@@ -298,8 +306,8 @@ button { cursor: pointer; }
 body::before {
   content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(38% 34% at 24% 22%, rgba(255,255,0,.25), rgba(255,255,0,0) 70%),
-    radial-gradient(34% 30% at 78% 42%, rgba(255,215,0,.17), rgba(255,215,0,0) 70%),
+    radial-gradient(38% 34% at 24% 22%, rgba(170, 180, 192,.25), rgba(170, 180, 192,0) 70%),
+    radial-gradient(34% 30% at 78% 42%, rgba(120, 132, 146,.16), rgba(120, 132, 146,0) 70%),
     radial-gradient(40% 34% at 46% 86%, rgba(255,255,255,.08), rgba(255,255,255,0) 70%);
   animation: siteFlow 46s ease-in-out infinite alternate; will-change: transform;
 }
@@ -342,7 +350,7 @@ body::before {
 }
 
 /* ---------- Timeline ---------- */
-.timeline { display: flex; flex-direction: column; border-left: 2px solid rgba(255,255,0,.25); padding-left: 18px; }
+.timeline { display: flex; flex-direction: column; border-left: 2px solid rgba(170, 180, 192,.25); padding-left: 18px; }
 .timeline-item { position: relative; padding: 0 0 24px; }
 .timeline-item::before { content: ""; position: absolute; left: -27px; top: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--yellow); }
 .timeline-year { font: 800 13px/1 var(--mono); color: var(--yellow); margin-bottom: 7px; }
@@ -350,7 +358,7 @@ body::before {
 .timeline-item p { margin: 0; font: 400 14px/1.5 var(--font); color: var(--text-on-dark); }
 
 @media (min-width: 768px) {
-  .timeline { flex-direction: row; border-left: 0; border-top: 2px solid rgba(255,255,0,.25); padding-left: 0; padding-top: 24px; gap: 24px; }
+  .timeline { flex-direction: row; border-left: 0; border-top: 2px solid rgba(170, 180, 192,.25); padding-left: 0; padding-top: 24px; gap: 24px; }
   .timeline-item { flex: 1; padding: 0; }
   .timeline-item::before { left: 0; top: -33px; }
 }
@@ -503,7 +511,7 @@ body::before {
 .cal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 22px; background: var(--near-black); }
 .cal-header h3 { margin: 0; font: 800 20px/1 var(--font); color: var(--white); text-transform: uppercase; letter-spacing: .03em; }
 .cal-nav { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: var(--white); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .15s ease, color .15s ease; }
-.cal-nav:hover:not(:disabled) { background: rgba(255,255,0,.2); color: var(--yellow); }
+.cal-nav:hover:not(:disabled) { background: rgba(170, 180, 192,.2); color: var(--yellow); }
 .cal-nav:disabled { opacity: .3; cursor: not-allowed; }
 .cal-weekdays { display: grid; grid-template-columns: repeat(7,1fr); padding: 18px 14px 4px; }
 .cal-weekdays span { text-align: center; font: 800 13px/1 var(--mono); color: var(--text-on-light-faint); letter-spacing: .03em; }
@@ -549,7 +557,7 @@ body::before {
 }
 .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
   border-color: var(--yellow-deep); outline: none;
-  box-shadow: 0 0 0 3px rgba(138,138,0,.18);
+  box-shadow: 0 0 0 3px rgba(75, 85, 96,.18);
 }
 .form-field.on-dark input, .form-field.on-dark textarea, .form-field.on-dark select {
   background: var(--near-black); color: var(--white); border-color: var(--border-on-dark);
@@ -557,7 +565,7 @@ body::before {
 .form-field.on-dark input:focus, .form-field.on-dark textarea:focus { border-color: var(--yellow); }
 .form-note { margin: 0 0 26px; font: 400 14.5px/1.6 var(--font); color: var(--text-on-light-faint); }
 .form-status { margin: 14px 0 0; padding: 12px 14px; border-radius: var(--radius); font: 600 14.5px/1.5 var(--font); }
-.form-status.is-success { background: rgba(138,138,0,.1); color: var(--yellow-deep); }
+.form-status.is-success { background: rgba(75, 85, 96,.1); color: var(--yellow-deep); }
 .form-status.is-error { background: rgba(214,69,69,.1); color: #d64545; }
 .newsletter-form .form-status { margin-top: 10px; }
 
@@ -696,3 +704,25 @@ body::before {
 .lang-pick-opts button:hover, .lang-pick-opts button:focus-visible { background: var(--yellow); border-color: var(--yellow); color: var(--black); outline: none; }
 .lang-pick-opts button:hover span, .lang-pick-opts button:focus-visible span { color: var(--black); }
 .lang-pick-open, .lang-pick-open body { overflow: hidden; }
+
+/* ==========================================================================
+   Stálgrátt útlit (desember 2026): gult aðeins sem smá merki
+   ========================================================================== */
+:focus-visible { outline-color: var(--signal); }
+.fact-list li::before, .bullet-list li::before, .timeline-item::before { background: var(--signal); }
+.timeline-year { color: var(--steel-light); }
+.capacity-fill { background: var(--signal); }
+.reviews-summary .stars, .review-stars { color: var(--signal-deep); }
+.reviews-dot.is-active { background: var(--steel-dark); }
+/* Aðgerðarhnappar: hvítir á dökku, svartir á ljósu */
+.btn-primary:hover { background: var(--yellow-dark); }
+.section:not(.bg-dark) .btn-primary { background: var(--black); color: var(--white); }
+.section:not(.bg-dark) .btn-primary:hover { background: var(--steel-dark); color: var(--white); }
+/* Hetjuhlutinn: stálgrár bjarmi í stað guls */
+.hero h1 .accent { color: var(--white); }
+/* Það sem var gult á ljósum bakgrunni verður svart með hvítu letri */
+.accordion-sign, .coming-soon-badge { background: var(--black); color: var(--white); }
+.section:not(.bg-dark) .pill:hover, .section:not(.bg-dark) .pill.is-current { background: var(--black); color: var(--white); }
+/* "Laus pláss" hnappurinn var grænn; nú dökkgrár eins og annar hnappur í hetjunni */
+.btn-available { background: #24282d; color: #fff; border: 1px solid rgba(255,255,255,.14); }
+.btn-available:hover { background: #30353b; color: #fff; }

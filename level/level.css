@@ -485,3 +485,17 @@ body.landing .wrap { max-width: 1080px; }
 .code-sent { margin: 0; font-size: 14px; color: var(--muted); text-align: center; }
 .code-back { justify-self: center; }
 .login .lp-login-in { display: grid; gap: 12px; justify-items: center; max-width: 380px; margin: 0 auto; }
+
+/* Merkin jafn stór: "Snerpa" er með legg á p svo stafirnir virka minni í sömu hæð.
+   Snerpa því ~14% hærra og fært niður svo grunnlína stafanna sé í sömu hæð og Level. */
+.brand-snerpa { height: 20.5px; position: relative; top: 1.5px; }
+.brand-big .brand-snerpa { height: 34px; top: 2.5px; }
+@media (max-width: 430px) {
+  .brand-snerpa { height: 17px; top: 1px; }
+  .brand-big .brand-snerpa { height: 27px; top: 2px; }
+}
+/* Level aðeins nær Snerpu */
+.brand { gap: 7px; }
+.brand-level { padding-left: 8px; }
+.brand-big .brand-level { padding-left: 10px; }
+@media (max-width: 430px) { .brand { gap: 6px; } .brand-level { padding-left: 6px; } }
