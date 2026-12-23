@@ -37,12 +37,13 @@
 
 <main class="lp-hero lp-stage" id="skraning">
   <img class="lp-mark" src="/assets/img/mark.png" alt="" aria-hidden="true">
-  <div class="lp-wrap pk-grid">
+  <div class="lp-wrap pk-grid pk-grid-trial">
     <div class="lp-intro">
       <div class="lp-eyebrow">Handball Academy at Víkin</div>
       <h1 class="lp-h1 lp-h1-sm">Handball</h1>
       <p class="pk-lead">Technical training, ages 12 to 15. First session <b>Sunday 10 January</b>.</p>
       <p class="pk-offer"><span class="pk-offer-tag">World Championship offer</span><b>20,000 ISK per month</b><span>instead of 23,900 ISK</span></p>
+      <a class="pk-trial-link" href="#prufa">Not sure yet? <b>Try the first session for free</b> <i aria-hidden="true">&darr;</i></a>
     </div>
     <section class="pk-groups" aria-labelledby="pk-groups-h">
       <h2 class="pk-groups-h" id="pk-groups-h">Choose an age group</h2>
@@ -51,6 +52,24 @@
         <a class="pk-group" href="https://www.abler.io/shop/handbolti/product/Q2x1YlNlcnZpY2U6NjM2NDc=/" data-group="12-13"><span class="pk-info"><span class="pk-age">Ages 12 to 13</span><span class="pk-when">Sundays at 10:00</span><span class="pk-meta">First session 10 January</span><span class="pk-meta">Íþróttahús Víkings. Offer: 20,000 ISK per month.</span><span class="pk-note">10 and 11 year olds can also sign up for this group.</span></span><span class="pk-go">Sign up <i aria-hidden="true">&rarr;</i></span></a>
         <a class="pk-group" href="https://www.abler.io/shop/handbolti/product/Q2x1YlNlcnZpY2U6NjM2NDg=/" data-group="14-15"><span class="pk-info"><span class="pk-age">Ages 14 to 15</span><span class="pk-when">Sundays at 11:00</span><span class="pk-meta">First session 10 January</span><span class="pk-meta">Íþróttahús Víkings. Offer: 20,000 ISK per month.</span></span><span class="pk-go">Sign up <i aria-hidden="true">&rarr;</i></span></a>
       </div>
+    </section>
+    <section class="pk-trial" id="prufa" aria-labelledby="prufa-h">
+      <h2 class="pk-trial-h" id="prufa-h">Try it for free</h2>
+      <p class="pk-trial-sub">The first session is free. Leave your name and phone number and we'll get in touch to confirm.</p>
+      <form id="prufa-form" class="pk-trial-form" action="https://formspree.io/f/xdendnke" method="POST" data-sending="Sending...">
+        <input type="hidden" name="_subject" value="Handbolti: frí prufuæfing (enska)">
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="pk-hp">
+        <div class="pk-field"><label for="prufa-name">Parent's name</label><input id="prufa-name" name="nafn" type="text" autocomplete="name" required></div>
+        <div class="pk-field"><label for="prufa-tel">Phone</label><input id="prufa-tel" name="sími" type="tel" inputmode="tel" autocomplete="tel" required></div>
+        <fieldset class="pk-field pk-ages"><legend>Age group</legend>
+          <label><input type="radio" name="hópur" value="12 til 13 ára" required><span>Ages 12 to 13 <small>10 and 11 welcome</small></span></label>
+          <label><input type="radio" name="hópur" value="14 til 15 ára"><span>Ages 14 to 15</span></label>
+        </fieldset>
+        <button type="submit" class="pk-trial-btn">Book a free session</button>
+        <p class="pk-fine">We only use this information to contact you about the session. See our <a href="/en/personuvernd">privacy policy</a>.</p>
+        <p class="pk-err" id="prufa-err" role="alert" hidden>Sorry, that didn't go through. Please try again or email <a href="mailto:info@snerpacoaching.is">info@snerpacoaching.is</a>.</p>
+      </form>
+      <p class="pk-ok" id="prufa-ok" tabindex="-1" role="status" hidden><b>Thank you, we have your request!</b> We'll be in touch soon to confirm your free session.</p>
     </section>
     <dl class="pk-facts" aria-label="Details">
       <div><dt>Price</dt><dd><b>World Championship offer: 20,000 ISK per month on a subscription, instead of 23,900 ISK.</b> Just 1 month costs 26,700 ISK and does not renew. You choose a subscription or 1 month in Abler. 1 month notice to cancel the subscription. Sibling discount 15%.</dd></div>
@@ -71,6 +90,7 @@
 </footer>
 
 <script src="/assets/js/landing.js"></script>
+<script src="/assets/js/prufa.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

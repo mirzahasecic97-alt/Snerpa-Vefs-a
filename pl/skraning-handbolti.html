@@ -37,12 +37,13 @@
 
 <main class="lp-hero lp-stage" id="skraning">
   <img class="lp-mark" src="/assets/img/mark.png" alt="" aria-hidden="true">
-  <div class="lp-wrap pk-grid">
+  <div class="lp-wrap pk-grid pk-grid-trial">
     <div class="lp-intro">
       <div class="lp-eyebrow">Akademia Piłki Ręcznej w Víkin</div>
       <h1 class="lp-h1 lp-h1-sm">Piłka ręczna</h1>
       <p class="pk-lead">Trening techniczny, 12 do 15 lat. Pierwszy trening <b>w niedzielę 10 stycznia</b>.</p>
       <p class="pk-offer"><span class="pk-offer-tag">Oferta MŚ</span><b>20&nbsp;000&nbsp;ISK miesięcznie</b><span>zamiast 23&nbsp;900&nbsp;ISK</span></p>
+      <a class="pk-trial-link" href="#prufa">Jeszcze się zastanawiasz? <b>Wypróbuj pierwszy trening za darmo</b> <i aria-hidden="true">&darr;</i></a>
     </div>
     <section class="pk-groups" aria-labelledby="pk-groups-h">
       <h2 class="pk-groups-h" id="pk-groups-h">Wybierz grupę wiekową</h2>
@@ -51,6 +52,24 @@
         <a class="pk-group" href="https://www.abler.io/shop/handbolti/product/Q2x1YlNlcnZpY2U6NjM2NDc=/" data-group="12-13"><span class="pk-info"><span class="pk-age">12 do 13 lat</span><span class="pk-when">Niedziele o 10:00</span><span class="pk-meta">Pierwszy trening 10 stycznia</span><span class="pk-meta">Íþróttahús Víkings. Oferta MŚ: 20&nbsp;000&nbsp;ISK miesięcznie.</span><span class="pk-note">Dzieci w wieku 10 i 11 lat też mogą zapisać się do tej grupy.</span></span><span class="pk-go">Zapisz <i aria-hidden="true">&rarr;</i></span></a>
         <a class="pk-group" href="https://www.abler.io/shop/handbolti/product/Q2x1YlNlcnZpY2U6NjM2NDg=/" data-group="14-15"><span class="pk-info"><span class="pk-age">14 do 15 lat</span><span class="pk-when">Niedziele o 11:00</span><span class="pk-meta">Pierwszy trening 10 stycznia</span><span class="pk-meta">Íþróttahús Víkings. Oferta MŚ: 20&nbsp;000&nbsp;ISK miesięcznie.</span></span><span class="pk-go">Zapisz <i aria-hidden="true">&rarr;</i></span></a>
       </div>
+    </section>
+    <section class="pk-trial" id="prufa" aria-labelledby="prufa-h">
+      <h2 class="pk-trial-h" id="prufa-h">Wypróbuj za darmo</h2>
+      <p class="pk-trial-sub">Pierwszy trening jest bezpłatny. Zostaw imię i numer telefonu, a skontaktujemy się z Tobą, aby to potwierdzić.</p>
+      <form id="prufa-form" class="pk-trial-form" action="https://formspree.io/f/xdendnke" method="POST" data-sending="Wysyłanie...">
+        <input type="hidden" name="_subject" value="Handbolti: frí prufuæfing (pólska)">
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="pk-hp">
+        <div class="pk-field"><label for="prufa-name">Imię rodzica</label><input id="prufa-name" name="nafn" type="text" autocomplete="name" required></div>
+        <div class="pk-field"><label for="prufa-tel">Telefon</label><input id="prufa-tel" name="sími" type="tel" inputmode="tel" autocomplete="tel" required></div>
+        <fieldset class="pk-field pk-ages"><legend>Grupa wiekowa</legend>
+          <label><input type="radio" name="hópur" value="12 til 13 ára" required><span>12 do 13 lat <small>także 10 i 11 lat</small></span></label>
+          <label><input type="radio" name="hópur" value="14 til 15 ára"><span>14 do 15 lat</span></label>
+        </fieldset>
+        <button type="submit" class="pk-trial-btn">Zarezerwuj darmowy trening</button>
+        <p class="pk-fine">Używamy tych danych tylko do kontaktu w sprawie treningu. Zobacz <a href="/pl/personuvernd">politykę prywatności</a>.</p>
+        <p class="pk-err" id="prufa-err" role="alert" hidden>Niestety, nie udało się wysłać. Spróbuj ponownie lub napisz na <a href="mailto:info@snerpacoaching.is">info@snerpacoaching.is</a>.</p>
+      </form>
+      <p class="pk-ok" id="prufa-ok" tabindex="-1" role="status" hidden><b>Dziękujemy, zgłoszenie dotarło!</b> Wkrótce skontaktujemy się z Tobą, aby potwierdzić darmowy trening.</p>
     </section>
     <dl class="pk-facts" aria-label="Informacje">
       <div><dt>Cena</dt><dd><b>Oferta MŚ: 20&nbsp;000&nbsp;ISK miesięcznie w karnecie, zamiast 23&nbsp;900&nbsp;ISK.</b> Tylko 1 miesiąc kosztuje 26&nbsp;700&nbsp;ISK i nie odnawia się. Karnet albo 1 miesiąc wybierasz w Abler. Miesięczny okres wypowiedzenia subskrypcji. Zniżka dla rodzeństwa 15%.</dd></div>
@@ -71,6 +90,7 @@
 </footer>
 
 <script src="/assets/js/landing.js"></script>
+<script src="/assets/js/prufa.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

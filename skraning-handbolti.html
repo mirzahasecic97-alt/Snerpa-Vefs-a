@@ -37,12 +37,13 @@
 
 <main class="lp-hero lp-stage" id="skraning">
   <img class="lp-mark" src="assets/img/mark.png" alt="" aria-hidden="true">
-  <div class="lp-wrap pk-grid">
+  <div class="lp-wrap pk-grid pk-grid-trial">
     <div class="lp-intro">
       <div class="lp-eyebrow">Handbolta Akademía í Víkinni</div>
       <h1 class="lp-h1 lp-h1-sm">Handbolti</h1>
       <p class="pk-lead">Tækniþjálfun 12 til 15 ára. Fyrsta æfing <b>sunnudaginn 10. janúar</b>.</p>
       <p class="pk-offer"><span class="pk-offer-tag">HM-tilboð</span><b>20.000 kr á mánuði</b><span>í stað 23.900 kr</span></p>
+      <a class="pk-trial-link" href="#prufa">Ekki viss? <b>Prófaðu fyrstu æfinguna frítt</b> <i aria-hidden="true">&darr;</i></a>
     </div>
     <section class="pk-groups" aria-labelledby="pk-groups-h">
       <h2 class="pk-groups-h" id="pk-groups-h">Veldu aldurshóp</h2>
@@ -51,6 +52,24 @@
         <a class="pk-group" href="https://www.abler.io/shop/handbolti/product/Q2x1YlNlcnZpY2U6NjM2NDc=/" data-group="12-13"><span class="pk-info"><span class="pk-age">12 til 13 ára</span><span class="pk-when">Sunnudaga kl. 10:00</span><span class="pk-meta">Fyrsta æfing 10. janúar</span><span class="pk-meta">Íþróttahús Víkings. HM-tilboð 20.000 kr á mánuði.</span><span class="pk-note">10 og 11 ára börn mega líka skrá sig í þennan hóp.</span></span><span class="pk-go">Skrá <i aria-hidden="true">&rarr;</i></span></a>
         <a class="pk-group" href="https://www.abler.io/shop/handbolti/product/Q2x1YlNlcnZpY2U6NjM2NDg=/" data-group="14-15"><span class="pk-info"><span class="pk-age">14 til 15 ára</span><span class="pk-when">Sunnudaga kl. 11:00</span><span class="pk-meta">Fyrsta æfing 10. janúar</span><span class="pk-meta">Íþróttahús Víkings. HM-tilboð 20.000 kr á mánuði.</span></span><span class="pk-go">Skrá <i aria-hidden="true">&rarr;</i></span></a>
       </div>
+    </section>
+    <section class="pk-trial" id="prufa" aria-labelledby="prufa-h">
+      <h2 class="pk-trial-h" id="prufa-h">Prófaðu frítt</h2>
+      <p class="pk-trial-sub">Fyrsta æfingin er frí. Skildu eftir nafn og síma og við höfum samband til að staðfesta.</p>
+      <form id="prufa-form" class="pk-trial-form" action="https://formspree.io/f/xdendnke" method="POST" data-sending="Sendi...">
+        <input type="hidden" name="_subject" value="Handbolti: frí prufuæfing">
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="pk-hp">
+        <div class="pk-field"><label for="prufa-name">Nafn foreldris</label><input id="prufa-name" name="nafn" type="text" autocomplete="name" required></div>
+        <div class="pk-field"><label for="prufa-tel">Sími</label><input id="prufa-tel" name="sími" type="tel" inputmode="tel" autocomplete="tel" required></div>
+        <fieldset class="pk-field pk-ages"><legend>Aldurshópur</legend>
+          <label><input type="radio" name="hópur" value="12 til 13 ára" required><span>12 til 13 ára <small>líka 10 og 11 ára</small></span></label>
+          <label><input type="radio" name="hópur" value="14 til 15 ára"><span>14 til 15 ára</span></label>
+        </fieldset>
+        <button type="submit" class="pk-trial-btn">Bóka fría æfingu</button>
+        <p class="pk-fine">Við notum upplýsingarnar bara til að hafa samband vegna æfingarinnar. Sjá <a href="/personuvernd">persónuvernd</a>.</p>
+        <p class="pk-err" id="prufa-err" role="alert" hidden>Úps, þetta fór ekki í gegn. Reyndu aftur eða sendu okkur línu á <a href="mailto:info@snerpacoaching.is">info@snerpacoaching.is</a>.</p>
+      </form>
+      <p class="pk-ok" id="prufa-ok" tabindex="-1" role="status" hidden><b>Takk, beiðnin er komin til okkar!</b> Við höfum samband fljótlega til að staðfesta fríu æfinguna.</p>
     </section>
     <dl class="pk-facts" aria-label="Upplýsingar">
       <div><dt>Verð</dt><dd><b>HM-tilboð: 20.000 kr á mánuði í áskrift, í stað 23.900 kr.</b> Aðeins 1 mánuður kostar 26.700 kr og endurnýjast ekki. Þú velur áskrift eða 1 mánuð í Abler. Uppsagnarfrestur á áskrift er 1 mánuður. Systkinaafsláttur 15%.</dd></div>
@@ -71,6 +90,7 @@
 </footer>
 
 <script src="assets/js/landing.js"></script>
+<script src="assets/js/prufa.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
