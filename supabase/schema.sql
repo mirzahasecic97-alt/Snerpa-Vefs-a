@@ -1,844 +1,775 @@
--- Snerpa Level: gagnagrunnur og aðgangsreglur (Supabase / Postgres)
--- Keyrt einu sinni í Supabase: SQL Editor, líma allt, Run.
---
--- Hverjir sjá hvað:
---   Þjálfarar (netfang í töflunni staff) sjá og skrá allt.
---   Foreldrar sjá aðeins iðkendur þar sem Google netfangið þeirra er í parent_emails.
---   Allir aðrir sjá ekkert. Reglurnar eru í gagnagrunninum sjálfum (Row Level Security),
---   svo ekki er hægt að komast fram hjá þeim í gegnum vefinn.
+/* ============================================================
+   Snerpa Level: gagnagrunnur fyrir Supabase (nýja útlitið)
 
-create extension if not exists pgcrypto;
+   AÐEINS FYRIR NÝTT, TÓMT VERKEFNI.
+   Keyrt einu sinni: SQL Editor, New query, líma allt, Run.
+   Allt er í einni færslu. Ef gagnagrunnurinn er þegar uppsettur stoppar
+   skráin strax og breytir engu. Á eftir má keyra seed.sql (prufugögn).
 
--- ---------------------------------------------------------------- Töflur
-create table if not exists public.staff (
-  email       text primary key check (email = lower(email)),
-  name        text not null,
-  created_at  timestamptz not null default now()
+   Grunnreglur:
+     foreldri sér aðeins eigin iðkendur (staðfest netfang er í players.parent_emails)
+     þjálfari er sá sem er í töflunni staff og sér alla iðkendur
+     stig úr leikjum og mótum telja aðeins þegar þjálfari hefur staðfest
+     netfang er aðeins tekið gilt ef það er staðfest (Google eða kóði í pósti),
+     svo enginn kemst inn með því að skrá sig á netfang annars foreldris
+
+   Stillingar sem þarf líka (Authentication í Supabase):
+     "Confirm email" KVEIKT, og aðeins anon lykillinn fer í level/config.js.
+
+   Byggt á 4-bakendi/1-gagnagrunnur.sql úr hönnunarvinnunni, með lagfæringum:
+   staðfest auðkenni, foreldri sér aðeins eigin börn í my_players(), hópar með
+   tímum, tölur í markmiðum og leikjum, nafn þjálfara á æfingum, þjálfari má
+   fjarlægja efni foreldra, ítarlegri biðröð þjálfara og afturköllun svara.
+   ============================================================ */
+begin;
+
+do $$ begin
+  if to_regclass('public.players') is not null then
+    raise exception 'Gagnagrunnurinn er þegar uppsettur. Þessi skrá er aðeins fyrir nýtt, tómt verkefni.';
+  end if;
+end $$;
+
+/* ===== Töflur ===== */
+create table public.staff (
+  email text primary key check (email = lower(email) and position('@' in email) > 1),
+  name  text not null default ''
 );
 
-create table if not exists public.groups (
-  id          uuid primary key default gen_random_uuid(),
-  sport       text not null check (sport in ('fotbolti', 'handbolti')),
-  name        text not null,
-  schedule    text not null default '',
-  place       text not null default '',
-  sort        int  not null default 0,
-  created_at  timestamptz not null default now(),
+create table public.groups (
+  id uuid primary key default gen_random_uuid(),
+  sport text not null check (sport in ('fotbolti','handbolti')),
+  name text not null, schedule text not null default '', place text not null default '',
+  sort int not null default 0,
   unique (sport, name)
 );
 
-create table if not exists public.players (
-  id             uuid primary key default gen_random_uuid(),
-  group_id       uuid not null references public.groups(id) on delete cascade,
-  name           text not null,
-  parent_emails  text[] not null default '{}',
-  active         boolean not null default true,
-  created_at     timestamptz not null default now()
+create table public.players (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id),
+  name text not null check (length(trim(name)) between 1 and 80),
+  parent_emails text[] not null default '{}',
+  active boolean not null default true,
+  created_at timestamptz not null default now()
 );
-create index if not exists players_group_idx on public.players(group_id);
-create index if not exists players_parent_emails_idx on public.players using gin (parent_emails);
+create index on public.players (group_id);
+create index on public.players using gin (parent_emails);
 
-create table if not exists public.sessions (
-  id          uuid primary key default gen_random_uuid(),
-  group_id    uuid not null references public.groups(id) on delete cascade,
-  date        date not null,
-  created_at  timestamptz not null default now(),
+create table public.sessions (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  date date not null, focus text not null default '' check (length(focus) <= 300),
   unique (group_id, date)
 );
 
-create table if not exists public.attendance (
-  session_id  uuid not null references public.sessions(id) on delete cascade,
-  player_id   uuid not null references public.players(id) on delete cascade,
-  present     boolean not null,
+create table public.attendance (
+  session_id uuid not null references public.sessions(id) on delete cascade,
+  player_id  uuid not null references public.players(id) on delete cascade,
+  present boolean not null,
   primary key (session_id, player_id)
 );
+create index on public.attendance (player_id);
 
-create table if not exists public.ratings (
-  player_id   uuid not null references public.players(id) on delete cascade,
-  month       date not null check (extract(day from month) = 1),
-  skill       text not null,
-  value       int  not null check (value between 1 and 5),
+create table public.ratings (
+  player_id uuid not null references public.players(id) on delete cascade,
+  month date not null check (extract(day from month) = 1),
+  skill text not null, value smallint not null check (value between 1 and 5),
   primary key (player_id, month, skill)
 );
 
-create table if not exists public.notes (
-  id          uuid primary key default gen_random_uuid(),
-  player_id   uuid not null references public.players(id) on delete cascade,
-  body        text not null check (length(body) between 1 and 1000),
-  author      text not null default '',
-  created_at  timestamptz not null default now()
+create table public.assessments (
+  player_id uuid not null references public.players(id) on delete cascade,
+  month date not null check (extract(day from month) = 1),
+  strengths text not null default '' check (length(strengths) <= 1000),
+  next_steps text not null default '' check (length(next_steps) <= 1000),
+  author text not null default '',
+  primary key (player_id, month)
 );
 
-create table if not exists public.goals (
-  id          uuid primary key default gen_random_uuid(),
-  player_id   uuid not null references public.players(id) on delete cascade,
-  body        text not null check (length(body) between 1 and 300),
-  done        boolean not null default false,
-  created_at  timestamptz not null default now()
+create table public.notes (
+  id uuid primary key default gen_random_uuid(),
+  player_id uuid not null references public.players(id) on delete cascade,
+  body text not null check (length(trim(body)) between 1 and 1000),
+  author text not null default '', created_at timestamptz not null default now()
+);
+create index on public.notes (player_id);
+
+/* Markmið: target er talan sem stefnt er að (til dæmis 50 sinnum á lofti), má vera tómt */
+create table public.goals (
+  id uuid primary key default gen_random_uuid(),
+  player_id uuid not null references public.players(id) on delete cascade,
+  body text not null check (length(trim(body)) between 1 and 300),
+  done boolean not null default false, by_parent boolean not null default false,
+  created_by text not null default '', target_date date,
+  target int check (target between 1 and 100000),
+  created_at timestamptz not null default now()
+);
+create index on public.goals (player_id);
+
+/* Dagbók markmiðs: value er besta talan í þessari færslu (til dæmis 31), má vera tómt */
+create table public.goal_entries (
+  id uuid primary key default gen_random_uuid(),
+  goal_id uuid not null references public.goals(id) on delete cascade,
+  player_id uuid not null references public.players(id) on delete cascade,
+  body text not null check (length(trim(body)) between 1 and 1000),
+  value int check (value between 0 and 100000),
+  entry_date date not null default (now() at time zone 'Atlantic/Reykjavik')::date,
+  created_by text not null default '', created_at timestamptz not null default now()
+);
+create index on public.goal_entries (player_id);
+create index on public.goal_entries (goal_id);
+
+/* photo_path: jpg eða png (klippt mynd með gegnsæjum bakgrunni fyrir spjaldið) */
+create table public.player_profiles (
+  player_id uuid primary key references public.players(id) on delete cascade,
+  club text check (length(club) <= 80), position text check (length(position) <= 40),
+  shirt_number smallint check (shirt_number between 0 and 99),
+  dream text check (length(dream) <= 200), photo_path text,
+  check (photo_path is null or photo_path like player_id::text || '/%')
 );
 
--- Netföng foreldra alltaf í lágstöfum svo samanburður virki
-create or replace function public.lower_parent_emails() returns trigger
-language plpgsql as $$
-begin
-  new.parent_emails := coalesce(array(select distinct lower(trim(e)) from unnest(new.parent_emails) e where trim(e) <> ''), '{}');
-  return new;
-end $$;
-drop trigger if exists players_lower_emails on public.players;
-create trigger players_lower_emails before insert or update on public.players
-  for each row execute function public.lower_parent_emails();
+/* Leyfi er saga: nýjasta línan ræður, engu er breytt eða eytt.
+   on delete restrict: ekki er hægt að eyða iðkanda og þar með sögu leyfanna. */
+create table public.consents (
+  id uuid primary key default gen_random_uuid(),
+  player_id uuid not null references public.players(id) on delete restrict,
+  kind text not null default 'social' check (kind = 'social'),
+  granted boolean not null, by_email text not null default '',
+  created_at timestamptz not null default clock_timestamp()
+);
+create index on public.consents (player_id, created_at desc);
 
--- ---------------------------------------------------------------- Hjálparföll fyrir reglurnar
--- Aðeins staðfest netfang telst gilt: Google innskráning eða kóði sem var sendur á netfangið
--- (sem sannar að notandinn á netfangið). Netfangið er sótt úr auðkenninu sjálfu (auth.identities)
--- og verður að vera staðfest í auth.users, ekki tekið úr breytanlegum upplýsingum notandans.
-create or replace function public.auth_email() returns text
-language sql stable security definer set search_path = public, auth as $$
+create table public.tournaments (
+  id uuid primary key default gen_random_uuid(),
+  player_id uuid not null references public.players(id) on delete cascade,
+  name text not null check (length(trim(name)) between 1 and 120),
+  place text not null default '' check (length(place) <= 80),
+  start_date date not null, end_date date not null,
+  placement text default '' check (placement in ('','1','2','3','undan','atta','ridill','ekkert')),
+  note text not null default '' check (length(note) <= 1000),
+  review text not null default 'bidur' check (review in ('bidur','stadfest','hafnad')),
+  reviewed_by text, reviewed_at timestamptz,
+  created_by text not null default '', created_at timestamptz not null default now(),
+  check (end_date >= start_date)
+);
+create index on public.tournaments (player_id);
+
+/* score_us og score_them: staðan sem tölur (3 og 2). result heldur textanum ("3-2 sigur"). */
+create table public.matches (
+  id uuid primary key default gen_random_uuid(),
+  player_id uuid not null references public.players(id) on delete cascade,
+  tournament_id uuid references public.tournaments(id) on delete set null,
+  date date not null, event text not null check (length(trim(event)) between 1 and 120),
+  opponent text not null default '' check (length(opponent) <= 80),
+  result text not null default '' check (length(result) <= 40),
+  score_us smallint check (score_us between 0 and 99),
+  score_them smallint check (score_them between 0 and 99),
+  goals smallint default 0 check (goals between 0 and 50),
+  assists smallint default 0 check (assists between 0 and 50),
+  minutes smallint check (minutes between 0 and 200),
+  clean_sheet boolean not null default false,
+  note text not null default '' check (length(note) <= 1000),
+  review text not null default 'bidur' check (review in ('bidur','stadfest','hafnad')),
+  reviewed_by text, reviewed_at timestamptz,
+  created_by text not null default '', created_at timestamptz not null default now()
+);
+create index on public.matches (player_id);
+create index on public.matches (tournament_id);
+
+/* Myndbönd og myndir (kind 'mynd') frá foreldrum. on delete restrict af sömu ástæðu og leyfin. */
+create table public.videos (
+  id uuid primary key default gen_random_uuid(),
+  player_id uuid not null references public.players(id) on delete restrict,
+  tournament_id uuid references public.tournaments(id) on delete set null,
+  kind text not null default 'video' check (kind in ('video','mynd')),
+  path text not null unique, title text not null default '' check (length(title) <= 120),
+  context text not null default 'aefing' check (context in ('aefing','mot')),
+  social_ok boolean not null default false,
+  status text not null default 'ny' check (status in ('ny','skodad','birt','fjarlaegja','fjarlaegt')),
+  coach_comment text not null default '' check (length(coach_comment) <= 500),
+  uploaded_by text not null default '', created_at timestamptz not null default now(),
+  check (path like player_id::text || '/%')
+);
+create index on public.videos (player_id);
+
+create table public.feed_posts (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid references public.groups(id) on delete cascade,
+  player_id uuid references public.players(id) on delete cascade,
+  body text not null default '' check (length(body) <= 1000),
+  photos text[] not null default '{}' check (cardinality(photos) <= 4),
+  status text not null default 'bidur' check (status in ('bidur','birt','hafnad')),
+  ready boolean not null default false,
+  author_email text not null default '', author_label text not null default '',
+  audience text not null default '', from_staff boolean not null default false,
+  approved_by text, created_at timestamptz not null default now()
+);
+create index on public.feed_posts (created_at desc);
+
+create table public.feed_reactions (
+  post_id uuid not null references public.feed_posts(id) on delete cascade,
+  email text not null, emoji text not null check (emoji in ('👏','🔥','⚽','❤️')),
+  primary key (post_id, email)
+);
+create table public.feed_reports (
+  id uuid primary key default gen_random_uuid(),
+  post_id uuid not null references public.feed_posts(id) on delete cascade,
+  email text not null default '', reason text not null default '' check (length(reason) <= 500),
+  created_at timestamptz not null default now(), unique (post_id, email)
+);
+
+/* Æfingar: YouTube klippur frá þjálfurum. Aðeins auðkenni klippunnar er geymt.
+   author er nafn þjálfarans (stimplað), created_by netfangið sem foreldrar sjá ekki. */
+create table public.drills (
+  id uuid primary key default gen_random_uuid(),
+  sport text not null default 'fotbolti' check (sport in ('fotbolti','handbolti')),
+  youtube_id text not null check (youtube_id ~ '^[A-Za-z0-9_-]{11}$'),
+  title text not null check (length(trim(title)) between 1 and 120),
+  skill text not null default '' check (length(skill) <= 40),
+  author text not null default '',
+  created_by text not null default '', created_at timestamptz not null default now(),
+  unique (sport, youtube_id)
+);
+/* Hver er búinn að æfa hvað */
+create table public.drill_done (
+  drill_id uuid not null references public.drills(id) on delete cascade,
+  player_id uuid not null references public.players(id) on delete cascade,
+  created_at timestamptz not null default now(), primary key (drill_id, player_id)
+);
+create index on public.drill_done (player_id);
+
+/* Stigareglur: ein lína. Þjálfari breytir henni í appinu (Staðfesta) eða í Table Editor.
+   season_start þarf að færa á hverju hausti. */
+create table public.point_rules (
+  id boolean primary key default true check (id),
+  tournament int not null default 1 check (tournament >= 0),
+  goal int not null default 1 check (goal >= 0),
+  assist int not null default 1 check (assist >= 0),
+  clean_sheet int not null default 1 check (clean_sheet >= 0),
+  minutes_per_point int not null default 50 check (minutes_per_point > 0),
+  max_points int not null default 10 check (max_points between 0 and 60),
+  season_start date not null default date '2026-09-01'
+);
+insert into public.point_rules default values;
+
+/* ===== Hver er að spyrja =====
+   Netfangið gildir aðeins ef það er staðfest: Google, eða kóði/lykilorð á netfang sem
+   hefur verið staðfest. Netfangið er sótt úr auðkenninu sjálfu (auth.identities) og
+   verður að passa við auth.users og innskráninguna. Annars er skilað tómum texta. */
+create function public.my_email() returns text language sql stable security definer set search_path = ''
+as $$ select coalesce((
   select lower(i.identity_data ->> 'email')
-  from auth.identities i
-  join auth.users u on u.id = i.user_id
+  from auth.identities i join auth.users u on u.id = i.user_id
   where i.user_id = auth.uid()
     and i.provider in ('google', 'email')
     and u.email_confirmed_at is not null
     and lower(i.identity_data ->> 'email') = lower(u.email)
-    and lower(i.identity_data ->> 'email') = lower(auth.jwt() ->> 'email')
-  limit 1
-$$;
+    and lower(u.email) = lower(auth.jwt() ->> 'email')
+  limit 1), '') $$;
 
-create or replace function public.is_staff() returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.staff s where s.email = public.auth_email())
-$$;
+create function public.is_staff() returns boolean language sql stable security definer set search_path = ''
+as $$ select public.my_email() <> '' and exists (select 1 from public.staff s where s.email = public.my_email()) $$;
 
-create or replace function public.can_see_player(pid uuid) returns boolean
-language sql stable security definer set search_path = public as $$
-  select public.is_staff() or exists (
-    select 1 from public.players p
-    where p.id = pid and public.auth_email() is not null and public.auth_email() = any (p.parent_emails)
-  )
-$$;
+create function public.is_parent(pid uuid) returns boolean language sql stable security definer set search_path = ''
+as $$ select public.my_email() <> '' and exists (select 1 from public.players p where p.id = pid and public.my_email() = any (p.parent_emails)) $$;
 
-create or replace function public.can_see_group(gid uuid) returns boolean
-language sql stable security definer set search_path = public as $$
-  select public.is_staff() or exists (
-    select 1 from public.players p
-    where p.group_id = gid and public.auth_email() is not null and public.auth_email() = any (p.parent_emails)
-  )
-$$;
+create function public.is_active_parent(pid uuid) returns boolean language sql stable security definer set search_path = ''
+as $$ select public.is_parent(pid) and exists (select 1 from public.players p where p.id = pid and p.active) $$;
 
--- ---------------------------------------------------------------- Row Level Security
-alter table public.staff      enable row level security;
-alter table public.groups     enable row level security;
-alter table public.players    enable row level security;
-alter table public.sessions   enable row level security;
-alter table public.attendance enable row level security;
-alter table public.ratings    enable row level security;
-alter table public.notes      enable row level security;
-alter table public.goals      enable row level security;
+create function public.can_see(pid uuid) returns boolean language sql stable security definer set search_path = ''
+as $$ select public.is_staff() or public.is_parent(pid) $$;
 
--- staff: þjálfari sér sína eigin línu (til að vita að hann sé þjálfari). Bætt við í Supabase mælaborðinu.
-drop policy if exists staff_read on public.staff;
-create policy staff_read on public.staff for select using (email = public.auth_email());
+create function public.in_group(gid uuid) returns boolean language sql stable security definer set search_path = ''
+as $$ select public.is_staff() or (public.my_email() <> '' and exists (select 1 from public.players p where p.group_id = gid and public.my_email() = any (p.parent_emails))) $$;
 
--- groups
-drop policy if exists groups_read on public.groups;
-create policy groups_read on public.groups for select using (public.can_see_group(id));
-drop policy if exists groups_write on public.groups;
-create policy groups_write on public.groups for all using (public.is_staff()) with check (public.is_staff());
+create function public.sees_sport(sp text) returns boolean language sql stable security definer set search_path = ''
+as $$ select public.is_staff() or (public.my_email() <> '' and exists (select 1 from public.players p join public.groups g on g.id = p.group_id
+  where p.active and g.sport = sp and public.my_email() = any (p.parent_emails))) $$;
 
--- players: foreldri sér aðeins sitt barn, og ekki netföng annarra (þau eru í sömu línu, en línan er bara barnsins)
-drop policy if exists players_read on public.players;
-create policy players_read on public.players for select using (public.can_see_player(id));
-drop policy if exists players_write on public.players;
-create policy players_write on public.players for all using (public.is_staff()) with check (public.is_staff());
+/* Aðeins þeir sem sjá barnið fá svar; aðrir fá alltaf false */
+create function public.social_allowed(pid uuid) returns boolean language sql stable security definer set search_path = ''
+as $$ select public.can_see(pid) and coalesce((select c.granted from public.consents c where c.player_id = pid order by c.created_at desc limit 1), false) $$;
 
--- sessions
-drop policy if exists sessions_read on public.sessions;
-create policy sessions_read on public.sessions for select using (public.can_see_group(group_id));
-drop policy if exists sessions_write on public.sessions;
-create policy sessions_write on public.sessions for all using (public.is_staff()) with check (public.is_staff());
+create function public.can_see_post(p public.feed_posts) returns boolean language sql stable security definer set search_path = ''
+as $$ select public.my_email() <> '' and (p.author_email = public.my_email()
+   or (public.is_staff() and p.ready)
+   or (p.ready and p.status = 'birt' and case when p.group_id is null
+        then exists (select 1 from public.players x where x.active and public.my_email() = any (x.parent_emails))
+        else exists (select 1 from public.players x where x.active and x.group_id = p.group_id and public.my_email() = any (x.parent_emails)) end)) $$;
 
--- attendance, ratings, notes, goals: foreldri sér aðeins línur síns barns
-drop policy if exists attendance_read on public.attendance;
-create policy attendance_read on public.attendance for select using (public.can_see_player(player_id));
-drop policy if exists attendance_write on public.attendance;
-create policy attendance_write on public.attendance for all using (public.is_staff()) with check (public.is_staff());
+create function public.can_see_post_id(pid text) returns boolean language sql stable security definer set search_path = ''
+as $$ select coalesce((select public.can_see_post(p) from public.feed_posts p where p.id::text = pid), false) $$;
 
-drop policy if exists ratings_read on public.ratings;
-create policy ratings_read on public.ratings for select using (public.can_see_player(player_id));
-drop policy if exists ratings_write on public.ratings;
-create policy ratings_write on public.ratings for all using (public.is_staff()) with check (public.is_staff());
+/* Mynd á Veggnum: höfundur og þjálfarar, aðrir aðeins myndir sem eru á lista færslunnar */
+create function public.can_see_feed_object(obj text) returns boolean language sql stable security definer set search_path = ''
+as $$ select exists (select 1 from public.feed_posts p where p.id::text = split_part(obj, '/', 1)
+  and public.my_email() <> ''
+  and (p.author_email = public.my_email() or public.is_staff() or (public.can_see_post(p) and obj = any (p.photos)))) $$;
 
-drop policy if exists notes_read on public.notes;
-create policy notes_read on public.notes for select using (public.can_see_player(player_id));
-drop policy if exists notes_write on public.notes;
-create policy notes_write on public.notes for all using (public.is_staff()) with check (public.is_staff());
+create function public.owns_open_post(pid text) returns boolean language sql stable security definer set search_path = ''
+as $$ select exists (select 1 from public.feed_posts p where p.id::text = pid and p.author_email = public.my_email() and public.my_email() <> '' and not p.ready) $$;
 
-drop policy if exists goals_read on public.goals;
-create policy goals_read on public.goals for select using (public.can_see_player(player_id));
-drop policy if exists goals_write on public.goals;
-create policy goals_write on public.goals for all using (public.is_staff()) with check (public.is_staff());
+create function public.media_locked(p text) returns boolean language sql stable security definer set search_path = ''
+as $$ select exists (select 1 from public.videos v where v.path = p and v.status in ('birt','fjarlaegja')) $$;
 
--- Netföng foreldra: enginn les dálkinn beint. Foreldri sér ekki netföng annarra.
--- Þjálfarar fá netföngin í gegnum staff_players(), foreldrar sín börn í gegnum my_players().
-revoke select on public.players from authenticated;
-grant select (id, group_id, name, active, created_at) on public.players to authenticated;
-grant insert, update, delete on public.players to authenticated;
+/* Mappa í skráageymslu = id iðkanda. Þjálfarar sjá allt, foreldrar möppur eigin barna. */
+create function public.can_see_folder(f text) returns boolean language sql stable security definer set search_path = ''
+as $$ select exists (select 1 from public.players p where p.id::text = f
+  and (public.is_staff() or (public.my_email() <> '' and public.my_email() = any (p.parent_emails)))) $$;
 
-create or replace function public.my_players()
-returns table (id uuid, group_id uuid, name text, active boolean)
-language sql stable security definer set search_path = public as $$
-  select p.id, p.group_id, p.name, p.active from public.players p
-  where public.auth_email() is not null and public.auth_email() = any (p.parent_emails)
-  order by p.active desc, p.name
-$$;
+create function public.can_upload_folder(f text) returns boolean language sql stable security definer set search_path = ''
+as $$ select exists (select 1 from public.players p where p.id::text = f and p.active
+  and (public.is_staff() or (public.my_email() <> '' and public.my_email() = any (p.parent_emails)))) $$;
 
-create or replace function public.staff_players(gid uuid)
-returns table (id uuid, group_id uuid, name text, parent_emails text[], active boolean)
-language sql stable security definer set search_path = public as $$
-  select p.id, p.group_id, p.name, p.parent_emails, p.active from public.players p
-  where public.is_staff() and p.group_id = gid
-  order by p.name
-$$;
+/* Mynd á spjaldið sem er ekki lengur í notkun: sá sem má skipta um mynd má eyða henni,
+   sama hver hlóð henni upp (foreldri skiptir út mynd frá þjálfara eða hinu foreldrinu) */
+create function public.old_photo(obj text) returns boolean language sql stable security definer set search_path = ''
+as $$ select public.can_upload_folder(split_part(obj, '/', 1))
+  and not exists (select 1 from public.player_profiles r where r.player_id::text = split_part(obj, '/', 1) and r.photo_path = obj) $$;
 
--- Hjálparföllin mega aðeins innskráðir nota
-revoke all on function public.auth_email(), public.is_staff(), public.can_see_player(uuid), public.can_see_group(uuid), public.my_players(), public.staff_players(uuid) from public, anon;
-grant execute on function public.auth_email(), public.is_staff(), public.can_see_player(uuid), public.can_see_group(uuid), public.my_players(), public.staff_players(uuid) to authenticated;
-
--- Ekkert aðgengi fyrir óinnskráða
-revoke all on all tables in schema public from anon;
-
--- ---------------------------------------------------------------- Byrjunargögn: hóparnir
-insert into public.groups (sport, name, schedule, place, sort) values
-  ('fotbolti',  '6 til 8 ára',   'Sunnudaga kl. 12:30', 'Dvergurinn, Kaplakrika', 1),
-  ('fotbolti',  '9 til 11 ára',  'Sunnudaga kl. 13:30', 'Dvergurinn, Kaplakrika', 2),
-  ('fotbolti',  '12 til 14 ára', 'Laugardaga kl. 12:00', 'Dvergurinn, Kaplakrika', 3),
-  ('handbolti', '12 til 13 ára', 'Sunnudaga kl. 10:00', 'Íþróttahús Víkings', 4),
-  ('handbolti', '14 til 15 ára', 'Sunnudaga kl. 11:00', 'Íþróttahús Víkings', 5)
-on conflict do nothing;
-
--- ---------------------------------------------------------------- Þjálfarar
--- Bættu við Google netfangi hvers þjálfara (í lágstöfum) og keyrðu þessa línu aftur fyrir hvern:
--- insert into public.staff (email, name) values ('netfang@gmail.com', 'Nafn þjálfara');
-
--- ==========================================================================
--- Útgáfa 2: áhersla æfinga, mánaðarmat, prófíll, mót og leikir, myndbönd og leyfi
--- Keyrist líka á eftir útgáfu 1 (allt er "if not exists" / "or replace").
--- ==========================================================================
-
--- Foreldri barnsins (ekki þjálfari): má leggja til prófíl, leiki, myndbönd og leyfi
-create or replace function public.is_parent_of(pid uuid) returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (
-    select 1 from public.players p
-    where p.id = pid and p.active and public.auth_email() is not null and public.auth_email() = any (p.parent_emails)
-  )
-$$;
-
--- Foreldri barnsins óháð því hvort barnið er enn í hóp: má alltaf draga leyfi til baka og eyða sínu efni
-create or replace function public.is_linked_parent(pid uuid) returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (
-    select 1 from public.players p
-    where p.id = pid and public.auth_email() is not null and public.auth_email() = any (p.parent_emails)
-  )
-$$;
-
-create or replace function public.try_uuid(t text) returns uuid
-language plpgsql immutable as $$
-begin return t::uuid; exception when others then return null; end $$;
-
--- Áhersla æfingarinnar, sem allir foreldrar í hópnum sjá
-alter table public.sessions add column if not exists focus text not null default '';
-do $$ begin
-  alter table public.sessions add constraint sessions_focus_len check (length(focus) <= 300);
-exception when duplicate_object then null; end $$;
-
--- Mánaðarmat þjálfara: styrkleikar og næstu skref
-create table if not exists public.assessments (
-  player_id   uuid not null references public.players(id) on delete cascade,
-  month       date not null check (extract(day from month) = 1),
-  strengths   text not null default '' check (length(strengths) <= 1000),
-  next_steps  text not null default '' check (length(next_steps) <= 1000),
-  author      text not null default '',
-  updated_at  timestamptz not null default now(),
-  primary key (player_id, month)
-);
-
--- Prófíll sem foreldrar stýra: félag, staða, númer og draumurinn
-create table if not exists public.player_profiles (
-  player_id     uuid primary key references public.players(id) on delete cascade,
-  club          text not null default '' check (length(club) <= 80),
-  position      text not null default '' check (length(position) <= 40),
-  shirt_number  int check (shirt_number between 0 and 99),
-  dream         text not null default '' check (length(dream) <= 200),
-  updated_by    text not null default '',
-  updated_at    timestamptz not null default now()
-);
-
--- Leyfi fyrir samfélagsmiðla: aðeins bætt við, aldrei breytt eða eytt (saga um hver leyfði hvað og hvenær)
-create table if not exists public.consents (
-  id          uuid primary key default gen_random_uuid(),
-  player_id   uuid not null references public.players(id) on delete restrict,
-  kind        text not null check (kind in ('social')),
-  granted     boolean not null,
-  by_email    text not null default '',
-  created_at  timestamptz not null default now()
-);
-create index if not exists consents_player_idx on public.consents(player_id, created_at desc);
-
--- Mót og leikir sem foreldrar skrá
-create table if not exists public.matches (
-  id          uuid primary key default gen_random_uuid(),
-  player_id   uuid not null references public.players(id) on delete cascade,
-  date        date not null,
-  event       text not null check (length(event) between 1 and 120),
-  opponent    text not null default '' check (length(opponent) <= 80),
-  result      text not null default '' check (length(result) <= 40),
-  goals       int  not null default 0 check (goals between 0 and 50),
-  assists     int  not null default 0 check (assists between 0 and 50),
-  minutes     int  check (minutes between 0 and 200),
-  note        text not null default '' check (length(note) <= 1000),
-  created_by  text not null default '',
-  created_at  timestamptz not null default now()
-);
-create index if not exists matches_player_idx on public.matches(player_id, date desc);
-
--- Myndbönd: skráin sjálf er í lokaðri geymslu (level-videos), hér eru upplýsingarnar
-create table if not exists public.videos (
-  id             uuid primary key default gen_random_uuid(),
-  player_id      uuid not null references public.players(id) on delete restrict,
-  path           text not null unique,
-  title          text not null default '' check (length(title) <= 120),
-  context        text not null check (context in ('aefing', 'mot')),
-  social_ok      boolean not null default false,
-  status         text not null default 'ny' check (status in ('ny', 'skodad', 'birt', 'fjarlaegja', 'fjarlaegt')),
-  coach_comment  text not null default '' check (length(coach_comment) <= 500),
-  uploaded_by    text not null default '',
-  created_at     timestamptz not null default now(),
-  check (split_part(path, '/', 1) = player_id::text)
-);
-create index if not exists videos_player_idx on public.videos(player_id, created_at desc);
-
--- Hver skráði: alltaf sett af gagnagrunninum, ekki hægt að falsa
-create or replace function public.stamp_author() returns trigger
-language plpgsql security definer set search_path = public as $$
+/* ===== Kveikjur: gagnagrunnurinn stimplar og ver, ekki vafrinn ===== */
+create function public.t_players() returns trigger language plpgsql set search_path = '' as $$
 begin
-  if tg_table_name = 'matches' then
-    if tg_op = 'INSERT' then new.created_by := coalesce(public.auth_email(), ''); new.created_at := now();
-    else new.created_by := old.created_by; new.created_at := old.created_at; new.player_id := old.player_id; end if;
-  elsif tg_table_name = 'videos' then
-    if tg_op = 'INSERT' then
-      new.uploaded_by := coalesce(public.auth_email(), ''); new.created_at := now();
-      new.status := 'ny'; new.coach_comment := '';
-      -- leyfi fyrir myndbandið kemur aðeins frá foreldri, aldrei frá þjálfara
-      if not public.is_linked_parent(new.player_id) then new.social_ok := false; end if;
-    else
-      new.uploaded_by := old.uploaded_by; new.created_at := old.created_at; new.player_id := old.player_id; new.path := old.path;
-      -- aðeins foreldrið sem hlóð upp breytir leyfi og lýsingu
-      if coalesce(public.auth_email(), '') <> old.uploaded_by then
-        new.social_ok := old.social_ok; new.title := old.title; new.context := old.context;
-      end if;
-      if not public.is_staff() then
-        new.coach_comment := old.coach_comment;
-        -- foreldri breytir aldrei stöðu, nema kerfið merki birt myndband "þarf að fjarlægja"
-        if not (old.status = 'birt' and new.status = 'fjarlaegja') then new.status := old.status; end if;
-      end if;
-      -- leyfi dregið til baka af birtu myndbandi: verður "þarf að fjarlægja"
-      if old.status = 'birt' and old.social_ok and not new.social_ok then new.status := 'fjarlaegja'; end if;
-    end if;
-    -- Birtingarreglan: aðeins með leyfi fyrir myndbandið OG nýjasta almenna leyfi barnsins
-    if new.status = 'birt' and not (new.social_ok and coalesce((
-          select c.granted from public.consents c where c.player_id = new.player_id order by c.created_at desc, c.id desc limit 1), false)) then
-      raise exception 'Ekki má birta myndband án leyfis foreldris';
-    end if;
-  elsif tg_table_name = 'consents' then
-    new.by_email := coalesce(public.auth_email(), ''); new.created_at := now();
-  elsif tg_table_name = 'player_profiles' then
-    if tg_op = 'UPDATE' then new.player_id := old.player_id; end if;
-    new.updated_by := coalesce(public.auth_email(), ''); new.updated_at := now();
-  elsif tg_table_name = 'assessments' then
-    new.updated_at := now();
+  new.name := trim(new.name);
+  select coalesce(array_agg(distinct e), '{}') into new.parent_emails
+    from (select lower(trim(x)) e from unnest(new.parent_emails) x) q where e like '%_@_%';
+  return new;
+end $$;
+create trigger t before insert or update on public.players for each row execute function public.t_players();
+
+/* Foreldri má aðeins merkja markmið náð (líka markmið frá þjálfara), ekki breyta texta eða tölu */
+create function public.t_goals() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if tg_op = 'INSERT' then
+    new.created_by := public.my_email(); new.done := false; new.created_at := now();
+  elsif (new.id, new.player_id, new.created_by, new.by_parent, new.created_at) is distinct from (old.id, old.player_id, old.created_by, old.by_parent, old.created_at)
+     or (not public.is_staff() and (new.body, new.target_date, new.target) is distinct from (old.body, old.target_date, old.target)) then
+    raise exception 'Aðeins má merkja markmið náð' using errcode = '42501';
   end if;
   return new;
 end $$;
-drop trigger if exists matches_stamp on public.matches;
-create trigger matches_stamp before insert or update on public.matches for each row execute function public.stamp_author();
-drop trigger if exists videos_stamp on public.videos;
-create trigger videos_stamp before insert or update on public.videos for each row execute function public.stamp_author();
-create or replace function public.consent_withdrawn() returns trigger
-language plpgsql security definer set search_path = public as $$
+create trigger t before insert or update on public.goals for each row execute function public.t_goals();
+
+create function public.t_entries() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.goals g where g.id = new.goal_id and g.player_id = new.player_id) then
+    raise exception 'Markmiðið tilheyrir öðrum iðkanda' using errcode = '42501';
+  end if;
+  new.created_by := public.my_email(); new.created_at := now();
+  return new;
+end $$;
+create trigger t before insert on public.goal_entries for each row execute function public.t_entries();
+
+create function public.t_consent() returns trigger language plpgsql set search_path = '' as $$
+begin new.by_email := public.my_email(); new.created_at := clock_timestamp(); return new; end $$;
+create trigger t before insert on public.consents for each row execute function public.t_consent();
+
+create function public.t_consent_after() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if not new.granted then
     update public.videos set status = 'fjarlaegja' where player_id = new.player_id and status = 'birt';
   end if;
+  return null;
+end $$;
+create trigger t2 after insert on public.consents for each row execute function public.t_consent_after();
+
+/* Leikir og mót: enginn staðfestir um leið og hann skráir. Aftur í bið hreinsar staðfestinguna. */
+create function public.t_result() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op = 'INSERT' then
+    new.created_by := public.my_email(); new.created_at := now();
+    new.review := 'bidur'; new.reviewed_by := null; new.reviewed_at := null;
+  elsif new.review is distinct from old.review then
+    if new.review = 'bidur' then new.reviewed_by := null; new.reviewed_at := null;
+    else new.reviewed_by := public.my_email(); new.reviewed_at := now(); end if;
+  end if;
+  if tg_table_name = 'matches' then
+    if new.tournament_id is not null and not exists (select 1 from public.tournaments t where t.id = new.tournament_id and t.player_id = new.player_id) then
+      raise exception 'Mótið tilheyrir öðrum iðkanda' using errcode = '42501';
+    end if;
+  end if;
   return new;
 end $$;
-drop trigger if exists consents_withdrawn on public.consents;
-create trigger consents_withdrawn after insert on public.consents for each row execute function public.consent_withdrawn();
-drop trigger if exists consents_stamp on public.consents;
-create trigger consents_stamp before insert on public.consents for each row execute function public.stamp_author();
-drop trigger if exists profiles_stamp on public.player_profiles;
-create trigger profiles_stamp before insert or update on public.player_profiles for each row execute function public.stamp_author();
-drop trigger if exists assessments_stamp on public.assessments;
-create trigger assessments_stamp before insert or update on public.assessments for each row execute function public.stamp_author();
+create trigger t before insert or update on public.matches for each row execute function public.t_result();
+create trigger t before insert or update on public.tournaments for each row execute function public.t_result();
 
-alter table public.assessments     enable row level security;
-alter table public.player_profiles enable row level security;
-alter table public.consents        enable row level security;
-alter table public.matches         enable row level security;
-alter table public.videos          enable row level security;
-
--- mánaðarmat: þjálfarar skrá, foreldrar barnsins lesa
-drop policy if exists assessments_read on public.assessments;
-create policy assessments_read on public.assessments for select using (public.can_see_player(player_id));
-drop policy if exists assessments_write on public.assessments;
-create policy assessments_write on public.assessments for all using (public.is_staff()) with check (public.is_staff());
-
--- prófíll: foreldrar barnsins og þjálfarar skrá
-drop policy if exists profiles_read on public.player_profiles;
-create policy profiles_read on public.player_profiles for select using (public.can_see_player(player_id));
-drop policy if exists profiles_insert on public.player_profiles;
-create policy profiles_insert on public.player_profiles for insert with check (public.is_staff() or public.is_parent_of(player_id));
-drop policy if exists profiles_update on public.player_profiles;
-create policy profiles_update on public.player_profiles for update using (public.is_staff() or public.is_parent_of(player_id)) with check (public.is_staff() or public.is_parent_of(player_id));
-drop policy if exists profiles_delete on public.player_profiles;
-create policy profiles_delete on public.player_profiles for delete using (public.is_staff());
-
--- leyfi: aðeins foreldrar barnsins bæta við línum, enginn breytir eða eyðir
-drop policy if exists consents_read on public.consents;
-create policy consents_read on public.consents for select using (public.can_see_player(player_id));
-drop policy if exists consents_insert on public.consents;
-create policy consents_insert on public.consents for insert with check (public.is_linked_parent(player_id));
-
--- mót og leikir: foreldrar barnsins skrá, breyta og eyða sínum eigin, þjálfarar öllu
-drop policy if exists matches_read on public.matches;
-create policy matches_read on public.matches for select using (public.can_see_player(player_id));
-drop policy if exists matches_insert on public.matches;
-create policy matches_insert on public.matches for insert with check (public.is_staff() or public.is_parent_of(player_id));
-drop policy if exists matches_update on public.matches;
-create policy matches_update on public.matches for update
-  using (public.is_staff() or (public.is_linked_parent(player_id) and created_by = public.auth_email()))
-  with check (public.is_staff() or public.is_linked_parent(player_id));
-drop policy if exists matches_delete on public.matches;
-create policy matches_delete on public.matches for delete
-  using (public.is_staff() or (public.is_linked_parent(player_id) and created_by = public.auth_email()));
-
--- myndbönd: foreldrar barnsins hlaða upp og eyða sínum, þjálfarar merkja skoðað eða birt
-drop policy if exists videos_read on public.videos;
-create policy videos_read on public.videos for select using (public.can_see_player(player_id));
-drop policy if exists videos_insert on public.videos;
-create policy videos_insert on public.videos for insert with check (
-  (public.is_parent_of(player_id) or public.is_staff())
-  and exists (select 1 from storage.objects o where o.bucket_id = 'level-videos' and o.name = path and o.owner = auth.uid())
-);
-drop policy if exists videos_update on public.videos;
-create policy videos_update on public.videos for update
-  using (public.is_staff() or (public.is_linked_parent(player_id) and uploaded_by = public.auth_email()))
-  with check (public.is_staff() or public.is_linked_parent(player_id));
-drop policy if exists videos_delete on public.videos;
-create policy videos_delete on public.videos for delete
-  using (public.is_staff() or (public.is_linked_parent(player_id) and uploaded_by = public.auth_email()));
-
--- Geymsla fyrir myndbönd: lokuð, aðeins myndbandsskrár, hámark 200 MB, slóð byrjar á id barnsins
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('level-videos', 'level-videos', false, 52428800, array['video/mp4', 'video/quicktime', 'video/webm', 'video/x-m4v'])
-on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
-
-drop policy if exists level_videos_read on storage.objects;
-create policy level_videos_read on storage.objects for select to authenticated
-  using (bucket_id = 'level-videos' and public.can_see_player(public.try_uuid(split_part(name, '/', 1))));
-drop policy if exists level_videos_insert on storage.objects;
-create policy level_videos_insert on storage.objects for insert to authenticated
-  with check (
-    bucket_id = 'level-videos'
-    and split_part(name, '/', 1) = coalesce(public.try_uuid(split_part(name, '/', 1))::text, '-')
-    and lower(storage.extension(name)) in ('mp4', 'mov', 'webm', 'm4v')
-    and (public.is_staff() or public.is_parent_of(public.try_uuid(split_part(name, '/', 1))))
-  );
-drop policy if exists level_videos_delete on storage.objects;
-create policy level_videos_delete on storage.objects for delete to authenticated
-  using (bucket_id = 'level-videos' and (public.is_staff() or owner = auth.uid()));
-
-revoke all on function public.is_parent_of(uuid), public.is_linked_parent(uuid), public.try_uuid(text), public.stamp_author(), public.consent_withdrawn() from public, anon;
-grant execute on function public.is_parent_of(uuid), public.is_linked_parent(uuid), public.try_uuid(text) to authenticated;
-revoke all on public.assessments, public.player_profiles, public.consents, public.matches, public.videos from anon;
--- Leyfi má ekki breyta eða eyða, jafnvel ekki af þjálfara
-revoke update, delete on public.consents from authenticated;
-
--- ==========================================================================
--- Útgáfa 3: mynd af barninu á prófílnum (lokuð geymsla, aðeins myndir, hámark 5 MB)
--- ==========================================================================
-alter table public.player_profiles add column if not exists photo_path text;
-do $$ begin
-  alter table public.player_profiles add constraint player_profiles_photo_path
-    check (photo_path is null or split_part(photo_path, '/', 1) = player_id::text);
-exception when duplicate_object then null; end $$;
-
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('level-photos', 'level-photos', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
-on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
-
-drop policy if exists level_photos_read on storage.objects;
-create policy level_photos_read on storage.objects for select to authenticated
-  using (bucket_id = 'level-photos' and public.can_see_player(public.try_uuid(split_part(name, '/', 1))));
-drop policy if exists level_photos_insert on storage.objects;
-create policy level_photos_insert on storage.objects for insert to authenticated
-  with check (
-    bucket_id = 'level-photos'
-    and split_part(name, '/', 1) = coalesce(public.try_uuid(split_part(name, '/', 1))::text, '-')
-    and lower(storage.extension(name)) in ('jpg', 'jpeg', 'png', 'webp')
-    and (public.is_staff() or public.is_parent_of(public.try_uuid(split_part(name, '/', 1))))
-  );
-drop policy if exists level_photos_delete on storage.objects;
-create policy level_photos_delete on storage.objects for delete to authenticated
-  using (bucket_id = 'level-photos' and (public.is_staff() or owner = auth.uid()));
-
--- ==========================================================================
--- Útgáfa 4: mót sem foreldrar skrá, leikir innan móts og myndir úr mótum
--- ==========================================================================
-create table if not exists public.tournaments (
-  id          uuid primary key default gen_random_uuid(),
-  player_id   uuid not null references public.players(id) on delete cascade,
-  name        text not null check (length(name) between 1 and 120),
-  place       text not null default '' check (length(place) <= 80),
-  start_date  date not null,
-  end_date    date not null,
-  placement   text not null default '' check (placement in ('', '1', '2', '3', 'undan', 'atta', 'ridill', 'ekkert')),
-  note        text not null default '' check (length(note) <= 1000),
-  created_by  text not null default '',
-  created_at  timestamptz not null default now(),
-  check (end_date >= start_date and end_date - start_date <= 14)
-);
-create index if not exists tournaments_player_idx on public.tournaments(player_id, start_date desc);
-
--- leikur getur tilheyrt móti; ef mótinu er eytt verður leikurinn stakur leikur
-alter table public.matches add column if not exists tournament_id uuid references public.tournaments(id) on delete set null;
--- varnarmenn og markmenn: hélt liðið hreinu í leiknum
-alter table public.matches add column if not exists clean_sheet boolean not null default false;
--- myndir og myndbönd eru í sömu töflu svo sömu leyfisreglur gilda um bæði
-alter table public.videos add column if not exists kind text not null default 'video';
-alter table public.videos add column if not exists tournament_id uuid references public.tournaments(id) on delete set null;
-do $$ begin
-  alter table public.videos add constraint videos_kind check (kind in ('video', 'mynd'));
-exception when duplicate_object then null; end $$;
-do $$ begin
-  -- mynd er alltaf .jpg (minnkuð í símanum), myndband aldrei
-  alter table public.videos add constraint videos_kind_path check ((kind = 'mynd') = (lower(path) like '%.jpg'));
-exception when duplicate_object then null; end $$;
-create index if not exists matches_tournament_idx on public.matches(tournament_id);
-create index if not exists videos_tournament_idx on public.videos(tournament_id);
-
--- Mót og tengingar: höfundur stimplaður, mót verður að tilheyra sama barni
-create or replace function public.stamp_links() returns trigger
-language plpgsql security definer set search_path = public as $$
+create function public.t_videos() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  if tg_table_name = 'tournaments' then
-    if tg_op = 'INSERT' then new.created_by := coalesce(public.auth_email(), ''); new.created_at := now();
-    else new.created_by := old.created_by; new.created_at := old.created_at; new.player_id := old.player_id; end if;
+  if tg_op = 'INSERT' then
+    new.uploaded_by := public.my_email(); new.created_at := now(); new.status := 'ny'; new.coach_comment := '';
+    /* leyfið er foreldrisins: þjálfari sem hleður upp getur ekki merkt efnið leyft */
+    if not (public.is_parent(new.player_id) and public.social_allowed(new.player_id)) then new.social_ok := false; end if;
+  else
+    if (new.id, new.player_id, new.path, new.kind, new.uploaded_by, new.created_at) is distinct from (old.id, old.player_id, old.path, old.kind, old.uploaded_by, old.created_at) then
+      raise exception 'Þessu má ekki breyta' using errcode = '42501';
+    end if;
+    /* leyfið er foreldrisins */
+    if new.social_ok is distinct from old.social_ok and not public.is_parent(new.player_id) then
+      raise exception 'Aðeins foreldri breytir leyfi' using errcode = '42501';
+    end if;
+    if new.social_ok and not old.social_ok and not public.social_allowed(new.player_id) then
+      raise exception 'Almennt leyfi vantar' using errcode = '42501';
+    end if;
+    if not public.is_staff() and (new.coach_comment is distinct from old.coach_comment
+        or (new.status is distinct from old.status and not (old.status = 'birt' and new.status = 'fjarlaegja'))) then
+      raise exception 'Aðeins þjálfari breytir þessu' using errcode = '42501';
+    end if;
+    if old.status = 'birt' and old.social_ok and not new.social_ok then new.status := 'fjarlaegja'; end if;
+    if old.status = 'fjarlaegja' and new.status not in ('fjarlaegja','fjarlaegt') then
+      raise exception 'Fyrst þarf að fjarlægja efnið af miðlum' using errcode = '42501';
+    end if;
+    if old.status = 'birt' and new.status not in ('birt','fjarlaegja','fjarlaegt') then
+      raise exception 'Efnið er birt á miðlum' using errcode = '42501';
+    end if;
+    if new.status = 'birt' and old.status <> 'birt' and not (new.social_ok and public.social_allowed(new.player_id)) then
+      raise exception 'Leyfi foreldris vantar' using errcode = '42501';
+    end if;
+  end if;
+  if new.tournament_id is not null and not exists (select 1 from public.tournaments t where t.id = new.tournament_id and t.player_id = new.player_id) then
+    raise exception 'Mótið tilheyrir öðrum iðkanda' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+create trigger t before insert or update on public.videos for each row execute function public.t_videos();
+
+/* Veggurinn: höfundur, merking og hópur alltaf sett hér. audience er "fotbolti, 9 til 11 ára"
+   (feed.js breytir íþróttinni í "Fótbolti"). */
+create function public.t_posts() returns trigger language plpgsql security definer set search_path = '' as $$
+declare me text := public.my_email(); staffer boolean := public.is_staff(); ph text;
+begin
+  if tg_op = 'INSERT' then
+    new.author_email := me; new.created_at := now(); new.ready := false; new.photos := '{}'; new.approved_by := null;
+    new.from_staff := staffer and new.player_id is null;
+    if new.from_staff then
+      new.status := 'birt'; select coalesce(nullif(s.name, ''), 'Þjálfari') into new.author_label from public.staff s where s.email = me;
+    else
+      new.status := 'bidur'; select split_part(p.name, ' ', 1) into new.author_label from public.players p where p.id = new.player_id;
+    end if;
+    select case when new.group_id is null then 'Öll Snerpa'
+      else (select g.sport || ', ' || g.name from public.groups g where g.id = new.group_id) end into new.audience;
     return new;
   end if;
-  if tg_table_name = 'videos' and tg_op = 'UPDATE' then
-    new.kind := old.kind;
-    -- aðeins sá sem hlóð upp tengir við annað mót; að aftengja (mót eytt) er alltaf leyft
-    if new.tournament_id is not null and new.tournament_id is distinct from old.tournament_id
-       and coalesce(public.auth_email(), '') <> old.uploaded_by then
-      new.tournament_id := old.tournament_id;
-    end if;
+  if (new.id, new.group_id, new.player_id, new.body, new.author_email, new.author_label, new.audience, new.from_staff, new.created_at)
+     is distinct from (old.id, old.group_id, old.player_id, old.body, old.author_email, old.author_label, old.audience, old.from_staff, old.created_at) then
+    raise exception 'Færslu er ekki breytt eftir á' using errcode = '42501';
   end if;
-  if new.tournament_id is not null and not exists (
-       select 1 from public.tournaments t where t.id = new.tournament_id and t.player_id = new.player_id) then
-    raise exception 'Mótið tilheyrir ekki þessu barni';
+  if (new.photos, new.ready) is distinct from (old.photos, old.ready) then
+    if old.ready or old.author_email <> me then raise exception 'Færslan er frágengin' using errcode = '42501'; end if;
+    foreach ph in array new.photos loop
+      if ph not like new.id::text || '/%' or lower(ph) not like '%.jpg' then raise exception 'Röng mynd' using errcode = '42501'; end if;
+    end loop;
+    if new.ready and trim(new.body) = '' and cardinality(new.photos) = 0 then raise exception 'Tóm færsla' using errcode = '23514'; end if;
+  end if;
+  new.approved_by := old.approved_by; /* aðeins stimplað hér fyrir neðan, aldrei úr vafranum */
+  if new.status is distinct from old.status then
+    if not staffer then raise exception 'Aðeins þjálfari samþykkir' using errcode = '42501'; end if;
+    new.approved_by := me;
   end if;
   return new;
 end $$;
-drop trigger if exists tournaments_stamp on public.tournaments;
-create trigger tournaments_stamp before insert or update on public.tournaments for each row execute function public.stamp_links();
--- keyrir á eftir *_stamp (stafrófsröð) svo player_id er þegar læst
-drop trigger if exists matches_zlinks on public.matches;
-create trigger matches_zlinks before insert or update on public.matches for each row execute function public.stamp_links();
-drop trigger if exists videos_zlinks on public.videos;
-create trigger videos_zlinks before insert or update on public.videos for each row execute function public.stamp_links();
+create trigger t before insert or update on public.feed_posts for each row execute function public.t_posts();
 
-alter table public.tournaments enable row level security;
-drop policy if exists tournaments_read on public.tournaments;
-create policy tournaments_read on public.tournaments for select using (public.can_see_player(player_id));
-drop policy if exists tournaments_insert on public.tournaments;
-create policy tournaments_insert on public.tournaments for insert with check (public.is_staff() or public.is_parent_of(player_id));
-drop policy if exists tournaments_update on public.tournaments;
-create policy tournaments_update on public.tournaments for update
-  using (public.is_staff() or (public.is_linked_parent(player_id) and created_by = public.auth_email()))
-  with check (public.is_staff() or public.is_linked_parent(player_id));
-drop policy if exists tournaments_delete on public.tournaments;
-create policy tournaments_delete on public.tournaments for delete
-  using (public.is_staff() or (public.is_linked_parent(player_id) and created_by = public.auth_email()));
-revoke all on public.tournaments from anon;
-revoke all on function public.stamp_links() from public, anon;
-
--- Myndir úr mótum fara í sömu lokuðu geymslu og myndböndin (JPEG, minnkaðar í símanum)
-update storage.buckets
-   set allowed_mime_types = array['video/mp4', 'video/quicktime', 'video/webm', 'video/x-m4v', 'image/jpeg']
- where id = 'level-videos';
-drop policy if exists level_videos_insert on storage.objects;
-create policy level_videos_insert on storage.objects for insert to authenticated
-  with check (
-    bucket_id = 'level-videos'
-    and split_part(name, '/', 1) = coalesce(public.try_uuid(split_part(name, '/', 1))::text, '-')
-    and lower(storage.extension(name)) in ('mp4', 'mov', 'webm', 'm4v', 'jpg')
-    and (public.is_staff() or public.is_parent_of(public.try_uuid(split_part(name, '/', 1))))
-  );
-
--- ==========================================================================
--- Útgáfa 5: Veggurinn, lokuð fréttaveita fyrir fjölskyldur í Snerpu
---   Aðeins foreldrar barna sem eru virk í Snerpu og þjálfarar sjá Vegginn.
---   Færslur foreldra birtast fyrst þegar þjálfari hefur samþykkt þær.
---   Engin ummæli og engin skilaboð, aðeins viðbrögð (👏 🔥 ⚽ ❤️). Netföng foreldra sjást aldrei.
--- ==========================================================================
--- Foreldri virks barns í Snerpu (eða þjálfari)
-create or replace function public.is_member() returns boolean
-language sql stable security definer set search_path = public as $$
-  select public.is_staff() or exists (
-    select 1 from public.players p
-    where p.active and public.auth_email() is not null and public.auth_email() = any (p.parent_emails)
-  )
-$$;
--- Foreldri virks barns í þessum hóp (eða þjálfari)
-create or replace function public.is_group_member(gid uuid) returns boolean
-language sql stable security definer set search_path = public as $$
-  select public.is_staff() or exists (
-    select 1 from public.players p
-    where p.group_id = gid and p.active and public.auth_email() is not null and public.auth_email() = any (p.parent_emails)
-  )
-$$;
-
-create table if not exists public.feed_posts (
-  id            uuid primary key default gen_random_uuid(),
-  group_id      uuid references public.groups(id) on delete cascade,   -- tómt: öll Snerpa
-  player_id     uuid references public.players(id) on delete set null, -- barnið sem foreldri skrifar fyrir
-  body          text not null default '' check (length(body) <= 1000),
-  photos        text[] not null default '{}' check (cardinality(photos) <= 4),
-  status        text not null default 'bidur' check (status in ('bidur', 'birt', 'hafnad')),
-  author_email  text not null default '',
-  author_label  text not null default '',
-  audience      text not null default '',
-  from_staff    boolean not null default false,
-  approved_by   text not null default '',
-  ready         boolean not null default false,  -- upphleðslu lokið: fyrst þá má þjálfari samþykkja
-  created_at    timestamptz not null default now()
-);
-create index if not exists feed_posts_created_idx on public.feed_posts(created_at desc);
-
-create table if not exists public.feed_reactions (
-  post_id     uuid not null references public.feed_posts(id) on delete cascade,
-  email       text not null default '',
-  emoji       text not null check (emoji in ('👏', '🔥', '⚽', '❤️')),
-  created_at  timestamptz not null default now(),
-  primary key (post_id, email)
-);
-
-create table if not exists public.feed_reports (
-  id          uuid primary key default gen_random_uuid(),
-  post_id     uuid not null references public.feed_posts(id) on delete cascade,
-  email       text not null default '',
-  reason      text not null default '' check (length(reason) <= 300),
-  created_at  timestamptz not null default now(),
-  unique (post_id, email)
-);
-
--- Höfundur, merking og staða eru alltaf sett af gagnagrunninum
-create or replace function public.feed_stamp() returns trigger
-language plpgsql security definer set search_path = public as $$
-declare me text := coalesce(public.auth_email(), ''); staff_name text; kid text; gname text; p text;
+/* Æfing: höfundur stimplaður, nafn þjálfarans sett í author */
+create function public.t_drills() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  if tg_table_name = 'feed_reactions' or tg_table_name = 'feed_reports' then
-    new.email := me; new.created_at := now(); return new;
-  end if;
-  if tg_op = 'INSERT' then
-    select s.name into staff_name from public.staff s where s.email = me;
-    new.author_email := me; new.created_at := now(); new.approved_by := '';
-    new.from_staff := staff_name is not null;
-    new.ready := new.from_staff;
-    if new.from_staff then
-      new.status := 'birt'; new.author_label := staff_name; new.player_id := null;
-    else
-      -- foreldri skrifar alltaf fyrir eigið virkt barn og færslan bíður samþykkis
-      if new.player_id is null or not public.is_parent_of(new.player_id) then
-        raise exception 'Veldu barnið þitt';
-      end if;
-      select split_part(trim(pl.name), ' ', 1) into kid from public.players pl where pl.id = new.player_id;
-      new.status := 'bidur'; new.author_label := coalesce(kid, '');
-      if new.group_id is not null and not public.is_group_member(new.group_id) then
-        raise exception 'Þú ert ekki í þessum hóp';
-      end if;
-    end if;
-  else
-    new.id := old.id; new.author_email := old.author_email; new.author_label := old.author_label;
-    new.from_staff := old.from_staff; new.created_at := old.created_at;
-    -- barnið má aðeins hreinsast (ef því er eytt), aldrei breytast
-    new.player_id := case when new.player_id is null then null else old.player_id end;
-    if public.is_staff() and not (old.author_email = me and not old.from_staff) then
-      if new.status <> old.status and not old.ready then raise exception 'Færslan er enn að hlaðast upp'; end if;
-      if new.status <> old.status then new.approved_by := me; else new.approved_by := old.approved_by; end if;
-      if not old.from_staff then new.ready := old.ready; end if;
-    else
-      -- höfundur breytir aðeins texta og myndum á meðan færslan bíður, aldrei stöðu eða hóp
-      new.status := old.status; new.group_id := old.group_id; new.approved_by := old.approved_by;
-      -- textinn breytist aldrei eftir að færslan er send; myndalistinn er settur einu sinni, strax eftir upphleðslu,
-      -- svo þjálfari samþykkir alltaf nákvæmlega það sem hann sá
-      new.body := old.body;
-      if old.status <> 'bidur' or old.ready then new.photos := old.photos; end if;
-      -- höfundur merkir færsluna tilbúna einu sinni (eftir upphleðslu); aldrei aftur í "ekki tilbúin"
-      new.ready := case when old.status = 'bidur' and new.ready then true else old.ready end;
-    end if;
-  end if;
-  select g.sport || ', ' || g.name into gname from public.groups g where g.id = new.group_id;
-  new.audience := case when new.group_id is null then 'Öll Snerpa' else coalesce(gname, '') end;
-  if array_position(new.photos, null) is not null then raise exception 'Ógild mynd'; end if;
-  if tg_op = 'UPDATE' and (new.body is distinct from old.body or new.photos is distinct from old.photos)
-     and length(new.body) = 0 and cardinality(new.photos) = 0 then
-    raise exception 'Færsla þarf texta eða mynd';
-  end if;
-  foreach p in array new.photos loop
-    if split_part(p, '/', 1) <> new.id::text or lower(p) not like '%.jpg' then raise exception 'Ógild mynd'; end if;
+  new.created_by := public.my_email(); new.created_at := now();
+  select coalesce(nullif(s.name, ''), 'Þjálfari') into new.author from public.staff s where s.email = new.created_by;
+  new.author := coalesce(new.author, 'Þjálfari');
+  return new;
+end $$;
+create trigger t before insert on public.drills for each row execute function public.t_drills();
+
+create function public.t_reports() returns trigger language plpgsql set search_path = '' as $$
+begin new.email := public.my_email(); new.created_at := now(); return new; end $$;
+create trigger t before insert on public.feed_reports for each row execute function public.t_reports();
+
+/* ===== Aðgangsreglur ===== */
+do $$ declare t text; begin
+  foreach t in array array['staff','groups','players','sessions','attendance','ratings','assessments','notes','goals','goal_entries','player_profiles','consents','tournaments','matches','videos','feed_posts','feed_reactions','feed_reports','point_rules','drills','drill_done'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('revoke all on public.%I from anon, authenticated', t);
   end loop;
-  return new;
 end $$;
-drop trigger if exists feed_posts_stamp on public.feed_posts;
-create trigger feed_posts_stamp before insert or update on public.feed_posts for each row execute function public.feed_stamp();
-drop trigger if exists feed_reactions_stamp on public.feed_reactions;
-create trigger feed_reactions_stamp before insert or update on public.feed_reactions for each row execute function public.feed_stamp();
-drop trigger if exists feed_reports_stamp on public.feed_reports;
-create trigger feed_reports_stamp before insert or update on public.feed_reports for each row execute function public.feed_stamp();
 
--- Sér færsluna: þjálfarar allt, höfundur sína, aðrir meðlimir birtar færslur í sínum hóp eða fyrir alla
-create or replace function public.can_see_post(pid uuid) returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (
-    select 1 from public.feed_posts f where f.id = pid and (
-      public.is_staff()
-      or (public.auth_email() is not null and f.author_email = public.auth_email())
-      or (f.status = 'birt' and (case when f.group_id is null then public.is_member() else public.is_group_member(f.group_id) end))
-    )
-  )
-$$;
+grant select on public.staff to authenticated;
+create policy les on public.staff for select to authenticated using (email = public.my_email());
+grant select on public.groups to authenticated;
+create policy les on public.groups for select to authenticated using (public.in_group(id));
+grant select, update on public.point_rules to authenticated;
+create policy les on public.point_rules for select to authenticated using (true);
+create policy breyta on public.point_rules for update to authenticated using (public.is_staff()) with check (public.is_staff());
 
-alter table public.feed_posts     enable row level security;
-alter table public.feed_reactions enable row level security;
-alter table public.feed_reports   enable row level security;
+/* players: aðeins þjálfarar beint. Foreldrar nota my_players(), sem sýnir ekki netföng. */
+grant select, insert, update on public.players to authenticated;
+create policy allt on public.players for all to authenticated using (public.is_staff()) with check (public.is_staff());
 
-drop policy if exists feed_posts_read on public.feed_posts;
-create policy feed_posts_read on public.feed_posts for select using (public.can_see_post(id));
-drop policy if exists feed_posts_insert on public.feed_posts;
-create policy feed_posts_insert on public.feed_posts for insert with check (public.is_member());
-drop policy if exists feed_posts_update on public.feed_posts;
-create policy feed_posts_update on public.feed_posts for update
-  using (public.is_staff() or (author_email = public.auth_email() and public.is_member()))
-  with check (public.is_staff() or (author_email = public.auth_email() and public.is_member()));
-drop policy if exists feed_posts_delete on public.feed_posts;
-create policy feed_posts_delete on public.feed_posts for delete
-  using (public.is_staff() or author_email = public.auth_email());
+grant select, insert, update on public.sessions to authenticated;
+create policy les on public.sessions for select to authenticated using (public.in_group(group_id));
+create policy skra on public.sessions for insert to authenticated with check (public.is_staff());
+create policy breyta on public.sessions for update to authenticated using (public.is_staff()) with check (public.is_staff());
 
--- viðbrögð: engin bein lesning eða skrif (netföng annarra foreldra eiga ekki að sjást), aðeins í gegnum föllin hér fyrir neðan
+do $$ declare t text; begin
+  foreach t in array array['attendance','ratings','assessments','notes'] loop
+    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
+    execute format('create policy les on public.%I for select to authenticated using (public.can_see(player_id))', t);
+    execute format('create policy skra on public.%I for insert to authenticated with check (public.is_staff())', t);
+    execute format('create policy breyta on public.%I for update to authenticated using (public.is_staff()) with check (public.is_staff())', t);
+    execute format('create policy eyda on public.%I for delete to authenticated using (public.is_staff())', t);
+  end loop;
+end $$;
 
--- tilkynningar: meðlimir senda, aðeins þjálfarar lesa
-drop policy if exists feed_reports_insert on public.feed_reports;
-create policy feed_reports_insert on public.feed_reports for insert with check (public.is_member() and public.can_see_post(post_id));
-drop policy if exists feed_reports_read on public.feed_reports;
-create policy feed_reports_read on public.feed_reports for select using (public.is_staff());
-drop policy if exists feed_reports_delete on public.feed_reports;
-create policy feed_reports_delete on public.feed_reports for delete using (public.is_staff());
+/* Markmið: foreldri setur eigin markmið og merkir hvaða markmið barnsins sem er náð
+   (kveikjan t_goals leyfir foreldri ekki að breyta neinu öðru). Hver eyðir sínu. */
+grant select, insert, update, delete on public.goals to authenticated;
+create policy les on public.goals for select to authenticated using (public.can_see(player_id));
+create policy skra on public.goals for insert to authenticated with check (public.is_staff() or (by_parent and public.is_active_parent(player_id)));
+create policy breyta on public.goals for update to authenticated using (public.is_staff() or public.is_parent(player_id))
+  with check (public.is_staff() or public.is_parent(player_id));
+create policy eyda on public.goals for delete to authenticated using (created_by = public.my_email() and public.can_see(player_id));
 
-revoke all on public.feed_posts, public.feed_reactions, public.feed_reports from anon;
--- Netföng höfunda sjást ekki: færslur eru lesnar með feed_list() sem skilar aðeins nafni barns eða þjálfara
-revoke select on public.feed_posts from authenticated;
-grant select (id) on public.feed_posts to authenticated;
-revoke all on public.feed_reactions from authenticated;
+grant select, insert, delete on public.goal_entries to authenticated;
+create policy les on public.goal_entries for select to authenticated using (public.can_see(player_id));
+create policy skra on public.goal_entries for insert to authenticated with check (public.can_see(player_id));
+create policy eyda on public.goal_entries for delete to authenticated using (created_by = public.my_email() and public.can_see(player_id));
 
-create or replace function public.feed_list(lim int default 100)
-returns table (id uuid, group_id uuid, body text, photos text[], status text, author_label text, audience text, from_staff boolean,
-               created_at timestamptz, mine boolean, my_reaction text, reactions jsonb, reports int, author_email text)
-language sql stable security definer set search_path = public as $$
-  select f.id, f.group_id, f.body, f.photos, f.status, f.author_label, f.audience, f.from_staff, f.created_at,
-    f.author_email = public.auth_email(),
-    (select r.emoji from public.feed_reactions r where r.post_id = f.id and r.email = public.auth_email()),
-    coalesce((select jsonb_object_agg(x.e, x.n) from (select r.emoji as e, count(*) as n from public.feed_reactions r where r.post_id = f.id group by r.emoji) x), '{}'::jsonb),
-    case when public.is_staff() then (select count(*)::int from public.feed_reports q where q.post_id = f.id) else 0 end,
-    case when public.is_staff() then f.author_email else '' end
-  from public.feed_posts f
-  where public.can_see_post(f.id)
-    and (f.status <> 'bidur' or f.ready or f.author_email = public.auth_email())
-  order by f.created_at desc
-  limit least(greatest(coalesce(lim, 100), 1), 200)
-$$;
+grant select, insert, update on public.player_profiles to authenticated;
+create policy les on public.player_profiles for select to authenticated using (public.can_see(player_id));
+create policy skra on public.player_profiles for insert to authenticated with check (public.can_see(player_id));
+create policy breyta on public.player_profiles for update to authenticated using (public.can_see(player_id)) with check (public.can_see(player_id));
 
--- eitt viðbragð á færslu á mann; tómt eyðir
-create or replace function public.set_reaction(pid uuid, emo text) returns void
-language plpgsql security definer set search_path = public as $$
-declare me text := public.auth_email();
+grant select, insert on public.consents to authenticated;
+create policy les on public.consents for select to authenticated using (public.can_see(player_id));
+create policy skra on public.consents for insert to authenticated with check (public.is_parent(player_id));
+
+/* Leikir og mót: engin update heimild. Aðeins review_item() breytir stöðu (þjálfari). */
+do $$ declare t text; begin
+  foreach t in array array['matches','tournaments'] loop
+    execute format('grant select, insert, delete on public.%I to authenticated', t);
+    execute format('create policy les on public.%I for select to authenticated using (public.can_see(player_id))', t);
+    execute format('create policy skra on public.%I for insert to authenticated with check (public.is_staff() or public.is_active_parent(player_id))', t);
+    execute format('create policy eyda on public.%I for delete to authenticated using (created_by = public.my_email() and public.can_see(player_id))', t);
+  end loop;
+end $$;
+
+/* Myndbönd: foreldri og þjálfari hlaða upp, hver eyðir sínu; þjálfari má fjarlægja efni sem er ekki birt */
+grant select, insert, update, delete on public.videos to authenticated;
+create policy les on public.videos for select to authenticated using (public.can_see(player_id));
+create policy skra on public.videos for insert to authenticated with check (public.is_staff() or public.is_active_parent(player_id));
+create policy breyta on public.videos for update to authenticated using (public.can_see(player_id)) with check (public.can_see(player_id));
+create policy eyda on public.videos for delete to authenticated using (status not in ('birt','fjarlaegja')
+  and (public.is_staff() or (uploaded_by = public.my_email() and public.can_see(player_id))));
+
+grant select, insert, update, delete on public.feed_posts to authenticated;
+create policy les on public.feed_posts for select to authenticated using (author_email = public.my_email() or public.is_staff());
+create policy skra on public.feed_posts for insert to authenticated
+  with check ((public.is_staff() and player_id is null) or (public.is_active_parent(player_id) and (group_id is null or public.in_group(group_id))));
+create policy breyta on public.feed_posts for update to authenticated using (author_email = public.my_email() or public.is_staff());
+create policy eyda on public.feed_posts for delete to authenticated using (author_email = public.my_email() or public.is_staff());
+
+/* viðbrögð fara eingöngu í gegnum set_reaction() og feed_list() */
+grant select, insert, delete on public.feed_reports to authenticated;
+create policy les on public.feed_reports for select to authenticated using (public.is_staff());
+create policy skra on public.feed_reports for insert to authenticated with check (public.can_see_post_id(post_id::text));
+create policy eyda on public.feed_reports for delete to authenticated using (public.is_staff());
+
+/* Æfingar: netfang þjálfarans (created_by) er ekki lesanlegt, aðeins nafnið (author) */
+grant insert, update, delete on public.drills to authenticated;
+grant select (id, sport, youtube_id, title, skill, author, created_at) on public.drills to authenticated;
+create policy les on public.drills for select to authenticated using (public.sees_sport(sport));
+create policy skra on public.drills for insert to authenticated with check (public.is_staff());
+create policy breyta on public.drills for update to authenticated using (public.is_staff()) with check (public.is_staff());
+create policy eyda on public.drills for delete to authenticated using (public.is_staff());
+grant select, insert, delete on public.drill_done to authenticated;
+create policy les on public.drill_done for select to authenticated using (public.can_see(player_id));
+create policy skra on public.drill_done for insert to authenticated with check (public.is_active_parent(player_id)
+  and exists (select 1 from public.drills d where d.id = drill_id));
+create policy eyda on public.drill_done for delete to authenticated using (public.is_parent(player_id));
+
+/* ===== Föll sem appið kallar á ===== */
+/* Aðeins eigin börn, líka fyrir þjálfara (þjálfari sér aðra iðkendur með staff_players) */
+create function public.my_players() returns table (id uuid, group_id uuid, name text, active boolean)
+language sql stable security definer set search_path = '' as $$
+  select p.id, p.group_id, p.name, p.active from public.players p
+  where public.is_parent(p.id) order by p.active desc, p.name $$;
+
+create function public.staff_players(gid uuid) returns setof public.players
+language sql stable security definer set search_path = '' as $$
+  select * from public.players p where p.group_id = gid and public.is_staff() order by p.name $$;
+
+create function public.feed_list(lim int default 100) returns table (id uuid, group_id uuid, body text, photos text[], status text, author_label text, audience text,
+  from_staff boolean, created_at timestamptz, mine boolean, my_reaction text, reactions jsonb, reports int, author_email text)
+language sql stable security definer set search_path = '' as $$
+  select p.id, p.group_id, p.body, p.photos, p.status, p.author_label, p.audience, p.from_staff, p.created_at, p.author_email = public.my_email(),
+    (select r.emoji from public.feed_reactions r where r.post_id = p.id and r.email = public.my_email()),
+    coalesce((select jsonb_object_agg(q.emoji, q.n) from (select r.emoji, count(*) n from public.feed_reactions r where r.post_id = p.id group by r.emoji) q), '{}'::jsonb),
+    case when public.is_staff() then (select count(*)::int from public.feed_reports x where x.post_id = p.id) else 0 end,
+    case when public.is_staff() then p.author_email end
+  from public.feed_posts p where p.ready and public.can_see_post(p)
+  order by p.created_at desc limit least(greatest(coalesce(lim, 100), 1), 200) $$;
+
+create function public.set_reaction(pid uuid, emo text) returns void
+language plpgsql security definer set search_path = '' as $$
 begin
-  if me is null or not public.is_member() or not public.can_see_post(pid)
-     or not exists (select 1 from public.feed_posts f where f.id = pid and f.status = 'birt') then
-    raise exception 'Ekki leyft';
+  if public.my_email() = '' or not exists (select 1 from public.feed_posts p where p.id = pid and p.ready and p.status = 'birt' and public.can_see_post(p)) then
+    raise exception 'Færslan finnst ekki' using errcode = '42501';
   end if;
-  if emo is null or emo = '' then
-    delete from public.feed_reactions where post_id = pid and email = me;
-  else
-    insert into public.feed_reactions (post_id, email, emoji) values (pid, me, emo)
-    on conflict (post_id, email) do update set emoji = excluded.emoji, created_at = now();
-  end if;
+  if coalesce(emo, '') = '' then delete from public.feed_reactions where post_id = pid and email = public.my_email();
+  else insert into public.feed_reactions values (pid, public.my_email(), emo) on conflict (post_id, email) do update set emoji = excluded.emoji; end if;
 end $$;
 
--- má hlaða upp mynd í möppu færslunnar: aðeins höfundur, og foreldri aðeins á meðan færslan bíður
-create or replace function public.can_upload_feed(pid uuid) returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.feed_posts f where f.id = pid and f.author_email = public.auth_email()
-                 and public.is_member() and ((f.status = 'bidur' and not f.ready) or public.is_staff()))
-$$;
--- sér mynd: þjálfarar, höfundur, eða aðrir sem sjá færsluna og myndin er á lista hennar
-create or replace function public.can_see_feed_object(obj text) returns boolean
-language sql stable security definer set search_path = public as $$
-  select public.is_staff() or exists (
-    select 1 from public.feed_posts f where f.id = public.try_uuid(split_part(obj, '/', 1)) and (
-      (public.auth_email() is not null and f.author_email = public.auth_email())
-      or (public.can_see_post(f.id) and obj = any (f.photos))))
-$$;
--- foreldri eyðir mynd úr geymslu aðeins eftir að færslunni sjálfri hefur verið eytt
-create or replace function public.feed_post_exists(pid uuid) returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.feed_posts f where f.id = pid)
-$$;
-revoke all on function public.feed_stamp() from public, anon;
-revoke all on function public.is_member(), public.is_group_member(uuid), public.can_see_post(uuid), public.feed_list(int), public.set_reaction(uuid, text), public.can_upload_feed(uuid), public.can_see_feed_object(text), public.feed_post_exists(uuid) from public, anon;
-grant execute on function public.is_member(), public.is_group_member(uuid), public.can_see_post(uuid), public.feed_list(int), public.set_reaction(uuid, text), public.can_upload_feed(uuid), public.can_see_feed_object(text), public.feed_post_exists(uuid) to authenticated;
+/* ===== Stigin og spjaldið ===== */
+/* Staðfest stig tímabilsins, með sundurliðun. Mínútur safnast saman yfir tímabilið. */
+create function public.match_points(pid uuid) returns table (tournaments int, goals int, assists int, clean_sheets int, minutes int, raw_points int, points int, pending int)
+language sql stable security definer set search_path = '' as $$
+  with r as (select * from public.point_rules),
+  t as (select count(*) filter (where x.review = 'stadfest')::int ok, count(*) filter (where x.review = 'bidur')::int bid from public.tournaments x, r where x.player_id = pid and x.start_date >= r.season_start),
+  m as (select coalesce(sum(x.goals) filter (where x.review = 'stadfest'), 0)::int g, coalesce(sum(x.assists) filter (where x.review = 'stadfest'), 0)::int a,
+      count(*) filter (where x.review = 'stadfest' and x.clean_sheet)::int c, coalesce(sum(x.minutes) filter (where x.review = 'stadfest'), 0)::int mi,
+      count(*) filter (where x.review = 'bidur')::int bid from public.matches x, r where x.player_id = pid and x.date >= r.season_start),
+  s as (select t.ok * r.tournament + m.g * r.goal + m.a * r.assist + m.c * r.clean_sheet + m.mi / r.minutes_per_point p from t, m, r)
+  select t.ok, m.g, m.a, m.c, m.mi, s.p, least(s.p, r.max_points), t.bid + m.bid from t, m, r, s where public.can_see(pid) $$;
 
--- Myndir á Veggnum: lokuð geymsla, mappa = id færslunnar, aðeins höfundur hleður upp
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('level-feed', 'level-feed', false, 5242880, array['image/jpeg'])
-on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+/* Sama regla og í appinu (Level.cardFrom): 35 + 10 x einkunn + 4 x framför frá fyrstu einkunn,
+   á bilinu 40 til 99. Spjaldið = meðaltal þjálfara + staðfest stig, mest 99.
+   Brons undir 65, Silfur 65 til 74, Gull 75 og hærra. */
+create function public.player_card(pid uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare st jsonb; coach int; pts int; raw int; bid int; mx int; total int; begin
+  if not public.can_see(pid) then raise exception 'Enginn aðgangur' using errcode = '42501'; end if;
+  with last as (select max(month) m from public.ratings where player_id = pid),
+  cur as (select x.skill, x.value, (select f.value from public.ratings f where f.player_id = pid and f.skill = x.skill order by f.month limit 1) first,
+      (select f.value from public.ratings f where f.player_id = pid and f.skill = x.skill and f.month = (select max(month) from public.ratings where player_id = pid and month < last.m)) prev
+    from public.ratings x, last where x.player_id = pid and x.month = last.m),
+  v as (select skill, least(99, greatest(40, 35 + 10 * value + 4 * greatest(0, value - first))) n, coalesce(value > prev, false) up from cur)
+  select jsonb_object_agg(skill, jsonb_build_object('v', n, 'up', up)), floor(avg(n) + 0.5)::int into st, coach from v;
+  select x.points, x.raw_points, x.pending into pts, raw, bid from public.match_points(pid) x;
+  select r.max_points into mx from public.point_rules r;
+  total := case when coach is null then null else least(99, coach + pts) end;
+  return jsonb_build_object('player_id', pid, 'stats', coalesce(st, '{}'::jsonb), 'coach', coach, 'points', pts, 'raw', raw, 'max', mx,
+    'pending', bid, 'ovr', total,
+    'tier', case when total is null then null when total >= 75 then 'gull' when total >= 65 then 'silfur' else 'brons' end,
+    'to_next', case when total is null or total >= 75 then 0 when total >= 65 then 75 - total else 65 - total end);
+end $$;
 
-drop policy if exists level_feed_read on storage.objects;
-create policy level_feed_read on storage.objects for select to authenticated
-  using (bucket_id = 'level-feed' and (public.can_see_feed_object(name)
-         or (owner = auth.uid() and not public.feed_post_exists(public.try_uuid(split_part(name, '/', 1))))));
-drop policy if exists level_feed_insert on storage.objects;
-create policy level_feed_insert on storage.objects for insert to authenticated
-  with check (
-    bucket_id = 'level-feed'
-    and lower(storage.extension(name)) = 'jpg'
-    and split_part(name, '/', 1) = coalesce(public.try_uuid(split_part(name, '/', 1))::text, '-')
-    and public.can_upload_feed(public.try_uuid(split_part(name, '/', 1)))
-  );
-drop policy if exists level_feed_delete on storage.objects;
-create policy level_feed_delete on storage.objects for delete to authenticated
-  using (bucket_id = 'level-feed' and (public.is_staff()
-         or (owner = auth.uid() and not public.feed_post_exists(public.try_uuid(split_part(name, '/', 1))))));
+/* Mörg spjöld í einu (Iðkendur hjá þjálfara) */
+create function public.player_cards(pids uuid[]) returns setof jsonb
+language sql stable security definer set search_path = '' as $$
+  select public.player_card(x) from unnest(pids) x where public.can_see(x) $$;
 
--- Birt efni (eða efni sem þarf að fjarlægja af miðlum) má foreldri ekki eyða fyrr en þjálfari
--- hefur merkt það fjarlægt af miðlum. Annars myndi tilkynningin til þjálfara hverfa.
-drop policy if exists videos_delete on public.videos;
-create policy videos_delete on public.videos for delete
-  using (public.is_staff() or (public.is_linked_parent(player_id) and uploaded_by = public.auth_email() and status not in ('birt', 'fjarlaegja')));
-drop policy if exists level_videos_delete on storage.objects;
-create policy level_videos_delete on storage.objects for delete to authenticated
-  using (bucket_id = 'level-videos' and (public.is_staff() or (owner = auth.uid() and not exists (
-    select 1 from public.videos v where v.path = name and v.status in ('birt', 'fjarlaegja')))));
+/* Það sem bíður þjálfara, með tölum. Leikir í móti sem bíður eru taldir með mótinu.
+   points er áætlun (mínútur safnast yfir tímabilið og hámark er á stigum).
+   match_ids: leikirnir sem fylgja mótinu, svo review_item taki aðeins þá sem þjálfarinn sá. */
+create function public.review_queue() returns table (kind text, id uuid, player_id uuid, player text, group_id uuid,
+  title text, detail text, date date, result text, goals int, assists int, minutes int, clean_sheet boolean,
+  score_us int, score_them int, games int, points int, photos text[], audience text, created_at timestamptz, match_ids uuid[])
+language sql stable security definer set search_path = '' as $$
+  with r as (select * from public.point_rules)
+  select q.* from (
+    select 'leikur'::text, m.id, m.player_id, p.name, p.group_id,
+      coalesce(nullif(m.opponent, ''), m.event),
+      concat_ws(', ', case when m.opponent <> '' then m.event end, case when m.minutes > 0 then m.minutes || ' mínútur' end),
+      m.date, m.result,
+      coalesce(m.goals, 0)::int, coalesce(m.assists, 0)::int, coalesce(m.minutes, 0)::int, m.clean_sheet,
+      m.score_us::int, m.score_them::int, 1,
+      (coalesce(m.goals, 0) * r.goal + coalesce(m.assists, 0) * r.assist + case when m.clean_sheet then r.clean_sheet else 0 end
+        + coalesce(m.minutes, 0) / r.minutes_per_point)::int,
+      null::text[], null::text, m.created_at, null::uuid[]
+    from public.matches m join public.players p on p.id = m.player_id, r
+    where m.review = 'bidur'
+      and not exists (select 1 from public.tournaments t where t.id = m.tournament_id and t.review = 'bidur')
+    union all
+    select 'mot', t.id, t.player_id, p.name, p.group_id, t.name,
+      concat_ws(', ', case when s.n = 1 then '1 leikur' when s.n > 1 then s.n || ' leikir' end,
+        case when s.mi > 0 then s.mi || ' mínútur' end, nullif(t.place, '')),
+      t.start_date, null,
+      s.g, s.a, s.mi, s.c > 0, null, null, s.n,
+      (r.tournament + s.g * r.goal + s.a * r.assist + s.c * r.clean_sheet + s.mi / r.minutes_per_point)::int,
+      null, null, t.created_at, s.ids
+    from public.tournaments t join public.players p on p.id = t.player_id, r,
+      lateral (select count(*)::int n, coalesce(sum(x.goals), 0)::int g, coalesce(sum(x.assists), 0)::int a,
+                      coalesce(sum(x.minutes), 0)::int mi, count(*) filter (where x.clean_sheet)::int c,
+                      coalesce(array_agg(x.id order by x.date, x.created_at), '{}') ids
+               from public.matches x where x.tournament_id = t.id and x.review = 'bidur') s
+    where t.review = 'bidur'
+    union all
+    select 'faersla', f.id, f.player_id, f.author_label, f.group_id, f.body, f.audience,
+      (f.created_at at time zone 'Atlantic/Reykjavik')::date, null,
+      null, null, null, null, null, null, null, null, f.photos, f.audience, f.created_at, null::uuid[]
+    from public.feed_posts f where f.status = 'bidur' and f.ready
+  ) q where public.is_staff() order by q.created_at $$;
+
+/* Staðfesta (ok = true), hafna (false) eða setja aftur í bið (null, afturkalla).
+   Mót tekur leikina sína með sér. Ef match_ids er gefið (úr review_queue) eru aðeins
+   þeir leikir teknir með, svo leikur sem bættist við eftir að þjálfarinn opnaði listann bíður áfram. */
+create function public.review_item(kind text, item uuid, ok boolean, match_ids uuid[] default null) returns void
+language plpgsql security definer set search_path = '' as $$
+declare n int; v text := case when ok is null then 'bidur' when ok then 'stadfest' else 'hafnad' end;
+begin
+  if not public.is_staff() then raise exception 'Aðeins þjálfari staðfestir' using errcode = '42501'; end if;
+  if kind = 'leikur' then
+    update public.matches set review = v where id = item; get diagnostics n = row_count;
+  elsif kind = 'mot' then
+    update public.tournaments set review = v where id = item; get diagnostics n = row_count;
+    update public.matches set review = v where tournament_id = item and review <> v
+      and (ok is null or review = 'bidur') and (match_ids is null or id = any (match_ids));
+  elsif kind = 'faersla' then
+    update public.feed_posts set status = case when ok is null then 'bidur' when ok then 'birt' else 'hafnad' end
+      where id = item and ready;
+    get diagnostics n = row_count;
+  else raise exception 'Óþekkt tegund' using errcode = '22023'; end if;
+  if n = 0 then raise exception 'Fannst ekki' using errcode = 'P0002'; end if;
+end $$;
+
+/* Föll eru lokuð nema fyrir innskráða; kveikjur keyrir enginn beint */
+do $$ declare f record; begin
+  for f in select p.oid::regprocedure sig, p.prorettype = 'trigger'::regtype trg from pg_proc p where p.pronamespace = 'public'::regnamespace
+    and p.proname in ('my_email','is_staff','is_parent','is_active_parent','can_see','in_group','sees_sport','social_allowed','can_see_post','can_see_post_id',
+      'can_see_feed_object','owns_open_post','media_locked','can_see_folder','can_upload_folder','old_photo','my_players','staff_players','feed_list','set_reaction',
+      'match_points','player_card','player_cards','review_queue','review_item',
+      't_players','t_goals','t_entries','t_consent','t_consent_after','t_result','t_videos','t_posts','t_reports','t_drills') loop
+    execute format('revoke all on function %s from public, anon, authenticated', f.sig);
+    if not f.trg then execute format('grant execute on function %s to authenticated', f.sig); end if;
+  end loop;
+end $$;
+
+/* ===== Skráageymsla: allt lokað, opnað með slóð sem rennur út =====
+   level-videos: myndbönd og myndir úr mótum (jpg), level-photos: mynd á spjaldið (jpg eða png),
+   level-feed: myndir á Veggnum (jpg). Mappa = id iðkanda eða id færslu. */
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
+ ('level-videos','level-videos', false, 52428800, array['video/mp4','video/quicktime','video/webm','video/x-m4v','image/jpeg']),
+ ('level-photos','level-photos', false, 5242880, array['image/jpeg','image/png']),
+ ('level-feed','level-feed', false, 5242880, array['image/jpeg']);
+
+create policy "level les idkanda" on storage.objects for select to authenticated using (bucket_id in ('level-videos','level-photos')
+  and public.can_see_folder((storage.foldername(objects.name))[1]));
+create policy "level hleda idkanda" on storage.objects for insert to authenticated with check (
+  public.can_upload_folder((storage.foldername(objects.name))[1])
+  and ((bucket_id = 'level-videos' and lower(storage.extension(name)) in ('mp4','mov','webm','m4v','jpg'))
+    or (bucket_id = 'level-photos' and lower(storage.extension(name)) in ('jpg','jpeg','png'))));
+create policy "level eyda idkanda" on storage.objects for delete to authenticated using (bucket_id in ('level-videos','level-photos')
+  and (owner_id = (select auth.uid())::text or public.is_staff() or (bucket_id = 'level-photos' and public.old_photo(name)))
+  and not public.media_locked(name));
+/* Þjálfari les allar myndir Veggsins, líka þegar færslunni hefur verið eytt (annars getur hann ekki eytt myndunum) */
+create policy "level les vegg" on storage.objects for select to authenticated using (bucket_id = 'level-feed'
+  and (owner_id = (select auth.uid())::text or public.is_staff() or public.can_see_feed_object(name)));
+create policy "level hleda vegg" on storage.objects for insert to authenticated with check (bucket_id = 'level-feed'
+  and lower(storage.extension(name)) = 'jpg'
+  and public.owns_open_post((storage.foldername(name))[1]));
+create policy "level eyda vegg" on storage.objects for delete to authenticated using (bucket_id = 'level-feed'
+  and (owner_id = (select auth.uid())::text or public.is_staff()) and not public.can_see_post_id((storage.foldername(name))[1]));
+
+/* ===== Þjálfarar og hópar =====
+   Allir í staff sjá ALLA iðkendur. Bættu við þjálfurum hér eða í Table Editor.
+   Laugardagshópur: schedule verður að byrja á "Laugardaga" (æfingadagatalið í appinu). */
+insert into public.staff (email, name) values
+  ('tveir@tveir.is', 'Mirza')
+on conflict (email) do nothing;
+
+insert into public.groups (sport, name, schedule, place, sort) values
+  ('fotbolti',  '6 til 8 ára',   'Sunnudaga kl. 12:30',  'Dvergurinn, Kaplakrika', 1),
+  ('fotbolti',  '9 til 11 ára',  'Sunnudaga kl. 13:30',  'Dvergurinn, Kaplakrika', 2),
+  ('fotbolti',  '12 til 14 ára', 'Laugardaga kl. 12:00', 'Dvergurinn, Kaplakrika', 3),
+  ('handbolti', '12 til 13 ára', 'Sunnudaga kl. 10:00',  'Íþróttahús Víkings', 4),
+  ('handbolti', '14 til 15 ára', 'Sunnudaga kl. 11:00',  'Íþróttahús Víkings', 5)
+on conflict (sport, name) do update set schedule = excluded.schedule, place = excluded.place, sort = excluded.sort;
+
+commit;

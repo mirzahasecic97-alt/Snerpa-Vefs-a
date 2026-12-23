@@ -1,0 +1,358 @@
+/* Snerpa Level: þjálfarasýn (thjalfari.html). Allt er undir body.coach svo ekkert leki í foreldrasýn eða forsíðu.
+   Hleðst á eftir level.css og tekur yfir almennu reglurnar þar (bakgrunnur, letur, reitir, skilaboð). */
+
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url("/assets/fonts/level/archivo-latin-standard-normal.woff2") format("woff2"); }
+@font-face { font-family: "Archivo"; font-style: italic; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url("/assets/fonts/level/archivo-latin-standard-italic.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("/assets/fonts/level/manrope-latin-wght-normal.woff2") format("woff2"); }
+
+body.coach {
+  --bg: #0a0b0c; --panel: #15181b; --btn: #30363c; --btn-hover: #454d55;
+  --on: #dfe4e8; --on-fg: #0a0b0c;
+  --text: #f4f5f6; --muted: #c9cdd2; --muted-2: #b9bec4; --ph: #a9afb6;
+  --line: #6d757d; --row-sel: #17191b; --badge: #ffff00; --tile-new: #5b636b;
+  --silver: linear-gradient(158deg, #ffffff 0%, #ccd3d9 26%, #98a2ac 54%, #d9dfe4 78%, #8d97a1 100%);
+  --gold: linear-gradient(158deg, #fdf0c8 0%, #dfbb70 26%, #ae8436 54%, #e5c47c 78%, #9b732b 100%);
+  --bronze: linear-gradient(158deg, #edbd98 0%, #c58a60 26%, #99603a 54%, #c98f66 78%, #8a5431 100%);
+  margin: 0; padding: 0; min-height: 100vh; background: #0a0b0c; color: #f4f5f6;
+  font-family: Manrope, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.5; text-wrap: pretty;
+}
+body.coach::after { display: none; }
+.coach *, .coach *::before, .coach *::after { box-sizing: border-box; }
+.coach h1, .coach h2, .coach h3 { text-wrap: balance; }
+.coach a { color: #dfe4e8; }
+.coach a:hover { color: #fff; }
+.coach button, .coach input, .coach textarea, .coach select { font-family: Manrope, sans-serif; color: inherit; }
+.coach button { cursor: pointer; touch-action: manipulation; }
+.coach button:disabled { opacity: .45; cursor: default; }
+.coach input::placeholder, .coach textarea::placeholder { color: #a9afb6; }
+.coach :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.coach .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.coach svg.i { flex: none; fill: none; stroke: currentColor; stroke-linejoin: round; stroke-linecap: round; }
+
+/* ---------- Hnappar og reitir ---------- */
+.coach .b1 { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 0; min-height: 54px; padding: 0 30px 0 24px;
+  background: linear-gradient(180deg, #f8fafb 0%, #d5dbe0 50%, #b4bdc6 100%); color: #0a0b0c; font-weight: 800; font-size: 17px; text-decoration: none;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 0 100%); transition: filter .15s; }
+.coach .b1:hover { filter: brightness(1.12); color: #0a0b0c; }
+.coach .b1:active, .coach .b2:active, .coach .sk:active { transform: translateY(1px); }
+.coach .b2 { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 0; min-height: 52px; padding: 0 20px;
+  background: #30363c; color: #fff; font-weight: 800; font-size: 16px; text-decoration: none; transition: background .15s; }
+.coach .b2:hover { background: #454d55; color: #fff; }
+.coach .b2[aria-pressed="true"] { background: #dfe4e8; color: #0a0b0c; }
+.coach .sk { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 0; background: #30363c; color: #fff; }
+.coach .sk:hover:not(:disabled) { background: #fff; color: #0a0b0c; }
+.coach .inp { display: block; width: 100%; min-height: 54px; padding: 13px 16px; border: 1px solid #6d757d; border-radius: 0; background: #0a0b0c; color: #fff; font-size: 17px; font-weight: 500; line-height: 1.4; }
+.coach textarea.inp { resize: vertical; }
+.coach .p { background: #15181b; padding: 26px 24px; }
+.coach .nv { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 54px; padding: 0 18px; border: 0; border-radius: 0; text-align: left;
+  font-size: 17px; font-weight: 800; background: transparent; color: #dfe4e8; }
+.coach .nv:hover { background: #1d2125; }
+.coach .nv[aria-current="page"] { background: #dfe4e8; color: #0a0b0c; }
+.coach .nv span { flex: 1; }
+@keyframes inn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.coach .inn { animation: inn .4s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .coach .inn { animation: none; } }
+
+.coach .c-h1 { font-family: Archivo, sans-serif; font-stretch: 125%; font-weight: 900; font-style: italic; margin: 0; font-size: 52px; line-height: .95; letter-spacing: -.04em; text-transform: uppercase; }
+.coach .c-num { font-family: Archivo, sans-serif; font-stretch: 125%; font-weight: 900; font-style: italic; letter-spacing: -.05em; line-height: .85; }
+.coach .c-h2 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.2; }
+.coach .c-h3 { margin: 20px 0 4px; font-size: 17px; font-weight: 800; }
+.coach .c-lbl { display: block; font-size: 15px; font-weight: 700; }
+.coach .c-lbl-strong { display: block; font-size: 16px; font-weight: 800; }
+.coach .c-lbl .inp, .coach .c-lbl-strong .inp { margin-top: 6px; }
+.coach .c-gap { margin-top: 16px; }
+.coach .c-hint { display: block; margin-top: 6px; font-size: 14px; font-weight: 500; color: #c9cdd2; }
+.coach .c-muted { color: #c9cdd2; }
+.coach .c-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.coach .c-panel-head.c-lg { margin-bottom: 16px; }
+.coach .c-head { margin-bottom: 24px; }
+.coach .c-lock { border: 0; margin: 0; padding: 0; min-width: 0; }
+.coach .c-empty h2 { margin: 0 0 6px; }
+.coach .c-empty p { margin: 0; font-size: 16px; color: #c9cdd2; }
+.coach .loading { padding: 40px 0; text-align: center; color: #c9cdd2; font-size: 16px; }
+
+/* Skilaboð neðst (L.toast notar #toast) */
+.coach .toast { position: fixed; z-index: 60; left: calc(232px + 44px); right: auto; bottom: 24px; transform: none; max-width: min(560px, calc(100% - 300px));
+  padding: 16px 20px; border: 2px solid #fff; border-radius: 0; background: #0a0b0c; color: #fff; font-size: 16px; font-weight: 800; text-align: left; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.coach .toast.err { border-color: #ffff00; background: #0a0b0c; }
+.coach.c-nonav .toast { left: 50%; transform: translateX(-50%); max-width: calc(100% - 40px); }
+
+/* ---------- Rammi ---------- */
+.coach .c-app { display: flex; align-items: stretch; min-height: 100vh; background: #0a0b0c; }
+.coach .c-logo { display: block; height: 56px; width: auto; overflow: visible; }
+.coach .c-side { flex: 0 0 232px; display: flex; flex-direction: column; padding: 32px 16px 24px; background: #15181b; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.coach .c-side-logo { padding: 0 18px 32px; }
+.coach .c-side nav { display: grid; gap: 4px; }
+.coach .c-side-foot { margin-top: auto; padding: 40px 0 0; }
+.coach .c-who { margin: 0 18px 10px; font-size: 15px; font-weight: 700; color: #c9cdd2; overflow-wrap: anywhere; }
+.coach .c-side-foot .nv { color: #fff; }
+.coach .c-badge { min-width: 28px; padding: 2px 4px; background: #ffff00; color: #0a0b0c; text-align: center; font-size: 15px; font-weight: 800; line-height: 1.35; flex: none !important; }
+.coach .c-main-wrap { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; }
+.coach .c-main { width: 100%; max-width: 1180px; margin: 0 auto; padding: 40px 44px 56px; }
+.coach .c-top { display: none; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px 20px; }
+.coach .c-top .c-logo { height: 42px; }
+.coach .c-top-who { font-size: 16px; font-weight: 700; color: #c9cdd2; text-align: right; overflow-wrap: anywhere; }
+.coach .c-tabbar { display: none; }
+.coach .c-demo { margin: 0; padding: 6px 12px; background: #ffff00; color: #0a0b0c; font-size: 14px; font-weight: 800; text-align: center; }
+.coach.c-nonav .c-side, .coach.c-nonav .c-tabbar { display: none; }
+.coach.c-nonav .c-top { display: flex; }
+.coach.c-nonav .c-main { max-width: 600px; }
+
+/* ---------- Innskráning og kerfisstöður ---------- */
+.coach .c-login { max-width: 520px; margin: 6vh auto 0; }
+.coach .c-eyebrow { margin: 0 0 12px; font-size: 15px; font-weight: 700; color: #c9cdd2; }
+.coach .c-login .c-h1 { font-size: 40px; }
+.coach .c-login > p { margin: 14px 0 22px; color: #c9cdd2; }
+.coach .c-login .btn { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 20px; border: 0; border-radius: 0; box-shadow: none;
+  background: linear-gradient(180deg, #f8fafb 0%, #d5dbe0 50%, #b4bdc6 100%); color: #0a0b0c; font-weight: 800; font-size: 17px; }
+.coach .c-login .btn.google { background: #fff; color: #1f1f1f; }
+.coach .c-login .btn.ghost { background: #30363c; color: #fff; border: 0; }
+.coach .c-login .or { display: flex; align-items: center; gap: 12px; margin: 18px 0; font-size: 14px; font-weight: 700; color: #c9cdd2; }
+.coach .c-login .or::before, .coach .c-login .or::after { content: ""; flex: 1; height: 1px; background: #30363c; }
+.coach .c-login .code-form { display: grid; gap: 10px; }
+.coach .c-login .code-form input { display: block; text-align: left; width: 100%; min-height: 54px; padding: 13px 16px; border: 1px solid #6d757d; border-radius: 0; background: #0a0b0c; color: #fff; font-size: 17px; }
+.coach .c-login .link-btn { justify-self: center; border: 0; border-radius: 0; background: none; padding: 8px 4px; color: #dfe4e8; font-size: 15px; font-weight: 700; text-decoration: underline; }
+.coach .c-login .code-sent, .coach .c-login .lp-inapp { margin: 0; font-size: 16px; color: #c9cdd2; }
+
+/* ---------- Hópar ---------- */
+.coach .c-groups { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 420px; max-width: 640px; }
+.coach .c-group { flex: 0 1 207px; min-width: 150px; min-height: 60px; padding: 0 8px; line-height: 1.25; text-align: center; }
+.coach .c-groups.c-mb { margin-bottom: 16px; }
+
+/* ---------- Mæting ---------- */
+.coach .c-mbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+.coach .c-datenav { width: 380px; max-width: 100%; }
+.coach .c-daterow { display: flex; align-items: center; gap: 10px; }
+.coach .c-daterow .sk { width: 54px; height: 54px; }
+.coach .c-daterow h1 { flex: 1; margin: 0; text-align: center; font-size: 26px; font-weight: 800; line-height: 1.2; }
+.coach .c-future { margin: 4px 0 0; text-align: center; font-size: 15px; font-weight: 700; color: #c9cdd2; }
+.coach .c-mgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.coach .c-col { display: grid; gap: 16px; min-width: 0; }
+.coach .c-ringbox { display: flex; align-items: center; gap: 28px; }
+.coach .c-ringbox > label { flex: 1; min-width: 0; }
+.coach .c-ring { position: relative; flex: none; width: 140px; height: 140px; }
+.coach .c-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.coach .c-ring-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.coach .c-ring-mid b { font-size: 58.8px; }
+.coach .c-ring-mid span { display: block; margin-top: 8px; font-size: 15px; font-weight: 800; }
+.coach .c-plist { display: grid; gap: 4px; padding: 8px; background: #15181b; }
+.coach .c-prow { display: flex; align-items: center; gap: 14px; padding: 12px; background: transparent; }
+.coach .c-prow.sel { background: #17191b; }
+.coach .c-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; color: #fff; text-align: left; }
+.coach .c-av { flex: none; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; background: var(--silver); color: #0f1011; font-size: 19px; font-weight: 800; }
+.coach .c-pname { min-width: 0; line-height: 1.25; }
+.coach .c-pname b { display: block; font-size: 20px; font-weight: 800; overflow-wrap: anywhere; }
+.coach .c-pname span { font-size: 15px; font-weight: 700; color: #c9cdd2; }
+.coach .c-att { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 230px; flex: none; }
+.coach .c-att .b2 { padding: 0 12px; }
+.coach .c-skill { display: flex; align-items: center; gap: 20px; padding: 6px 0; }
+.coach .c-skill > span { flex: 1; font-size: 17px; font-weight: 700; }
+.coach .c-dots { display: grid; grid-template-columns: repeat(5, 58px); gap: 4px; }
+.coach .c-dots button { min-height: 50px; padding: 0; border: 0; border-radius: 0; font-size: 18px; font-weight: 800; background: #30363c; color: #fff; }
+.coach .c-dots button.on { background: #dfe4e8; color: #0a0b0c; }
+.coach .c-save { width: 100%; min-height: 60px; font-size: 18px; }
+.coach .c-goal { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.coach .c-goal > span { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; }
+.coach .c-goal.done > span { color: #c9cdd2; text-decoration: line-through; }
+.coach .c-goal .b2 { min-height: 44px; padding: 0 14px; font-size: 15px; flex: none; }
+.coach .c-tag { display: inline-block; margin-left: 8px; font-size: 13px; font-weight: 700; color: #c9cdd2; text-decoration: none; }
+/* Sími: spjald fyrir hvern iðkanda */
+.coach .c-mtop { margin-bottom: 12px; }
+.coach .c-mtop .c-ring { width: 170px; height: 170px; }
+.coach .c-mtop .c-ring-mid b { font-size: 71.4px; }
+.coach .c-ringwrap { display: flex; justify-content: center; margin: 22px 0 4px; }
+.coach .c-cards-m { display: grid; gap: 8px; margin: 12px 0; }
+.coach .c-cardm { padding: 16px; }
+.coach .c-cardm-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.coach .c-cardm-head .c-pname { flex: 1; }
+.coach .c-cardm-head .c-pname b { font-size: 21px; }
+.coach .c-cardm-head .c-pname span { color: #b9bec4; }
+.coach .c-cardm-head .b2 { padding: 0 16px; flex: none; }
+.coach .c-cardm .c-att { width: auto; }
+.coach .c-cardm-body { padding-top: 14px; }
+.coach .c-skill-m { padding: 8px 0; }
+.coach .c-skill-m > span { display: block; margin-bottom: 6px; font-size: 17px; font-weight: 700; }
+.coach .c-skill-m .c-dots { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+/* ---------- Staðfesta ---------- */
+.coach .c-two { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; align-items: start; }
+.coach .c-two.c-narrow { grid-template-columns: minmax(0, 1fr) 360px; }
+.coach .c-two + .c-two { margin-top: 16px; }
+.coach .c-queue { display: grid; gap: 12px; min-width: 0; }
+.coach .c-q { padding: 20px; }
+.coach .c-q-head { display: flex; align-items: center; gap: 16px; }
+.coach .c-q-score { flex: none; display: flex; align-items: center; justify-content: center; width: 84px; height: 72px; background: #30363c;
+  font-family: Archivo, sans-serif; font-stretch: 125%; font-weight: 900; font-style: italic; font-size: 28px; letter-spacing: -.03em; }
+.coach .c-q-ico { flex: none; display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; background: #30363c; }
+.coach .c-q-body { flex: 1; min-width: 0; }
+.coach .c-q-body p { margin: 0; font-size: 15px; font-weight: 700; color: #c9cdd2; }
+.coach .c-q-body h2 { margin: 2px 0 0; font-size: 20px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.coach .c-q-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 15px; }
+.coach .c-q-pts { flex: none; font-size: 40px; }
+.coach .c-q-more { margin-top: 6px; padding: 0; border: 0; background: none; color: #dfe4e8; font-size: 15px; font-weight: 700; text-decoration: underline; }
+.coach .c-q-act { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-top: 18px; }
+.coach .c-q-act .b1, .coach .c-q-act .b2 { min-height: 56px; }
+.coach .c-q-done { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; font-size: 17px; font-weight: 800; }
+.coach .c-q-done .b2 { flex: none; }
+.coach .c-q-pics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 14px; }
+.coach .c-q-pics button { display: block; padding: 0; border: 0; background: #30363c; }
+.coach .c-q-pics img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #30363c; }
+.coach .c-rule { display: flex; align-items: center; gap: 6px; padding: 7px 0; }
+.coach .c-rule > span { flex: 1; font-size: 17px; font-weight: 700; }
+.coach .c-rule b { width: 56px; text-align: center; font-size: 26px; letter-spacing: -.03em; }
+.coach .c-alert { border-left: 6px solid #ffff00; margin-bottom: 16px; }
+.coach .c-alert > p { margin: 8px 0 0; font-size: 16px; }
+.coach .c-alert .c-vlist { margin-top: 16px; }
+.coach .c-sec { margin: 28px 0 12px; }
+.coach .c-help { margin: 0 0 12px; font-size: 15px; color: #c9cdd2; }
+.coach .c-vlist { display: grid; gap: 12px; }
+.coach .c-v { padding: 20px; }
+.coach .c-alert .c-v { background: #0a0b0c; }
+.coach .c-v-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.coach .c-v-top p { margin: 0; font-size: 15px; font-weight: 700; color: #c9cdd2; }
+.coach .c-v-top h3 { margin: 2px 0 0; font-size: 20px; font-weight: 800; line-height: 1.25; }
+.coach .c-status { flex: none; padding: 4px 10px; background: #30363c; color: #fff; font-size: 13px; font-weight: 800; }
+.coach .c-status.birt { background: #dfe4e8; color: #0a0b0c; }
+.coach .c-status.fjarlaegja { background: #ffff00; color: #0a0b0c; }
+.coach .c-consent { margin: 8px 0 12px; font-size: 15px; font-weight: 800; }
+.coach .c-consent.no { color: #ffff00; }
+.coach .c-photo img { display: block; width: 100%; max-height: 360px; object-fit: contain; background: #0a0b0c; }
+.coach .c-vslot video { display: block; width: 100%; max-height: 420px; background: #000; }
+.coach .c-vslot p { margin: 0; color: #c9cdd2; font-size: 15px; }
+.coach .c-v .c-lbl-strong { margin-top: 12px; }
+.coach .c-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.coach .c-acts .b1, .coach .c-acts .b2 { min-height: 48px; font-size: 15px; }
+
+/* ---------- Æfingar ---------- */
+.coach .c-dlist { display: grid; gap: 4px; padding: 8px; background: #15181b; min-width: 0; }
+.coach .c-drill { display: flex; align-items: center; gap: 16px; padding: 10px; }
+.coach .c-thumb { flex: none; display: flex; align-items: flex-end; width: 150px; height: 86px; background: #30363c 50% 40% / cover no-repeat; filter: grayscale(1); text-decoration: none; }
+.coach .c-play { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; background: #fff; color: #0a0b0c; }
+.coach .c-dtxt { flex: 1; min-width: 0; line-height: 1.3; }
+.coach .c-dtxt b { display: block; font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
+.coach .c-dtxt span { font-size: 15px; font-weight: 700; color: #c9cdd2; }
+.coach .c-dform-q { margin: 16px 0 8px; font-size: 15px; font-weight: 700; }
+.coach .c-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.coach .c-chips .b2 { padding: 0 10px; }
+.coach .c-wide-b1 { width: 100%; min-height: 60px; margin-top: 18px; font-size: 18px; }
+.coach .c-sport { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 420px; max-width: 100%; margin-bottom: 16px; }
+
+/* ---------- Iðkendur ---------- */
+.coach .c-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; align-content: start; }
+.coach .c-pcard { display: flex; align-items: center; gap: 20px; padding: 20px; border: 0; border-radius: 0; color: #fff; text-align: left; width: 100%; }
+.coach .c-pcard:hover { background: #1b1f23; }
+.coach .c-pcard[aria-expanded="true"] { outline: 2px solid #dfe4e8; outline-offset: -2px; }
+.coach .c-tile { flex: none; display: flex; align-items: center; justify-content: center; width: 92px; height: 116px; background: #5b636b; color: #0f1011;
+  clip-path: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 17px 100%, 0 calc(100% - 17px)); }
+.coach .c-tile.gull { background: var(--gold); }
+.coach .c-tile.silfur { background: var(--silver); }
+.coach .c-tile.brons { background: var(--bronze); }
+.coach .c-tile.off { opacity: .45; }
+.coach .c-tile b { font-size: 42px; letter-spacing: -.05em; }
+.coach .c-pinfo { min-width: 0; line-height: 1.35; }
+.coach .c-pinfo b { display: block; font-size: 22px; font-weight: 800; overflow-wrap: anywhere; }
+.coach .c-pinfo .c-pline { display: block; font-size: 16px; color: #c9cdd2; }
+.coach .c-pinfo .c-pmail { display: block; margin-top: 8px; font-size: 15px; overflow-wrap: anywhere; }
+.coach .c-pinfo .c-pok { display: block; font-size: 15px; font-weight: 700; }
+.coach .c-addp .c-lbl + .c-lbl { margin-top: 14px; }
+.coach .c-prof { margin: 12px 0 0; font-size: 15px; color: #c9cdd2; }
+.coach .c-hist { margin: 0; padding: 0; list-style: none; }
+.coach .c-hist li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 15px; border-bottom: 1px solid #23282d; }
+.coach .c-hist li span:last-child { flex: none; color: #c9cdd2; }
+.coach .c-btns { display: grid; gap: 8px; margin-top: 18px; }
+.coach .c-btns .b1 { width: 100%; min-height: 56px; }
+.coach .c-btns-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.coach .c-btns-2 .b2 { padding: 0 10px; font-size: 15px; }
+.coach .c-signout-m { display: none; width: 100%; margin-top: 24px; }
+
+/* ---------- Veggurinn (feed.js) í útliti þjálfarasýnar ---------- */
+.coach .c-feed .glass { background: #15181b; border: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.coach .c-feed .list { display: grid; gap: 12px; }
+.coach .c-feed .item, .coach .c-feed .card { padding: 20px; }
+.coach .c-feed .item-alert { border-left: 6px solid #ffff00; }
+.coach .c-feed .feed-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.coach .c-feed .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; border: 0; background: none; }
+.coach .c-feed .chips button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 0; background: #30363c; color: #fff; font-size: 15px; font-weight: 800; }
+.coach .c-feed .chips button[aria-pressed="true"] { background: #dfe4e8; color: #0a0b0c; }
+.coach .c-feed .tool, .coach .c-feed .react { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 0; background: #30363c; color: #fff; font-size: 15px; font-weight: 800; text-decoration: none; }
+.coach .c-feed .tool:hover, .coach .c-feed .react:hover { background: #454d55; }
+.coach .c-feed .react.on { background: #dfe4e8; color: #0a0b0c; }
+.coach .c-feed .btn { border-radius: 0; box-shadow: none; background: linear-gradient(180deg, #f8fafb 0%, #d5dbe0 50%, #b4bdc6 100%); color: #0a0b0c; min-height: 48px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 0 100%); padding: 0 30px 0 22px; }
+.coach .c-feed .chip { border-radius: 0; background: #30363c; color: #fff; font-size: 13px; font-weight: 800; }
+.coach .c-feed .av { border-radius: 0; border: 0; background: var(--silver); color: #0f1011; }
+.coach .c-feed textarea, .coach .c-feed select, .coach .c-feed input[type="text"] { border-radius: 0; border: 1px solid #6d757d; background: #0a0b0c; color: #fff; min-height: 54px; padding: 13px 16px; font-size: 17px; }
+.coach .c-feed .feed-open { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 20px; color: #c9cdd2; text-align: left; font-size: 17px; margin-bottom: 12px; }
+.coach .c-feed .sub, .coach .c-feed .post-who small { color: #c9cdd2; }
+.coach .c-feed .feed-open-txt { border-radius: 0; }
+.coach .c-feed .fd-pic img, .coach .c-feed .post-pic, .coach .c-feed .post-pic img, .coach .c-feed .fd-add { border-radius: 0; }
+
+/* ---------- Mjórri tölvuskjáir og spjaldtölvur á breidd ---------- */
+@media (min-width: 800px) and (max-width: 1239px) {
+  .coach .c-main { padding: 32px 28px 48px; }
+  .coach .c-prow { flex-wrap: wrap; }
+  .coach .c-att { width: 100%; }
+  .coach .c-skill { display: block; padding: 8px 0; }
+  .coach .c-skill > span { display: block; margin-bottom: 6px; }
+  .coach .c-dots { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .coach .c-ringbox { flex-wrap: wrap; gap: 20px; }
+  .coach .c-ringbox > label { flex: 1 1 200px; }
+  .coach .c-datenav { width: 320px; }
+  .coach .c-two { grid-template-columns: minmax(0, 1fr) 340px; }
+  .coach .c-two.c-narrow { grid-template-columns: minmax(0, 1fr) 300px; }
+  .coach .c-cards { grid-template-columns: minmax(0, 1fr); }
+  .coach .c-thumb { width: 120px; height: 70px; }
+  .coach .toast { left: calc(232px + 28px); }
+}
+
+/* ---------- Sími ---------- */
+@media (max-width: 799px) {
+  .coach .p { padding: 22px 20px; }
+  html:has(body.coach) { background: #050606; }
+  body.coach { background: #050606; }
+  .coach .c-app { flex-direction: column; max-width: 430px; margin: 0 auto; background: #0a0b0c; }
+  .coach .c-side { display: none; }
+  .coach .c-top { display: flex; }
+  .coach .c-demo { margin-bottom: 16px; }
+  .coach .c-main { flex: 1; padding: 0 16px 32px; }
+  .coach.c-nonav .c-main { padding-top: 8px; }
+  .coach .c-tabbar { position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
+    background: #15181b; padding: 8px 6px calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .coach .c-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 60px; padding: 0; border: 0; border-radius: 0;
+    background: transparent; color: #dfe4e8; font-size: 13px; font-weight: 800; }
+  .coach .c-tab[aria-current="page"] { background: #dfe4e8; color: #0a0b0c; }
+  .coach .c-tab .c-badge { position: absolute; top: 6px; right: calc(50% - 26px); min-width: 20px; font-size: 12px; padding: 1px 3px; }
+  .coach .c-h1 { font-size: 40px; }
+  .coach .c-head { margin-bottom: 20px; }
+  .coach .toast { left: 16px; right: 16px; bottom: calc(100px + env(safe-area-inset-bottom, 0px)); max-width: none; }
+  .coach.c-nonav .toast { left: 16px; right: 16px; transform: none; bottom: 24px; }
+  .coach .c-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; flex: none; }
+  .coach .c-group { min-width: 0; }
+  .coach .c-groups .c-group:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .coach .c-daterow h1 { font-size: 24px; }
+  .coach .c-mtop .c-datenav { width: auto; }
+  .coach .c-two, .coach .c-two.c-narrow { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .coach .c-two + .c-two { margin-top: 12px; }
+  .coach .c-q-head { flex-wrap: wrap; }
+  .coach .c-q-body { flex: 1 1 140px; }
+  .coach .c-q-pts { font-size: 40px; }
+  .coach .c-dform { order: -1; }
+  .coach .c-drill { gap: 14px; padding: 10px 6px; }
+  .coach .c-thumb { width: 104px; height: 64px; }
+  .coach .c-play { width: 30px; height: 30px; }
+  .coach .c-play svg { width: 15px; height: 15px; }
+  .coach .c-sport { width: auto; }
+  .coach .c-cards { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .coach .c-pcard { flex-direction: column; align-items: center; gap: 12px; padding: 20px 12px; text-align: center; }
+  .coach .c-tile { width: 96px; height: 122px; }
+  .coach .c-tile b { font-size: 44px; }
+  .coach .c-pinfo b { font-size: 20px; }
+  .coach .c-pinfo .c-pline { font-size: 15px; }
+  .coach .c-pinfo .c-pmail, .coach .c-pinfo .c-pok.c-desk { display: none; }
+  .coach .c-cards > .c-editp { grid-column: 1 / -1; }
+  .coach .c-signout-m { display: flex; }
+}
+@media (max-width: 380px) {
+  .coach .c-tab { font-size: 12px; }
+  .coach .c-dots button { font-size: 16px; }
+}
