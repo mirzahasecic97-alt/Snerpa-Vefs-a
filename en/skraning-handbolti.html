@@ -26,7 +26,7 @@
 <link rel="alternate" hreflang="pl" href="https://www.snerpathjalfun.is/pl/skraning-handbolti">
 <link rel="alternate" hreflang="x-default" href="https://www.snerpathjalfun.is/skraning-handbolti">
 </head>
-<body class="lp lp-only">
+<body class="lp lp-only lp-pick">
 
 <header class="lp-top">
   <div class="lp-wrap">
@@ -37,57 +37,31 @@
 
 <main class="lp-hero lp-stage" id="skraning">
   <img class="lp-mark" src="/assets/img/mark.png" alt="" aria-hidden="true">
-  <div class="lp-wrap lp-stage-grid">
+  <div class="lp-wrap pk-grid">
     <div class="lp-intro">
       <div class="lp-eyebrow">Handball Academy at Víkin</div>
       <h1 class="lp-h1 lp-h1-sm">Handball</h1>
-      <div class="lp-age">Technical training, ages 12 to 15</div>
-      <div class="lp-start"><span>First session</span><b>Sunday 10 January</b><a href="/en/handbolti" data-sheet-open data-sheet-to="info-plan">See the training plan</a></div>
-
-      <p class="lp-intro-note">Answer a few short questions and sign up your child. Training is every Sunday through May.</p>
+      <p class="pk-lead">Technical training, ages 12 to 15. First session <b>Sunday 10 January</b>.</p>
+      <p class="pk-offer"><span class="pk-offer-tag">World Championship offer</span><b>20,000 ISK per month</b><span>instead of 23,900 ISK</span></p>
     </div>
-    <div>
-      <div class="lp-card">
-          <div class="fn" id="funnel">
-            <div class="fn-top">
-              <div class="fn-bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><i id="fn-prog"></i></div>
-              <button type="button" class="fn-back" id="fn-back" hidden>&larr; Back</button>
-            </div>
-            <div id="fn-stage" aria-live="polite"></div>
-            <noscript><p class="lp-fine">Turn on JavaScript or choose a group here:</p><ul><li><a href="https://www.abler.io/shop/handbolti/product/Q2x1YlNlcnZpY2U6NjM2NDc=/">Ages 12 to 13, Sundays at 10:00</a></li><li><a href="https://www.abler.io/shop/handbolti/product/Q2x1YlNlcnZpY2U6NjM2NDg=/">Ages 14 to 15, Sundays at 11:00</a></li></ul></noscript>
-          </div>
-          <script type="application/json" id="fn-config">{"kind": "kids", "platform": "Abler", "subject": "Snerpa - SKRÁNING Handbolti (lendingarsíða) [EN]", "price": "20,000 ISK per month (World Championship offer, was 23,900 ISK)", "hint": "You complete the sign-up and payment in Abler on the next page.", "collect": false, "pay": "Payment in Abler.", "season": "", "groups": {"9-11": {"label": "Ages 12 to 13", "slot": "Sundays at 10:00", "start": "Sunday 10 January", "plan": {"months": [["January", "10, 17, 24, 31"], ["February", "7, 14, 21, 28"], ["March", "7, 14, 21"], ["April", "4, 11, 18, 25"], ["May", "2, 9, 23, 30"]], "count": "19 sessions", "note": "No sessions on public holidays: off on Easter Sunday 28 March and Whit Sunday 16 May."}, "where": "Íþróttahús Víkings, Traðarland 1", "url": "https://www.abler.io/shop/handbolti/product/Q2x1YlNlcnZpY2U6NjM2NDc=/", "endpoint": "https://formspree.io/f/xdendnke"}, "12-14": {"label": "Ages 14 to 15", "slot": "Sundays at 11:00", "start": "Sunday 10 January", "plan": {"months": [["January", "10, 17, 24, 31"], ["February", "7, 14, 21, 28"], ["March", "7, 14, 21"], ["April", "4, 11, 18, 25"], ["May", "2, 9, 23, 30"]], "count": "19 sessions", "note": "No sessions on public holidays: off on Easter Sunday 28 March and Whit Sunday 16 May."}, "where": "Íþróttahús Víkings, Traðarland 1", "url": "https://www.abler.io/shop/handbolti/product/Q2x1YlNlcnZpY2U6NjM2NDg=/", "endpoint": "https://formspree.io/f/xdendnke"}}, "lo": 12, "hi": 15, "stops": {"young": "Our groups are for ages 12 to 15. Send us a message and we will let you know if anything changes.", "old": "Our groups are for ages 12 to 15. Send us a message and we will see what we can do.", "nofit": "No problem. Send us a message and we will find a time that suits you, or put you on the waitlist.", "member": "Then you do not need to do anything. Your child is already signed up with us."}, "stop_titles": {"member": "Great, thank you!"}, "alt": {"9-11": "12-14"}, "steps": [{"id": "member", "title": "Does your child already train with us?", "options": [{"label": "Yes, they already train at Snerpa", "stop": "member"}, {"label": "No", "value": "Nei"}]}, {"id": "has", "title": "Does your child play handball?", "options": [{"label": "Yes, they play handball", "value": "Æfir þegar"}, {"label": "No, but they want to try", "value": "Vill prófa"}, {"label": "They are completely new to it", "value": "Nýtt"}]}, {"id": "age", "title": "How old is your child?", "options": [{"label": "Younger than 12", "value": "under"}, {"label": "Ages 12 to 13", "value": "9-11"}, {"label": "Ages 14 to 15", "value": "12-14"}, {"label": "Older than 15", "stop": "old"}]}, {"id": "young_age", "title": "How old is your child exactly?", "when": {"age": ["under"]}, "options": [{"label": "Younger than 10", "stop": "young"}, {"label": "10 years old", "value": "10"}, {"label": "11 years old", "value": "11"}]}, {"id": "young_ok", "title": "Would you like to sign your child up with the 12 to 13 year olds?", "when": {"young_age": ["10", "11"]}, "options": [{"label": "Yes", "value": "Já", "group": "9-11"}, {"label": "No", "stop": "young"}]}, {"id": "confirm"}, {"id": "plan", "title": "Subscription or just one month?", "sub": "You confirm your choice and pay in Abler.", "options": [{"label": "Subscription", "value": "askrift", "note": "World Championship offer: 20,000 ISK per month instead of 23,900 ISK."}, {"label": "Just 1 month", "value": "manudur", "note": "26,700 ISK, does not renew."}]}, {"id": "contact", "title": "Where should we send the details?", "name_label": "Parent or guardian's name"}], "key": "{age}"}</script>
+    <section class="pk-groups" aria-labelledby="pk-groups-h">
+      <h2 class="pk-groups-h" id="pk-groups-h">Choose an age group</h2>
+      <p class="pk-groups-sub">You finish the sign-up and payment in Abler.</p>
+      <div class="pk-list">
+        <a class="pk-group" href="https://www.abler.io/shop/handbolti/product/Q2x1YlNlcnZpY2U6NjM2NDc=/" data-group="12-13"><span class="pk-info"><span class="pk-age">Ages 12 to 13</span><span class="pk-when">Sundays at 10:00</span><span class="pk-meta">First session 10 January</span><span class="pk-meta">Íþróttahús Víkings. Offer: 20,000 ISK per month.</span><span class="pk-note">10 and 11 year olds can also sign up for this group.</span></span><span class="pk-go">Sign up <i aria-hidden="true">&rarr;</i></span></a>
+        <a class="pk-group" href="https://www.abler.io/shop/handbolti/product/Q2x1YlNlcnZpY2U6NjM2NDg=/" data-group="14-15"><span class="pk-info"><span class="pk-age">Ages 14 to 15</span><span class="pk-when">Sundays at 11:00</span><span class="pk-meta">First session 10 January</span><span class="pk-meta">Íþróttahús Víkings. Offer: 20,000 ISK per month.</span></span><span class="pk-go">Sign up <i aria-hidden="true">&rarr;</i></span></a>
       </div>
-      <a class="lp-info-link" href="/en/handbolti" data-sheet-open>See details about the training <span aria-hidden="true">&rarr;</span></a>
-    </div>
+    </section>
+    <dl class="pk-facts" aria-label="Details">
+      <div><dt>Price</dt><dd><b>World Championship offer: 20,000 ISK per month on a subscription, instead of 23,900 ISK.</b> Just 1 month costs 26,700 ISK and does not renew. You choose a subscription or 1 month in Abler. 1 month notice to cancel the subscription. Sibling discount 15%.</dd></div>
+      <div><dt>Where</dt><dd>Íþróttahús Víkings, Traðarland 1, Reykjavík.</dd></div>
+      <div><dt>Training</dt><dd>Every Sunday through May, 19 sessions. For beginners and everyone else.</dd></div>
+      <div><dt>Groups</dt><dd>Only 18 players, so everyone gets guidance.</dd></div>
+      <div><dt>Coach</dt><dd>Gísli Rúnar Jóhannsson.</dd></div>
+    </dl>
+    <p class="pk-contact">Questions? Write to us at <a href="mailto:info@snerpacoaching.is">info@snerpacoaching.is</a>.</p>
   </div>
 </main>
-
-<dialog class="lp-sheet" id="info" aria-labelledby="info-title">
-  <div class="lp-sheet-head">
-    <h2 id="info-title">Snerpa Handball</h2>
-    <button type="button" class="lp-sheet-x" data-sheet-close aria-label="Close">&times;</button>
-  </div>
-  <div class="lp-sheet-body">
-
-    <p class="lp-sheet-lead">Every Sunday at Víkin, for beginners and everyone else. Focused technical handball training with only 18 players, so everyone gets guidance.</p>
-    <div class="lp-facts"><div class="lp-fact"><div class="k">Where</div><div class="v">Íþróttahús Víkings</div><div class="d">Traðarland 1, Reykjavík.</div></div><div class="lp-fact"><div class="k">When</div><div class="v">Every Sunday</div><div class="d">Ages 12 to 13 at 10:00 and ages 14 to 15 at 11:00.</div></div><div class="lp-fact is-price"><div class="k">Price</div><div class="v">20,000 ISK <small>per month</small></div><div class="d">World Championship offer, was 23,900 ISK. Sibling discount 15%. 1 month notice to cancel the subscription.</div></div></div>
-    <h3 class="lp-sheet-h" id="info-plan">Groups, times and training plan</h3>
-    <ul class="lp-sheet-groups"><li><b>Ages 12 to 13</b><span>Sundays at 10:00</span><span>Íþróttahús Víkings, Traðarland 1</span><span class="lp-first">First session Sunday 10 January</span><details class="lp-plan"><summary>Training plan, 19 sessions</summary><ul><li><span>January</span><b>10, 17, 24, 31</b></li><li><span>February</span><b>7, 14, 21, 28</b></li><li><span>March</span><b>7, 14, 21</b></li><li><span>April</span><b>4, 11, 18, 25</b></li><li><span>May</span><b>2, 9, 23, 30</b></li></ul><p>No sessions on public holidays: off on Easter Sunday 28 March and Whit Sunday 16 May.</p></details></li><li><b>Ages 14 to 15</b><span>Sundays at 11:00</span><span>Íþróttahús Víkings, Traðarland 1</span><span class="lp-first">First session Sunday 10 January</span><details class="lp-plan"><summary>Training plan, 19 sessions</summary><ul><li><span>January</span><b>10, 17, 24, 31</b></li><li><span>February</span><b>7, 14, 21, 28</b></li><li><span>March</span><b>7, 14, 21</b></li><li><span>April</span><b>4, 11, 18, 25</b></li><li><span>May</span><b>2, 9, 23, 30</b></li></ul><p>No sessions on public holidays: off on Easter Sunday 28 March and Whit Sunday 16 May.</p></details></li></ul>
-    <h3 class="lp-sheet-h">Focused training, not just playing with a ball</h3>
-    <div class="lp-feats"><div class="lp-feat"><div class="n">01</div><div><h3>Agility</h3><p>Speed, footwork and movement skills.</p></div></div><div class="lp-feat"><div class="n">02</div><div><h3>Technique</h3><p>Ball handling, passing and shooting.</p></div></div><div class="lp-feat"><div class="n">03</div><div><h3>Game understanding</h3><p>Reading the game and making the right decisions.</p></div></div></div>
-    <div class="lp-coach"><h3>Coach: Gísli Rúnar Jóhannsson</h3><p>Small groups make sure every player is seen and gets guidance. The focus is on technique, movement skills and game understanding, for beginners and everyone else.</p><div class="lp-coach-people"><div class="lp-person"><div><b>Gísli Rúnar Jóhannsson</b><span>Coach</span></div></div></div></div>
-    <h3 class="lp-sheet-h">Reviews</h3>
-    <p class="lp-fine" style="margin:8px 0 0;color:rgba(255,255,255,.55)">Reviews translated from Icelandic.</p>
-    <div class="lp-quotes"><figure class="lp-quote"><div class="st" aria-label="5 out of 5 stars">★★★★★</div><blockquote>"The coaches are truly outstanding."</blockquote><cite>Parents about the Snerpa Handball Academy</cite></figure></div>
-    <h3 class="lp-sheet-h">Frequently asked questions</h3>
-    <div class="lp-faq"><details><summary>When do I pay?</summary><p>You pay when you sign up in Abler, right after this form.</p></details><details><summary>Is there a commitment period?</summary><p>No commitment for the whole season, but the subscription has a 1 month notice period. You cancel in Abler and can start again later. Don't want a subscription? You can buy just 1 month.</p></details><details><summary>When is the first session?</summary><p>Sunday 10 January. The younger group (ages 12 to 13) at 10:00 and the older group (ages 14 to 15) at 11:00.</p></details><details><summary>Is it suitable for beginners?</summary><p>Yes. The sessions are for beginners and everyone else, with a focus on technique, movement skills and game understanding.</p></details><details><summary>What if the group is full?</summary><p>Then we put you on the waitlist and get in touch as soon as a spot opens up.</p></details><details><summary>Is there a sibling discount?</summary><p>Yes, a 15% sibling discount.</p></details></div>
-    <div class="lp-sheet-cta">
-      <button type="button" class="lp-btn lp-btn-block" data-sheet-close>Sign up now &rarr;</button>
-      <a class="lp-sheet-more" href="/en/handbolti">See the full page on snerpathjalfun.is</a>
-    </div>
-  </div>
-</dialog>
 
 
 <footer class="lp-foot lp-foot-sm">
