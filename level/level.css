@@ -1667,3 +1667,13 @@ body.lv.app .ap { min-height: calc(100dvh - env(safe-area-inset-top, 0px)); }
 .inn { animation-fill-mode: backwards; }
 /* Myndasýn opin: stikan neðst fer ekki yfir hana (myndasýn Veggjarins er inni í lagi með lægra z-index) */
 body.lb-open .bnav, body.lb-open .c-tabbar { visibility: hidden; }
+
+/* Gula Level merkið í horninu (eins og á aðalsíðunni) */
+.lv-brand { display: inline-flex; align-items: center; gap: 12px; }
+.lv-brand-word { display: block; width: auto; height: 24px; }
+.side-logo .lv-brand-word { height: 24px; }
+.lv-logo .lv-brand-word { height: 26px; }
+@media (max-width: 799px) { .ph-top .lv-brand-word { height: 19px; } .lv-logo .lv-brand-word { height: 20px; } .lv-brand { gap: 10px; } }
+.solo-in .lv-brand { margin-bottom: 28px; }
+.solo-in .lv-brand .solo-logo { margin-bottom: 0; }
+@media print { .lv-brand-word { filter: grayscale(1) brightness(0); } }

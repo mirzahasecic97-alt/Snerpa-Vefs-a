@@ -89,12 +89,9 @@
     return '<svg class="ic" viewBox="-50 -50 100 100" width="' + size + '" height="' + size + '" aria-hidden="true" focusable="false"><circle r="45" fill="none" stroke="currentColor" stroke-width="8"/>' +
       '<path d="M0,-20L19,-6L12,16L-12,16L-19,-6Z" fill="currentColor"/><path d="M0,-20V-43M19,-6L41,-14M12,16L25,36M-12,16L-25,36M-19,-6L-41,-14" stroke="currentColor" stroke-width="7"/></svg>';
   }
-  var logoN = 0;
-  function logo(cls) {
-    var id = "lvlg" + (++logoN);
-    return '<svg class="' + (cls || "logo") + '" viewBox="-4 -4 80 108" role="img" aria-label="Snerpa Level"><defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="13.8" y1="-1" x2="58.2" y2="101">' +
-      '<stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#d3dae0"/><stop offset=".52" stop-color="#8f9aa5"/><stop offset=".6" stop-color="#eef2f5"/><stop offset="1" stop-color="#aab4bd"/></linearGradient></defs>' +
-      '<path class="lv-logo-a" fill="url(#' + id + ')" d="M72 20L52 0L0 0L0 68.68L72 35.32Z"/><path class="lv-logo-b" fill="url(#' + id + ')" d="M0 80L20 100L72 100L72 45.32L0 78.68Z"/></svg>';
+  // Merkið í horninu: aðeins gula Level merkið (silfurplatan var tekin burt)
+  function logo() {
+    return '<span class="lv-brand"><img class="lv-brand-word" src="/assets/img/level-wordmark-yellow.png" alt="Snerpa Level" width="619" height="120"></span>';
   }
   // Grafið mynstur á spjöldunum: 34 sexhyrningar, hver snúinn 2,4 gráðum meira
   var ENGRAVE = (function () {

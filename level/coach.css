@@ -771,3 +771,8 @@ body.coach, .coach .c-app { min-height: 100dvh; }
 }
 /* Innkoman skilur ekki eftir transform, svo myndasýn Veggjarins (position: fixed) fyllir skjáinn */
 .coach .inn { animation-fill-mode: backwards; }
+
+/* Gula Level merkið í horninu */
+.coach .c-word { display: block; width: auto; height: 24px; }
+.coach .c-top .c-word { height: 19px; margin-right: auto; }
+.coach .c-side-logo { display: flex; align-items: center; }
