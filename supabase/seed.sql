@@ -9,11 +9,15 @@
    Hópar eru búnir til í schema.sql og hér er flett upp eftir nafni.
    Gamlir leikir og mót eru staðfest. Til að prófa biðröð þjálfara (Staðfesta) bíða:
      leikur Arons á móti Haukum, Goðamót Birtu með þremur leikjum og færsla Dags á Veggnum.
+   Foreldri Arons hefur líka óskað eftir Draumafundi (addons, status beidni). Hún sést í biðröðinni
+   aðeins þegar review_queue er kallað með with_addons = true.
    Æfingamyndböndin eru 50 valdar klippur af YouTube. Þjálfari bætir við eða eyðir þeim í appinu (Æfingar). */
 
 set session_replication_role = replica; /* höfundar stimplaðir hér handvirkt, ekki af innskráðum notanda */
 
-insert into public.staff (email, name) values ('tveir@tveir.is', 'Mirza') on conflict (email) do nothing;
+/* Mirza er eigandi (role eigandi), aðrir þjálfarar eru thjalfari */
+insert into public.staff (email, name, role) values ('tveir@tveir.is', 'Mirza', 'eigandi')
+on conflict (email) do update set role = excluded.role;
 
 insert into public.groups (sport, name, schedule, place, sort) values
   ('fotbolti', '9 til 11 ára', 'Sunnudaga kl. 13:30', 'Dvergurinn, Kaplakrika', 2),
@@ -21,20 +25,22 @@ insert into public.groups (sport, name, schedule, place, sort) values
 on conflict (sport, name) do nothing;
 
 insert into public.point_rules default values on conflict (id) do nothing;
+insert into public.addon_capacity default values on conflict (id) do nothing;
 
-/* Aron er barn meðlimsins; hin fimm eru prufufjölskyldur */
-insert into public.players (id, group_id, name, parent_emails, active)
-select x.id::uuid, g.id, x.name, x.emails, true
+/* Aron er barn meðlimsins; hin fimm eru prufufjölskyldur. joined_on: hvenær barnið byrjaði í Snerpu (haust 2026).
+   Ef iðkandinn er þegar til er aðeins joined_on uppfært. */
+insert into public.players (id, group_id, name, parent_emails, active, joined_on)
+select x.id::uuid, g.id, x.name, x.emails, true, x.joined::date
 from (values
-  ('00000000-0000-4000-b000-000000000001', 'fotbolti', '9 til 11 ára', 'Aron', array['mirzahasecic97@gmail.com']),
-  ('00000000-0000-4000-b000-000000000002', 'fotbolti', '9 til 11 ára', 'Birta', array['birta.foreldri@daemi.is']),
-  ('00000000-0000-4000-b000-000000000003', 'fotbolti', '9 til 11 ára', 'Dagur', array['dagur.foreldri@daemi.is']),
-  ('00000000-0000-4000-b000-000000000004', 'fotbolti', '9 til 11 ára', 'Embla', array['embla.foreldri@daemi.is']),
-  ('00000000-0000-4000-b000-000000000005', 'handbolti', '12 til 13 ára', 'Hekla', array['hekla.foreldri@daemi.is']),
-  ('00000000-0000-4000-b000-000000000006', 'handbolti', '12 til 13 ára', 'Jökull', array['jokull.foreldri@daemi.is'])
-) as x(id, sport, gname, name, emails)
+  ('00000000-0000-4000-b000-000000000001', 'fotbolti', '9 til 11 ára', 'Aron', array['mirzahasecic97@gmail.com'], '2026-09-06'),
+  ('00000000-0000-4000-b000-000000000002', 'fotbolti', '9 til 11 ára', 'Birta', array['birta.foreldri@daemi.is'], '2026-09-06'),
+  ('00000000-0000-4000-b000-000000000003', 'fotbolti', '9 til 11 ára', 'Dagur', array['dagur.foreldri@daemi.is'], '2026-09-13'),
+  ('00000000-0000-4000-b000-000000000004', 'fotbolti', '9 til 11 ára', 'Embla', array['embla.foreldri@daemi.is'], '2026-10-04'),
+  ('00000000-0000-4000-b000-000000000005', 'handbolti', '12 til 13 ára', 'Hekla', array['hekla.foreldri@daemi.is'], '2026-09-06'),
+  ('00000000-0000-4000-b000-000000000006', 'handbolti', '12 til 13 ára', 'Jökull', array['jokull.foreldri@daemi.is'], '2026-10-04')
+) as x(id, sport, gname, name, emails, joined)
 join public.groups g on g.sport = x.sport and g.name = x.gname
-on conflict (id) do nothing;
+on conflict (id) do update set joined_on = excluded.joined_on;
 
 /* Æfingar haustsins (sunnudagar), mæting og áhersla */
 insert into public.sessions (group_id, date, focus)
@@ -51,11 +57,12 @@ from public.sessions s join public.players p on p.group_id = s.group_id
 where p.id::text like '00000000-0000-4000-b000-%'
 on conflict do nothing;
 
-/* Mánaðareinkunnir (október til desember), smá framför milli mánaða */
-insert into public.ratings (player_id, month, skill, value)
+/* Mánaðareinkunnir (október til desember), smá framför milli mánaða. rated_by: þjálfarinn sem gaf einkunnina. */
+insert into public.ratings as r (player_id, month, skill, value, rated_by)
 select p.id, m.month, sk.skill,
   least(5, greatest(1, 2 + ((sk.n + right(p.id::text, 1)::int) % 2) + m.step
-    - case right(p.id::text, 1) when '3' then 1 else 0 end)) /* Dagur lægri: bronsspjald til prófunar */
+    - case right(p.id::text, 1) when '3' then 1 else 0 end)), /* Dagur lægri: bronsspjald til prófunar */
+  'tveir@tveir.is'
 from public.players p
 join public.groups g on g.id = p.group_id
 cross join (values ('2026-10-01'::date, 0), ('2026-11-01'::date, 0), ('2026-12-01'::date, 1)) as m(month, step)
@@ -65,7 +72,7 @@ cross join lateral (
     else array['Grip og sendingar', 'Skottækni', 'Fótavinna', 'Varnarleikur', 'Leikskilningur', 'Vinnusemi'] end) with ordinality as t(skill)
 ) sk
 where p.id::text like '00000000-0000-4000-b000-%'
-on conflict do nothing;
+on conflict (player_id, month, skill) do update set rated_by = excluded.rated_by where r.rated_by = '';
 
 /* Athugasemdir: þær með tags urðu til úr hnöppum þjálfarans (body = Level.feedbackNote), c002 er frjáls texti (words = body) */
 insert into public.notes (id, player_id, body, tags, words, session_date, author, created_at) values
@@ -231,6 +238,12 @@ from (values
   ('00000000-0000-4000-8000-000000000013', '00000000-0000-4000-b000-000000000001', '2026-12-15 18:00+00')
 ) as x(d, p, t)
 where exists (select 1 from public.drills d where d.id = x.d::uuid)
+on conflict do nothing;
+
+/* Aukaþjálfun: foreldri Arons óskaði eftir Draumafundi í janúar. Bíður þjálfara. */
+insert into public.addons (id, player_id, product, status, period, note, created_by, created_at) values
+  ('00000000-0000-4000-a100-000000000001', '00000000-0000-4000-b000-000000000001', 'draumafundur', 'beidni', '2027-01',
+   'Helst sunnudag eftir æfingu.', 'mirzahasecic97@gmail.com', '2026-12-22 20:00+00')
 on conflict do nothing;
 
 set session_replication_role = origin;

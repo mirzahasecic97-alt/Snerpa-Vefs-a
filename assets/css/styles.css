@@ -210,7 +210,8 @@ button { cursor: pointer; }
 .mobile-sublinks a.is-current { color: var(--yellow); }
 .mobile-menu-cta { flex: none; padding: 16px var(--pad) 30px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border-on-dark); }
 
-@media(min-width:900px){
+/* Aðalvalmyndin birtist frá 1180px; þar undir er valmyndarhnappurinn (pláss fyrir Level hnappinn) */
+@media(min-width:1180px){
   .menu-toggle, .mobile-menu { display: none; }
   .nav-cta{display:inline-flex;}
   .nav-links { display: flex; align-items: center; }
@@ -688,7 +689,7 @@ body::before {
 .lang-switch a { min-width: 32px; padding: 6px 8px; border-radius: 999px; font: 700 12px/1 var(--font); letter-spacing: .04em; text-align: center; color: rgba(255,255,255,.65); }
 .lang-switch a:hover { color: #fff; }
 .lang-switch a[aria-current="true"] { background: var(--yellow); color: var(--black); }
-@media (min-width: 900px) { .lang-switch { margin-left: 14px; margin-right: 0; order: 3; } .menu-toggle { order: 4; } }
+@media (min-width: 1180px) { .lang-switch { margin-left: 14px; margin-right: 0; order: 3; } .menu-toggle { order: 4; } }
 /* Tungumálavalið tekur pláss "Okkar þjálfun" takkans, sem er sami hlekkur og Þjálfun */
 .nav:has(.lang-switch) .nav-cta { display: none; }
 
@@ -768,15 +769,12 @@ body::before {
   .nav-level { display: inline-flex; margin-left: auto; }
   .nav:has(.nav-level) .lang-switch { margin-left: 10px; }
 }
-/* Frá 900px er aðalvalmyndin þegar þröng; hnappurinn kemur aftur þegar pláss er fyrir hann */
-@media (min-width: 900px) {
-  .nav-level { order: 3; display: none; }
-  .nav:has(.nav-level) .lang-switch { margin-left: 14px; }
-}
+/* Frá 1180px er aðalvalmyndin sýnd: Level hnappurinn fer á eftir henni og hlekkirnir þéttast svo allt rúmist í einni línu (líka á pólsku) */
 @media (min-width: 1180px) {
-  .nav-level { display: inline-flex; }
+  .nav-level { order: 3; }
   .nav:has(.nav-level) .nav-links { margin-left: auto; }
   .nav:has(.nav-level) .lang-switch { margin-left: 10px; }
+  .nav:has(.nav-level) .nav-links ul > li > a, .nav:has(.nav-level) .nav-dropdown-toggle { white-space: nowrap; padding-left: 12px; padding-right: 12px; }
 }
 
 /* Efst í farsímavalmynd: glerkort */
@@ -803,3 +801,9 @@ body::before {
 @media print {
   .nav-level { display: none; }
 }
+
+/* Level í valmynd: sama látlausa gler og hnapparnir á síðunni, enginn silfurrammi */
+.nav-level::before, .mobile-level::before, .nav-level::after, .mobile-level::after { display: none; }
+.nav-level { border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); box-shadow: none; }
+.nav-level:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.32); box-shadow: none; transform: none; }
+.mobile-menu-links a.mobile-level { border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05); box-shadow: none; }

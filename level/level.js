@@ -1163,6 +1163,57 @@
   }
 
   /* ---------- Útreikningar fyrir foreldrasýn ---------- */
+  /* Einkunnaþáttur sem hnappur í "næst að vinna í" á við. Tillaga sem þjálfari staðfestir einu sinni.
+     Hnappar sem eiga ekki við einn þátt (til dæmis n_veikari, n_kalla, n_einbeiting) eru ekki hér.
+     Hnappar í "gekk vel" nota SKILL_CHIPS hér fyrir neðan. */
+  var NEXT_CHIP_SKILL = {
+    n_snerting: ["Fyrsta snerting"], n_innanfotar: ["Sendingar"], n_skot: ["Skot"],
+    n_hofud: ["Leikskilningur"], n_hreyfing: ["Leikskilningur"], n_vorn: ["Leikskilningur"], n_lita: ["Leikskilningur"],
+    n_grip: ["Grip og sendingar"], n_sendingar: ["Grip og sendingar"], n_skref: ["Skottækni"],
+    n_hnen: ["Varnarleikur"], n_tilbaka: ["Varnarleikur"]
+  };
+  /* Veikasti (dir -1) eða sterkasti (dir 1) þátturinn í nýjustu einkunnum. Ef fleiri en einn eru jafnir:
+     1) þróun: sá sem hækkaði ekki eða lækkaði síðast (veikast), sá sem hækkaði síðast (sterkast),
+        skoðað mest tvo mánuði aftur og aðeins ef allir jöfnu þættirnir hafa einkunn þá mánuði,
+     2) nýjasta athugasemd þjálfarans sem nefnir einhvern jöfnu þáttanna með hnappi,
+     3) annars er skilað skill null og tie = jöfnu þættirnir. Aldrei er giskað á einn þátt.
+     notes = athugasemdir iðkandans. Skilar { skill, tie }. */
+  function pickSkill(dir, skills, byMonth, months, notes) {
+    var cur = months.length ? byMonth[months[months.length - 1]] : null;
+    if (!cur) return { skill: null, tie: [] };
+    var rated = skills.filter(function (s) { return cur[s]; });
+    if (!rated.length) return { skill: null, tie: [] };
+    function better(a, b) { return dir > 0 ? a > b : a < b; }
+    function keepBest(list, val) {
+      var vals = list.map(val), top = vals[0];
+      vals.forEach(function (v) { if (better(v, top)) top = v; });
+      return list.filter(function (s, i) { return vals[i] === top; });
+    }
+    var c = keepBest(rated, function (s) { return cur[s]; });
+    for (var k = 1; c.length > 1 && k <= 2 && months.length > k; k++) {
+      var a = byMonth[months[months.length - k]], b = byMonth[months[months.length - k - 1]];
+      if (!c.every(function (s) { return a[s] && b[s]; })) break;
+      c = keepBest(c, function (s) { return a[s] - b[s]; });
+    }
+    if (c.length > 1) {
+      var sorted = (notes || []).slice().sort(function (x, y) {
+        var p = noteDay(x) + String(x.created_at || ""), q = noteDay(y) + String(y.created_at || "");
+        return p < q ? 1 : p > q ? -1 : 0;
+      });
+      for (var i = 0; i < sorted.length; i++) {
+        var t = splitTags(sorted[i].tags || []);
+        var good = c.filter(function (s) { return (SKILL_CHIPS[s] || []).some(function (x) { return t.pos.indexOf(x) >= 0; }); });
+        var work = c.filter(function (s) { return t.next.some(function (x) { return (NEXT_CHIP_SKILL[x] || []).indexOf(s) >= 0; }); });
+        if (!good.length && !work.length) continue;
+        var own = dir > 0 ? good : work, other = dir > 0 ? work : good;
+        if (own.length && own.length < c.length) c = own;
+        var rest = c.filter(function (s) { return other.indexOf(s) < 0; });
+        if (rest.length) c = rest;
+        break;
+      }
+    }
+    return c.length === 1 ? { skill: c[0], tie: [] } : { skill: null, tie: c };
+  }
   function summarize(player, group, sessions, attendance, ratings, notes, goals) {
     var today = todayIS();
     var past = sessions.filter(function (s) { return s.date <= today || attendance.some(function (a) { return a.session_id === s.id; }); });
@@ -1186,17 +1237,20 @@
     }
     var growth = cur && first && months.length > 1 ? avg(cur) - avg(first) : null;
 
-    var weakest = null;
-    if (cur) {
-      skills.forEach(function (s) { if (cur[s] && (weakest === null || cur[s] < cur[weakest])) weakest = s; });
-    }
+    /* weakest og strongest: einn þáttur, eða null ef þættirnir eru jafnir (þá eru þeir í weakTie og strongTie).
+       Sterkasti þáttur er aðeins valinn ef fleiri en einn þáttur hefur einkunn. */
+    var myNotes = notes.filter(function (n) { return n.player_id === player.id; });
+    var weak = pickSkill(-1, skills, byMonth, months, myNotes);
+    var ratedCount = cur ? skills.filter(function (s) { return cur[s]; }).length : 0;
+    var strong = ratedCount > 1 ? pickSkill(1, skills, byMonth, months, myNotes) : { skill: null, tie: [] };
     var myGoals = goals.filter(function (g) { return g.player_id === player.id; });
     var openGoals = myGoals.filter(function (g) { return !g.done; });
     return {
       strip: past.slice(-12).map(function (s) { return { date: s.date, v: mine[s.id] }; }),
       present: present, recorded: recorded.length,
-      skills: skills, cur: cur, prev: prev, months: months, byMonth: byMonth, growth: growth, weakest: weakest,
-      notes: notes.filter(function (n) { return n.player_id === player.id; }).slice().reverse(),
+      skills: skills, cur: cur, prev: prev, months: months, byMonth: byMonth, growth: growth,
+      weakest: weak.skill, weakTie: weak.tie, strongest: strong.skill, strongTie: strong.tie,
+      notes: myNotes.slice().reverse(),
       goals: myGoals, openGoals: openGoals
     };
   }

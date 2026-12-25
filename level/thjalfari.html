@@ -35,6 +35,7 @@
     </nav>
     <div class="c-side-foot">
       <p class="c-who" data-who></p>
+      <a class="nv" href="/"><svg class="i" width="24" height="24" viewBox="0 0 24 24" stroke-width="2.3" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><span>snerpathjalfun.is</span></a>
       <button type="button" class="nv" data-signout="1"><svg class="i" width="24" height="24" viewBox="0 0 24 24" stroke-width="2.3" aria-hidden="true"><path d="M14 5H5v14h9M10 12h10M16 8l4 4-4 4"/></svg><span>Skrá út</span></button>
     </div>
   </aside>
@@ -79,7 +80,7 @@
   /* ---------- Tákn ---------- */
   var P = {
     ok: "M5 12.5l4.5 4.5L19 7", cross: "M6 6l12 12M18 6L6 18", bubble: "M4 5h16v11H10l-4 4v-4H4z",
-    out: "M14 5H5v14h9M10 12h10M16 8l4 4-4 4", left: "M15 5l-7 7 7 7", right: "M9 5l7 7-7 7", pencil: "M4 20l1-5L16 4l4 4L9 19z",
+    heim: "M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6", out: "M14 5H5v14h9M10 12h10M16 8l4 4-4 4", left: "M15 5l-7 7 7 7", right: "M9 5l7 7-7 7", pencil: "M4 20l1-5L16 4l4 4L9 19z",
     trophy: "M7 4h10v5a5 5 0 0 1-10 0z M7 6H4c0 3 1 4 3 4 M17 6h3c0 3-1 4-3 4 M12 14v4 M8 20h8", assist: "M4 17c4-8 9-9 15-9M14 4l5 4-5 4",
     minus: "M5 12h14", plus: "M12 5v14M5 12h14", trash: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13",
     alert: "M12 4l9 16H3z M12 10v4.5 M12 17.2v.1", dot: "M12 8.5a3.5 3.5 0 1 0 .01 0z"
@@ -975,7 +976,7 @@
       '<div class="c-two c-narrow">' + (empty || '<div class="c-cards">' + cards.join("") + '</div>') +
       (W ? (sel ? editPanel(sel) : addPanel()) : '') + '</div>' +
       (W ? '' : addPanel(' style="margin-top:12px"')) +
-      '<button type="button" class="b2 c-signout-m" data-signout="1">' + ic("out", 22, 2.3) + 'Skrá út</button></div>';
+      '<a class="b2 c-signout-m" href="/">' + ic("heim", 22, 2.3) + 'Aftur á snerpathjalfun.is</a>' + '<button type="button" class="b2 c-signout-m" data-signout="1">' + ic("out", 22, 2.3) + 'Skrá út</button></div>';
     app.innerHTML = h;
   }
 

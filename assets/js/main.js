@@ -79,7 +79,7 @@
       }
     });
 
-    var mq = window.matchMedia("(min-width: 900px)");
+    var mq = window.matchMedia("(min-width: 1180px)");
     function handleBreakpoint(e) { if (e.matches) close(); }
     if (mq.addEventListener) mq.addEventListener("change", handleBreakpoint);
     else if (mq.addListener) mq.addListener(handleBreakpoint);
