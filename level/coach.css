@@ -10,7 +10,7 @@ body.coach {
   --on: #dfe4e8; --on-fg: #0a0b0c;
   --text: #f4f5f6; --muted: #c9cdd2; --muted-2: #b9bec4; --ph: #a9afb6;
   --line: #6d757d; --row-sel: #17191b; --badge: #ffff00; --tile-new: #5b636b;
-  --silver: linear-gradient(158deg, #ffffff 0%, #ccd3d9 26%, #98a2ac 54%, #d9dfe4 78%, #8d97a1 100%);
+  --silver: var(--silfur);
   --gold: linear-gradient(158deg, #fdf0c8 0%, #dfbb70 26%, #ae8436 54%, #e5c47c 78%, #9b732b 100%);
   --bronze: linear-gradient(158deg, #edbd98 0%, #c58a60 26%, #99603a 54%, #c98f66 78%, #8a5431 100%);
   margin: 0; padding: 0; min-height: 100vh; background: #0a0b0c; color: #f4f5f6;
@@ -31,7 +31,7 @@ body.coach::after { display: none; }
 
 /* ---------- Hnappar og reitir ---------- */
 .coach .b1 { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 0; min-height: 54px; padding: 0 30px 0 24px;
-  background: linear-gradient(180deg, #f8fafb 0%, #d5dbe0 50%, #b4bdc6 100%); color: #0a0b0c; font-weight: 800; font-size: 17px; text-decoration: none;
+  background: var(--btn-metal); color: #0a0b0c; font-weight: 800; font-size: 17px; text-decoration: none;
   clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 0 100%); transition: filter .15s; }
 .coach .b1:hover { filter: brightness(1.12); color: #0a0b0c; }
 .coach .b1:active, .coach .b2:active, .coach .sk:active { transform: translateY(1px); }
@@ -104,7 +104,7 @@ body.coach::after { display: none; }
 .coach .c-login .c-h1 { font-size: 40px; }
 .coach .c-login > p { margin: 14px 0 22px; color: #c9cdd2; }
 .coach .c-login .btn { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 20px; border: 0; border-radius: 0; box-shadow: none;
-  background: linear-gradient(180deg, #f8fafb 0%, #d5dbe0 50%, #b4bdc6 100%); color: #0a0b0c; font-weight: 800; font-size: 17px; }
+  background: var(--btn-metal); color: #0a0b0c; font-weight: 800; font-size: 17px; }
 .coach .c-login .btn.google { background: #fff; color: #1f1f1f; }
 .coach .c-login .btn.ghost { background: #30363c; color: #fff; border: 0; }
 .coach .c-login .or { display: flex; align-items: center; gap: 12px; margin: 18px 0; font-size: 14px; font-weight: 700; color: #c9cdd2; }
@@ -156,6 +156,26 @@ body.coach::after { display: none; }
 .coach .c-goal.done > span { color: #c9cdd2; text-decoration: line-through; }
 .coach .c-goal .b2 { min-height: 44px; padding: 0 14px; font-size: 15px; flex: none; }
 .coach .c-tag { display: inline-block; margin-left: 8px; font-size: 13px; font-weight: 700; color: #c9cdd2; text-decoration: none; }
+/* Skilaboð til foreldra: hnappar, forskoðun og tillaga að mánaðarmati */
+.coach .c-fb-h { margin-top: 26px; padding-top: 18px; border-top: 1px solid #30363c; }
+.coach .c-fb-q { margin: 12px 0 6px; font-size: 15px; font-weight: 700; color: #c9cdd2; }
+.coach .c-fbchips { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.coach .c-fbchips .b2 { justify-content: flex-start; min-height: 52px; padding: 6px 12px; font-size: 15px; line-height: 1.2; text-align: left; }
+/* Forskoðunin límist neðst á skjáinn á meðan hnapparnir eru fyrir ofan, svo þjálfarinn sér alltaf hvað foreldrar fá */
+.coach .c-fb-prev { position: sticky; bottom: 12px; z-index: 2; max-height: 40vh; overflow-y: auto; margin-top: 14px; padding: 14px 16px;
+  background: #0a0b0c; border: 1px solid #30363c; border-left: 3px solid #dfe4e8; box-shadow: 0 -10px 24px rgba(0, 0, 0, .55); }
+.coach .c-fb-q span { font-weight: 600; color: #a9afb6; }
+.coach .c-fb-away { margin-top: 10px; }
+.coach .c-fb-lbl { margin: 0 0 4px; font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #b9bec4; }
+.coach .c-fb-txt { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.coach .c-fb-empty { margin: 0; font-size: 15px; color: #c9cdd2; }
+.coach .c-fb-prev + .link { margin-top: 6px; }
+.coach .c-fb-sent { margin: 10px 0 0; font-size: 14px; color: #c9cdd2; overflow-wrap: anywhere; }
+.coach .c-fb-sent b { color: #f4f5f6; }
+.coach .c-sug { padding: 14px 16px; background: #0a0b0c; border: 1px dashed #6d757d; }
+.coach .c-sug p { margin: 0 0 8px; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.coach .c-sug .c-fb-lbl { margin-bottom: 6px; }
+.coach .c-sug .b2 { min-height: 48px; margin-top: 4px; }
 /* Sími: spjald fyrir hvern iðkanda */
 .coach .c-mtop { margin-bottom: 12px; }
 .coach .c-mtop .c-ring { width: 170px; height: 170px; }
@@ -173,6 +193,47 @@ body.coach::after { display: none; }
 .coach .c-skill-m { padding: 8px 0; }
 .coach .c-skill-m > span { display: block; margin-bottom: 6px; font-size: 17px; font-weight: 700; }
 .coach .c-skill-m .c-dots { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* Staða hvers iðkanda og yfirlit æfingarinnar. Rautt fyrir það sem vantar, grænt með haki fyrir það sem er klárt,
+   óvistað hlutlaust í stáli. Textinn nær AA á dökka grunninum (rauður um 5:1, grænn um 8:1). */
+.coach { --c-red: #ff5a5f; --c-red-t: #ff6b6f; --c-red-bg: rgba(255,90,95,.12); --c-red-dk: #b0001e;
+  --c-grn: #3ddc84; --c-grn-bg: rgba(61,220,132,.12); --c-grn-dk: #08703a; }
+.coach .c-stbox { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.coach .c-cardm > .c-stbox { margin: -4px 0 12px; }
+.coach .c-prow { flex-wrap: wrap; row-gap: 8px; }
+.coach .c-prow > .c-stbox { flex: none; width: calc(100% - 66px); margin: 0 0 0 66px; }
+.coach .c-stbox .c-st { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 10px 3px 8px; font-size: 14px; font-weight: 800; line-height: 1.2; color: #fff; }
+.coach .c-stbox .c-st.todo { color: var(--c-red-t); background: var(--c-red-bg); box-shadow: inset 0 0 0 2px var(--c-red); }
+.coach .c-stbox .c-st.ok { color: var(--c-grn); background: var(--c-grn-bg); box-shadow: inset 0 0 0 2px var(--c-grn); }
+.coach .c-stbox .c-st.uns { color: #dfe4e8; outline: 2px dashed #dfe4e8; outline-offset: -2px; }
+.coach .c-stbox .c-st.unk { color: #c9cdd2; box-shadow: inset 0 0 0 2px #454d55; }
+.coach .c-prow.ok, .coach .c-cardm.ok { box-shadow: inset 4px 0 0 var(--c-grn); }
+.coach .c-meta-todo { box-shadow: inset 0 -4px 0 var(--c-red); }
+.coach .c-meta-uns { box-shadow: inset 0 -4px 0 #dfe4e8; }
+.coach .b2.c-meta-ok { background: var(--c-grn-bg); color: var(--c-grn); box-shadow: inset 0 0 0 2px var(--c-grn); }
+.coach .b2.c-meta-ok:hover { background: rgba(61,220,132,.2); color: var(--c-grn); }
+.coach .b2.c-meta[aria-expanded="true"] { background: #dfe4e8; color: #0a0b0c; }
+/* Opinn hnappur er ljós: ljósi rauði og græni liturinn hyrfu, svo línan verður dekkri útgáfa sama litar meðan spjaldið er opið */
+.coach .b2.c-meta-todo[aria-expanded="true"] { box-shadow: inset 0 -5px 0 var(--c-red-dk); }
+.coach .b2.c-meta-uns[aria-expanded="true"] { box-shadow: inset 0 -4px 0 #0a0b0c; }
+.coach .b2.c-meta-ok[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--c-grn-dk); }
+.coach .c-sum { display: grid; gap: 10px; width: 100%; padding: 16px 18px 16px 22px; border: 0; border-radius: 0; background: #15181b; color: #fff; text-align: left;
+  font-size: 16px; box-shadow: inset 5px 0 0 #6d757d; }
+.coach button.c-sum:hover { background: #1d2125; }
+.coach .c-sum.miss { box-shadow: inset 5px 0 0 var(--c-red); }
+.coach .c-sum.all { box-shadow: inset 5px 0 0 var(--c-grn); }
+.coach .c-sum.all .c-sum-top { color: var(--c-grn); }
+.coach .c-sum-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.coach .c-sum-top > b { display: inline-flex; align-items: baseline; gap: 6px; font-size: 20px; font-weight: 800; line-height: 1.2; }
+.coach .c-sum-top > svg + b { align-items: center; flex: 1; }
+.coach .c-sum-top .c-num { font-size: 32px; }
+.coach .c-sum-go { display: inline-flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 800; color: var(--c-red-t); }
+.coach .c-bar { display: block; height: 6px; background: #30363c; }
+.coach .c-bar i { display: block; height: 100%; background: var(--c-grn); transition: width .3s; }
+.coach .c-sum-line { font-size: 15px; font-weight: 700; color: #c9cdd2; }
+.coach .c-sum-line.todo { color: #fff; }
+.coach .c-mtop .c-sum { margin-top: 18px; background: #0a0b0c; }
+.coach .c-mtop button.c-sum:hover { background: #111315; }
+@media (prefers-reduced-motion: reduce) { .coach .c-bar i { transition: none; } }
 
 /* ---------- Staðfesta ---------- */
 .coach .c-two { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; align-items: start; }
@@ -189,6 +250,8 @@ body.coach::after { display: none; }
 .coach .c-q-body h2 { margin: 2px 0 0; font-size: 20px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
 .coach .c-q-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 15px; }
 .coach .c-q-pts { flex: none; font-size: 40px; }
+.coach .c-q-pts:empty, .coach .c-q-prog:empty { display: none; }
+.coach .c-q-prog { display: block; margin-top: 6px; font-size: 14px; font-weight: 700; color: #a9afb6; }
 .coach .c-q-more { margin-top: 6px; padding: 0; border: 0; background: none; color: #dfe4e8; font-size: 15px; font-weight: 700; text-decoration: underline; }
 .coach .c-q-act { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-top: 18px; }
 .coach .c-q-act .b1, .coach .c-q-act .b2 { min-height: 56px; }
@@ -277,7 +340,7 @@ body.coach::after { display: none; }
 .coach .c-feed .tool, .coach .c-feed .react { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 0; background: #30363c; color: #fff; font-size: 15px; font-weight: 800; text-decoration: none; }
 .coach .c-feed .tool:hover, .coach .c-feed .react:hover { background: #454d55; }
 .coach .c-feed .react.on { background: #dfe4e8; color: #0a0b0c; }
-.coach .c-feed .btn { border-radius: 0; box-shadow: none; background: linear-gradient(180deg, #f8fafb 0%, #d5dbe0 50%, #b4bdc6 100%); color: #0a0b0c; min-height: 48px;
+.coach .c-feed .btn { border-radius: 0; box-shadow: none; background: var(--btn-metal); color: #0a0b0c; min-height: 48px;
   clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 0 100%); padding: 0 30px 0 22px; }
 .coach .c-feed .chip { border-radius: 0; background: #30363c; color: #fff; font-size: 13px; font-weight: 800; }
 .coach .c-feed .av { border-radius: 0; border: 0; background: var(--silver); color: #0f1011; }
@@ -292,6 +355,8 @@ body.coach::after { display: none; }
   .coach .c-main { padding: 32px 28px 48px; }
   .coach .c-prow { flex-wrap: wrap; }
   .coach .c-att { width: 100%; }
+  .coach .c-prow > .c-stbox { order: 1; }
+  .coach .c-prow > .c-att { order: 2; }
   .coach .c-skill { display: block; padding: 8px 0; }
   .coach .c-skill > span { display: block; margin-bottom: 6px; }
   .coach .c-dots { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -327,6 +392,10 @@ body.coach::after { display: none; }
   .coach .toast { left: 16px; right: 16px; bottom: calc(100px + env(safe-area-inset-bottom, 0px)); max-width: none; }
   .coach.c-nonav .toast { left: 16px; right: 16px; transform: none; bottom: 24px; }
   .coach .c-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; flex: none; }
+  /* Fyrir ofan flipastikuna neðst (um 82 px auk öryggissvæðis) */
+  .coach .c-fb-prev { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-height: 28vh; padding: 12px 14px; }
+  .coach .c-fb-prev .c-fb-txt { font-size: 16px; }
+  .coach.c-nonav .c-fb-prev { bottom: 12px; }
   .coach .c-group { min-width: 0; }
   .coach .c-groups .c-group:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .coach .c-daterow h1 { font-size: 24px; }
@@ -350,9 +419,355 @@ body.coach::after { display: none; }
   .coach .c-pinfo .c-pline { font-size: 15px; }
   .coach .c-pinfo .c-pmail, .coach .c-pinfo .c-pok.c-desk { display: none; }
   .coach .c-cards > .c-editp { grid-column: 1 / -1; }
+  .coach .c-pcard .c-stbox { justify-content: center; }
   .coach .c-signout-m { display: flex; }
 }
 @media (max-width: 380px) {
   .coach .c-tab { font-size: 12px; }
   .coach .c-dots button { font-size: 16px; }
 }
+
+/* ==========================================================================
+   Gler: sama útlit og í foreldrasýn, stillt fyrir þjálfarasýn (aðeins body.coach)
+   Bakgrunnur: body::before er mjög óskýr og dökk æfingamynd, body::after er stállitaður ljómi,
+   sexhyrningamynstur og fínt korn. Spjöldin eru frostað gler: gljáandi efri brún, fínn rammi með
+   halla, mjúkur innri ljómi og lagskiptir skuggar. Rammi og gljái eru teiknuð í bakgrunnslögum,
+   svo box-shadow er laus fyrir stöðulínurnar (rautt vantar, grænt klárt) sem fyrir eru.
+   Blur: á tölvu á stökum spjöldum, valmynd og skilaboðum; ekki á löngum listum (iðkendaspjöld,
+   biðröð, myndir, Veggurinn). Á síma aðeins á flipastiku, forskoðun skilaboða og tilkynningu, mest 12px.
+   Án stuðnings við backdrop-filter, eða með prefers-reduced-transparency, verða spjöldin heil.
+   ========================================================================== */
+body.coach {
+  --cg-solid: #15181b;
+  --cg-fill: rgba(17,20,25,.5);
+  --cg-fill-list: rgba(17,20,25,.66);
+  --cg-blur: 18px;
+  /* Rammi með halla: björt efri brún (gljái), daufari hliðar, nánast ósýnilegur botn */
+  --cg-rim:
+    linear-gradient(90deg, rgba(255,255,255,.1) 0%, rgba(255,255,255,.42) 28%, rgba(255,255,255,.2) 64%, rgba(255,255,255,.08) 100%) top / 100% 1px no-repeat,
+    linear-gradient(180deg, rgba(255,255,255,.2) 0%, rgba(255,255,255,.05) 55%, rgba(255,255,255,.03) 100%) left / 1px 100% no-repeat,
+    linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.03) 60%, rgba(255,255,255,.06) 100%) right / 1px 100% no-repeat,
+    linear-gradient(90deg, rgba(255,255,255,.03) 0%, rgba(255,255,255,.09) 100%) bottom / 100% 1px no-repeat;
+  --cg-rim-b:
+    linear-gradient(90deg, rgba(255,255,255,.14), rgba(255,255,255,.4) 35%, rgba(255,255,255,.22)) top / 100% 1px no-repeat,
+    linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05)) left / 1px 100% no-repeat,
+    linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.04)) right / 1px 100% no-repeat,
+    linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.07)) bottom / 100% 1px no-repeat;
+  --cg-sheen: linear-gradient(152deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.028) 34%, rgba(255,255,255,0) 58%, rgba(255,255,255,.04) 100%);
+  --cg-glow: inset 0 22px 44px -30px rgba(255,255,255,.14), inset 0 -26px 40px -32px rgba(0,0,0,.55);
+  --cg-depth: 0 32px 60px -30px rgba(0,0,0,.95), 0 12px 26px -14px rgba(0,0,0,.6), 0 1px 2px rgba(0,0,0,.35);
+  --cg-btn: linear-gradient(180deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.065) 100%);
+  --cg-btn-hi: linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.11) 100%);
+  --cg-on: linear-gradient(180deg, #ffffff 0%, #e9edf0 52%, #cfd6dc 100%);
+  --cg-on-rim: linear-gradient(rgba(255,255,255,.95), rgba(255,255,255,.95)) top / 100% 1px no-repeat,
+    linear-gradient(rgba(0,0,0,.14), rgba(0,0,0,.14)) bottom / 100% 1px no-repeat;
+  --cg-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 180px 180px;
+  --cg-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='90' viewBox='0 0 51.96 90'%3E%3Cpath d='M0 15 25.98 0 51.96 15v30L25.98 60 0 45zM25.98 60v30' fill='none' stroke='%23ffffff' stroke-opacity='.045' stroke-width='1'/%3E%3C/svg%3E") 0 0 / 52px 90px;
+  background: transparent; color: #f8f9fa;
+}
+/* Html fær merkjalitinn; body og ramminn verða gegnsæ svo bakgrunnslögin (z-index -1) sjáist */
+html:has(body.coach) { background: #0a0b0c; }
+body.coach .c-app { background: transparent; }
+
+/* Bakgrunnslögin */
+body.coach::before, body.coach::after { content: ""; display: block; position: fixed; z-index: -1; pointer-events: none; }
+body.coach::before { inset: -80px; background: #0a0b0c url("/assets/img/level/forsida.jpg") 60% 25% / cover no-repeat;
+  filter: blur(40px) saturate(.55) brightness(.62); opacity: .2; }
+body.coach::after { inset: 0;
+  background:
+    var(--cg-noise),
+    radial-gradient(70% 60% at 55% 48%, rgba(10,11,12,.42) 0%, rgba(10,11,12,0) 100%),
+    var(--cg-hex),
+    radial-gradient(38% 42% at 64% 26%, rgba(200,210,222,.13) 0%, rgba(200,210,222,0) 70%),
+    radial-gradient(50% 52% at 4% 0%, rgba(196,206,218,.25) 0%, rgba(196,206,218,0) 70%),
+    radial-gradient(45% 45% at 100% 8%, rgba(118,148,188,.19) 0%, rgba(118,148,188,0) 70%),
+    radial-gradient(55% 45% at 86% 100%, rgba(176,188,202,.15) 0%, rgba(176,188,202,0) 70%),
+    radial-gradient(40% 40% at 26% 84%, rgba(92,114,146,.14) 0%, rgba(92,114,146,0) 70%); }
+
+/* ---------- Spjöld: heil sem grunnur (fallback) ---------- */
+body.coach .p, body.coach .c-plist, body.coach .c-dlist, body.coach .c-feed .glass {
+  background: var(--cg-rim), var(--cg-sheen), var(--cg-solid); box-shadow: var(--cg-glow), var(--cg-depth); }
+body.coach .c-sum { background: var(--cg-rim), var(--cg-sheen), var(--cg-solid); box-shadow: inset 5px 0 0 #6d757d, var(--cg-glow), var(--cg-depth); }
+body.coach .c-sum.miss { box-shadow: inset 5px 0 0 var(--c-red), var(--cg-glow), var(--cg-depth); }
+body.coach .c-sum.all { box-shadow: inset 5px 0 0 var(--c-grn), 0 0 34px -12px rgba(61,220,132,.4), var(--cg-glow), var(--cg-depth); }
+/* Bendill: aðeins örlítið ljósara (5%) svo rauði textinn haldi AA, og aðeins þar sem bendill er til (snerting festist ekki) */
+@media (hover: hover) {
+  body.coach button.c-sum:hover { background: var(--cg-rim), linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), var(--cg-sheen), var(--cg-solid); }
+}
+body.coach .c-cardm.ok { box-shadow: inset 4px 0 0 var(--c-grn), var(--cg-glow), var(--cg-depth); }
+/* Innri fletir í glerinu: dökkir reitir verða hálfgegnsæir með fínni brún */
+body.coach .c-mtop .c-sum, body.coach .c-alert .c-v, body.coach .c-sug {
+  background: var(--cg-rim-b), rgba(0,0,0,.3); }
+body.coach .c-mtop .c-sum { box-shadow: inset 5px 0 0 #6d757d; }
+body.coach .c-mtop .c-sum.miss { box-shadow: inset 5px 0 0 var(--c-red); }
+body.coach .c-mtop .c-sum.all { box-shadow: inset 5px 0 0 var(--c-grn); }
+@media (hover: hover) {
+  body.coach .c-mtop button.c-sum:hover { background: var(--cg-rim-b), rgba(255,255,255,.05); }
+}
+body.coach .c-alert .c-v { box-shadow: none; }
+body.coach .c-sug { border-color: #7b838b; }
+
+/* Valmynd til hliðar (tölva) */
+body.coach .c-side { background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 40%), var(--cg-solid);
+  box-shadow: inset -1px 0 0 rgba(255,255,255,.1), 24px 0 48px -28px rgba(0,0,0,.8); }
+/* Flipastika neðst (sími) */
+body.coach .c-tabbar { background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0)), var(--cg-solid);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 -16px 34px -12px rgba(0,0,0,.7); }
+/* Prufuborði: dökkt gler, gulur aðeins sem mjó lína */
+body.coach .c-demo { background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)), var(--cg-solid); color: #f4f5f6;
+  box-shadow: inset 0 -2px 0 #ffff00, inset 0 1px 0 rgba(255,255,255,.1); }
+/* Forskoðun skilaboða og tilkynning */
+body.coach .c-fb-prev { background: var(--cg-sheen), #0a0b0c; border: 1px solid rgba(255,255,255,.16); border-left: 3px solid #dfe4e8;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 -12px 30px -8px rgba(0,0,0,.7), 0 18px 34px -18px rgba(0,0,0,.8); }
+body.coach .toast, body.coach .toast.err { background: var(--cg-sheen), #0a0b0c;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 22px 46px -12px rgba(0,0,0,.85), 0 0 40px -10px rgba(220,228,236,.16); }
+body.coach .toast { border: 1px solid rgba(255,255,255,.7); }
+body.coach .toast.err { border-color: #ffff00; }
+
+/* ---------- Gler þar sem það er stutt ---------- */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  /* Stök spjöld á tölvu: alvöru frost yfir sexhyrningum og ljóma */
+  body.coach .p, body.coach .c-plist, body.coach .c-dlist, body.coach .c-sum {
+    background: var(--cg-rim), var(--cg-sheen), var(--cg-fill);
+    -webkit-backdrop-filter: blur(var(--cg-blur)) saturate(150%); backdrop-filter: blur(var(--cg-blur)) saturate(150%); }
+  @media (hover: hover) {
+    body.coach button.c-sum:hover { background: var(--cg-rim), linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), var(--cg-sheen), var(--cg-fill); }
+  }
+  /* Langir listar: hálfgegnsæ án blur, svo flettingin haldist létt */
+  body.coach .c-q, body.coach .c-v, body.coach .c-pcard, body.coach .c-cardm, body.coach .c-feed .glass,
+  body.coach .c-alert .c-v, body.coach .c-mtop .c-sum, body.coach .p .p {
+    -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.coach .c-q, body.coach .c-v, body.coach .c-pcard, body.coach .c-cardm, body.coach .c-feed .glass {
+    background: var(--cg-rim), var(--cg-sheen), var(--cg-fill-list); }
+  body.coach .c-alert .c-v { background: var(--cg-rim-b), rgba(0,0,0,.3); }
+  body.coach .c-mtop .c-sum { background: var(--cg-rim-b), rgba(0,0,0,.3); }
+  @media (hover: hover) {
+    body.coach .c-mtop button.c-sum:hover { background: var(--cg-rim-b), rgba(255,255,255,.05); }
+  }
+  body.coach .c-side { background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.015) 45%, rgba(255,255,255,.035)), rgba(12,14,17,.5);
+    -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%); }
+  body.coach .c-tabbar { background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.02)), rgba(10,12,14,.6);
+    -webkit-backdrop-filter: blur(12px) saturate(160%); backdrop-filter: blur(12px) saturate(160%); }
+  body.coach .c-demo { background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)), rgba(21,24,27,.55);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  body.coach .c-fb-prev { background: var(--cg-sheen), rgba(8,10,12,.74);
+    -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%); }
+  body.coach .toast, body.coach .toast.err { background: var(--cg-sheen), rgba(10,12,15,.74);
+    -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%); }
+  /* Sími: ekkert blur á spjöldum, aðeins á stiku, forskoðun og tilkynningu (hér að ofan, 12px) */
+  @media (max-width: 799px) {
+    body.coach .p, body.coach .c-plist, body.coach .c-dlist, body.coach .c-sum {
+      background: var(--cg-rim), var(--cg-sheen), rgba(17,20,25,.62); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    body.coach .c-q, body.coach .c-v, body.coach .c-pcard, body.coach .c-cardm, body.coach .c-feed .glass {
+      background: var(--cg-rim), var(--cg-sheen), rgba(17,20,25,.68); }
+    body.coach .c-alert .c-v, body.coach .c-mtop .c-sum { background: var(--cg-rim-b), rgba(0,0,0,.3); }
+    body.coach .c-demo { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)), rgba(21,24,27,.8); }
+  }
+}
+
+/* Sími: html og body fá ekki eigin lit, bakgrunnslögin sjást alla leið */
+@media (max-width: 799px) {
+  html:has(body.coach) { background: #050606; }
+  body.coach { background: transparent; }
+  body.coach .c-app { background: transparent; }
+  body.coach::before { background-image: url("/assets/img/level/forsida-simi.jpg"); background-position: 50% 30%; opacity: .2; }
+  body.coach::after { background:
+    var(--cg-noise),
+    radial-gradient(90% 40% at 50% 55%, rgba(10,11,12,.42) 0%, rgba(10,11,12,0) 100%),
+    var(--cg-hex),
+    radial-gradient(130% 46% at 0% 6%, rgba(196,206,218,.28) 0%, rgba(196,206,218,0) 70%),
+    radial-gradient(110% 38% at 100% 38%, rgba(118,148,188,.22) 0%, rgba(118,148,188,0) 70%),
+    radial-gradient(120% 40% at 15% 100%, rgba(176,188,202,.17) 0%, rgba(176,188,202,0) 70%); }
+}
+
+/* ---------- Hnappar: gler, gljái og lyfting ---------- */
+body.coach .b2, body.coach .sk, body.coach .c-dots button, body.coach .c-feed .chips button,
+body.coach .c-feed .tool, body.coach .c-feed .react, body.coach .c-login .btn.ghost {
+  background: var(--cg-rim-b), var(--cg-btn); color: #fff;
+  transition: background-color .18s, box-shadow .18s, transform .18s, color .18s, filter .18s; }
+body.coach .b2:hover, body.coach .c-dots button:hover:not(.on), body.coach .c-feed .chips button:hover:not([aria-pressed="true"]),
+body.coach .c-feed .tool:hover, body.coach .c-feed .react:hover:not(.on), body.coach .c-login .btn.ghost:hover {
+  background: var(--cg-rim-b), var(--cg-btn-hi); color: #fff; }
+/* Valdir hnappar: bjart frostað gler, dökkur texti */
+body.coach .b2[aria-pressed="true"], body.coach .c-dots button.on, body.coach .c-feed .chips button[aria-pressed="true"], body.coach .c-feed .react.on {
+  background: var(--cg-on-rim), var(--cg-on); color: #0a0b0c; }
+body.coach .b2.c-meta[aria-expanded="true"] { background: var(--cg-on-rim), var(--cg-on); color: #0a0b0c; }
+/* Grænn klár-hnappur heldur lit sínum */
+body.coach .b2.c-meta-ok { background: var(--cg-rim-b), linear-gradient(180deg, rgba(61,220,132,.2), rgba(61,220,132,.1)); color: var(--c-grn); }
+body.coach .b2.c-meta-ok:hover { background: var(--cg-rim-b), linear-gradient(180deg, rgba(61,220,132,.28), rgba(61,220,132,.15)); color: var(--c-grn); }
+body.coach .b2.c-meta-ok[aria-expanded="true"] { background: var(--cg-on-rim), var(--cg-on); color: #0a0b0c; }
+body.coach .sk:hover:not(:disabled) { background: var(--cg-on-rim), var(--cg-on); color: #0a0b0c; }
+/* Aðalhnappur: málmur með gljáa og björtum efri kanti */
+body.coach .b1, body.coach .c-login .btn:not(.google):not(.ghost), body.coach .c-feed .btn {
+  background: linear-gradient(rgba(255,255,255,.95), rgba(255,255,255,.95)) top / 100% 1px no-repeat,
+    linear-gradient(112deg, rgba(255,255,255,0) 36%, rgba(255,255,255,.55) 46%, rgba(255,255,255,.14) 51%, rgba(255,255,255,0) 60%),
+    linear-gradient(180deg, #ffffff 0%, #dde2e7 48%, #b2bbc4 100%);
+  transition: filter .18s, transform .18s; }
+body.coach .c-login .btn.google { box-shadow: inset 0 -2px 0 rgba(0,0,0,.08); }
+
+/* Valmynd: virk síða í björtu frosti með ljóma */
+body.coach .nv { transition: background-color .18s, color .18s, transform .18s; }
+body.coach .nv:hover:not([aria-current="page"]) { background: var(--cg-rim-b), rgba(255,255,255,.07); }
+body.coach .nv[aria-current="page"], body.coach .c-tab[aria-current="page"] {
+  background: var(--cg-on-rim), linear-gradient(180deg, rgba(255,255,255,.97) 0%, rgba(228,233,237,.93) 55%, rgba(201,209,216,.9) 100%); color: #0a0b0c;
+  box-shadow: 0 10px 28px -10px rgba(214,224,236,.5), 0 0 0 1px rgba(255,255,255,.35); }
+body.coach .c-badge { box-shadow: 0 0 14px -2px rgba(255,255,0,.45); }
+
+/* ---------- Reitir ---------- */
+body.coach .inp, body.coach .c-login .code-form input, body.coach .c-feed textarea, body.coach .c-feed select, body.coach .c-feed input[type="text"] {
+  background-color: rgba(0,0,0,.4); border-color: #737b84; box-shadow: inset 0 2px 6px rgba(0,0,0,.35); transition: border-color .18s, box-shadow .18s; }
+body.coach .inp:hover, body.coach .c-login .code-form input:hover { border-color: #8b939b; }
+body.coach .inp:focus, body.coach .c-login .code-form input:focus, body.coach .c-feed textarea:focus {
+  border-color: #c9d0d6; box-shadow: inset 0 2px 6px rgba(0,0,0,.35), 0 0 0 4px rgba(223,228,232,.14); }
+
+/* ---------- Mæting ---------- */
+body.coach .c-prow { transition: background-color .18s; }
+body.coach .c-prow.sel { background: var(--cg-rim-b), rgba(255,255,255,.035); }
+body.coach .c-prow.sel.ok { box-shadow: inset 4px 0 0 var(--c-grn); }
+body.coach .c-av { background: linear-gradient(112deg, rgba(255,255,255,0) 36%, rgba(255,255,255,.5) 46%, rgba(255,255,255,.12) 51%, rgba(255,255,255,0) 60%), var(--silver);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 6px 16px -6px rgba(0,0,0,.7), 0 0 18px -6px rgba(213,219,224,.35); }
+body.coach .c-ring circle:first-child { stroke: rgba(255,255,255,.12); }
+body.coach .c-ring circle + circle { filter: drop-shadow(0 0 6px rgba(223,228,232,.45)); }
+body.coach .c-bar { background: rgba(255,255,255,.1); box-shadow: inset 0 1px 2px rgba(0,0,0,.4); }
+body.coach .c-bar i { box-shadow: 0 0 12px rgba(61,220,132,.55); }
+/* Stöðumerki: rautt og grænt haldast skýr, með mjúkum ljóma í sama lit.
+   Rauða merkið fær eigin dökkan grunn svo birtuhlutfallið haldist sama hvað er á bak við (valin röð, spjald undir bendli) */
+body.coach .c-stbox .c-st.todo { background: linear-gradient(rgba(255,90,95,.12), rgba(255,90,95,.12)), rgba(10,11,12,.72); box-shadow: inset 0 0 0 2px var(--c-red), 0 0 16px -4px rgba(255,90,95,.45); }
+body.coach .c-stbox .c-st.ok { box-shadow: inset 0 0 0 2px var(--c-grn), 0 0 16px -4px rgba(61,220,132,.42); }
+body.coach .c-fb-h { border-top-color: rgba(255,255,255,.12); }
+body.coach .c-login .or::before, body.coach .c-login .or::after { background: rgba(255,255,255,.14); }
+
+/* ---------- Staðfesta og æfingar ---------- */
+body.coach .c-q-score, body.coach .c-q-ico { background: var(--cg-rim-b), linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.05)); }
+body.coach .c-status { background: var(--cg-rim-b), rgba(255,255,255,.12); }
+body.coach .c-status.birt { background: var(--cg-on); color: #0a0b0c; }
+body.coach .c-q-pics button, body.coach .c-q-pics img { background: rgba(255,255,255,.08); }
+body.coach .c-thumb { box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 10px 22px -12px rgba(0,0,0,.8); }
+body.coach .c-play { box-shadow: 0 0 16px rgba(255,255,255,.35); }
+body.coach .c-hist li { border-bottom-color: rgba(255,255,255,.1); }
+body.coach .c-feed .chip { background: var(--cg-rim-b), rgba(255,255,255,.12); }
+body.coach .c-feed .av { box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 0 16px -6px rgba(213,219,224,.35); }
+
+/* ---------- Iðkendaspjöld: ljómi í lit stigsins (brons, silfur, gull) ---------- */
+body.coach .c-pcard { --cg-tier: 213,219,224; transition: background-color .18s, box-shadow .25s, transform .18s; }
+body.coach .c-pcard:has(.c-tile.gull) { --cg-tier: 236,208,141; }
+body.coach .c-pcard:has(.c-tile.brons) { --cg-tier: 232,180,142; }
+body.coach .c-pcard:has(.c-tile.silfur, .c-tile.gull, .c-tile.brons) {
+  background: linear-gradient(90deg, rgba(var(--cg-tier),.12), rgba(var(--cg-tier),.55) 30%, rgba(var(--cg-tier),.2) 70%, rgba(var(--cg-tier),.06)) top / 100% 1px no-repeat,
+    var(--cg-rim), radial-gradient(120% 90% at 0% 50%, rgba(var(--cg-tier),.17) 0%, rgba(var(--cg-tier),0) 60%), var(--cg-sheen), var(--cg-fill-list);
+  box-shadow: var(--cg-glow), 0 0 0 1px rgba(var(--cg-tier),.22), 0 0 48px -10px rgba(var(--cg-tier),.42), var(--cg-depth); }
+/* Bendill: ljóminn og brúnin styrkjast en flöturinn lýsist aðeins um 5%, svo texti og merki haldi AA.
+   Aðeins þar sem bendill er til, svo snerting á síma skilji spjaldið ekki eftir ljósara */
+@media (hover: hover) {
+  body.coach .c-pcard:hover { background: var(--cg-rim), linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), var(--cg-sheen), var(--cg-fill-list); }
+  body.coach .c-pcard:has(.c-tile.silfur, .c-tile.gull, .c-tile.brons):hover {
+    background: linear-gradient(90deg, rgba(var(--cg-tier),.12), rgba(var(--cg-tier),.65) 30%, rgba(var(--cg-tier),.24) 70%, rgba(var(--cg-tier),.06)) top / 100% 1px no-repeat,
+      var(--cg-rim), radial-gradient(120% 90% at 0% 50%, rgba(var(--cg-tier),.2) 0%, rgba(var(--cg-tier),0) 60%), var(--cg-sheen), var(--cg-fill-list);
+    box-shadow: var(--cg-glow), 0 0 0 1px rgba(var(--cg-tier),.3), 0 0 60px -8px rgba(var(--cg-tier),.55), var(--cg-depth); }
+}
+body.coach .c-tile { background: linear-gradient(112deg, rgba(255,255,255,0) 36%, rgba(255,255,255,.32) 46%, rgba(255,255,255,.08) 51%, rgba(255,255,255,0) 60%), #5b636b; }
+body.coach .c-tile.gull { background: linear-gradient(112deg, rgba(255,255,255,0) 36%, rgba(255,255,255,.55) 46%, rgba(255,255,255,.14) 51%, rgba(255,255,255,0) 60%), var(--gold); }
+body.coach .c-tile.silfur { background: linear-gradient(112deg, rgba(255,255,255,0) 36%, rgba(255,255,255,.55) 46%, rgba(255,255,255,.14) 51%, rgba(255,255,255,0) 60%), var(--silver); }
+body.coach .c-tile.brons { background: linear-gradient(112deg, rgba(255,255,255,0) 36%, rgba(255,255,255,.5) 46%, rgba(255,255,255,.12) 51%, rgba(255,255,255,0) 60%), var(--bronze); }
+
+/* Fyrirsagnir í málmi */
+body.coach .c-h1 { background: linear-gradient(180deg, #ffffff 0%, #f1f4f6 42%, #b9c2ca 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; padding: .14em .08em 0 0; margin-top: -.14em; }
+
+/* ---------- Hreyfing: lyfting við bendil, niður við smell ---------- */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body.coach .b1:hover, body.coach .b2:hover, body.coach .c-dots button:hover, body.coach .nv:hover:not([aria-current="page"]),
+  body.coach .c-feed .chips button:hover, body.coach .c-feed .tool:hover, body.coach .c-feed .react:hover { transform: translateY(-1px); }
+  body.coach .c-pcard:hover { transform: translateY(-2px); }
+  body.coach .b1:active, body.coach .b2:active, body.coach .sk:active, body.coach .nv:active, body.coach .c-dots button:active, body.coach .c-pcard:active { transform: translateY(1px); }
+}
+/* Innkoma síðu: umbúðirnar hreyfast aðeins (transform), glerið sjálft dofnar inn.
+   Ef umbúðirnar fá opacity undir 1 fær blur spjaldanna ekkert að sjá og frostið birtist ekki fyrr en í lokin. */
+@keyframes c-inn-gl { from { transform: translateY(14px); } to { transform: none; } }
+@keyframes c-inn-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  body.coach .inn:not(.p) { animation-name: c-inn-gl; }
+  body.coach .inn:not(.p) > :is(.p, .c-plist, .c-dlist, .c-sum, .c-fb-prev, :not(:has(.p, .c-plist, .c-dlist, .c-sum, .c-fb-prev))),
+  body.coach .inn:not(.p) :has(.p, .c-plist, .c-dlist, .c-sum, .c-fb-prev):not(.p, .c-plist, .c-dlist, .c-sum, .c-fb-prev, :is(.p, .c-plist, .c-dlist, .c-sum, .c-fb-prev) *)
+    > :is(.p, .c-plist, .c-dlist, .c-sum, .c-fb-prev, :not(:has(.p, .c-plist, .c-dlist, .c-sum, .c-fb-prev))) { animation: c-inn-fade .4s ease-out both; }
+}
+
+/* ---------- Minna gegnsæi: allt heilt, engin mynd á bak við ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  body.coach::before { display: none; }
+  body.coach .p, body.coach .c-plist, body.coach .c-dlist, body.coach .c-sum, body.coach .c-feed .glass,
+  body.coach .c-q, body.coach .c-v, body.coach .c-pcard, body.coach .c-cardm, body.coach button.c-sum:hover,
+  body.coach .c-pcard:has(.c-tile.silfur, .c-tile.gull, .c-tile.brons), body.coach .c-pcard:hover,
+  body.coach .c-pcard:has(.c-tile.silfur, .c-tile.gull, .c-tile.brons):hover {
+    background: var(--cg-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.coach .c-alert .c-v, body.coach .c-mtop .c-sum, body.coach .c-sug, body.coach .c-mtop button.c-sum:hover { background: #0a0b0c; }
+  body.coach .c-side, body.coach .c-tabbar, body.coach .c-demo { background: var(--cg-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.coach .c-fb-prev, body.coach .toast, body.coach .toast.err { background: #0a0b0c; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.coach .b2, body.coach .sk, body.coach .c-dots button, body.coach .c-feed .chips button, body.coach .c-feed .tool, body.coach .c-feed .react, body.coach .c-login .btn.ghost { background: #30363c; }
+  body.coach .b2:hover, body.coach .c-dots button:hover:not(.on), body.coach .c-feed .chips button:hover:not([aria-pressed="true"]), body.coach .c-feed .tool:hover, body.coach .c-feed .react:hover:not(.on), body.coach .c-login .btn.ghost:hover { background: #454d55; }
+  body.coach .b2[aria-pressed="true"], body.coach .b2.c-meta[aria-expanded="true"], body.coach .c-dots button.on, body.coach .c-feed .chips button[aria-pressed="true"], body.coach .c-feed .react.on, body.coach .sk:hover:not(:disabled) { background: #dfe4e8; }
+  body.coach .b2.c-meta-ok { background: #1a2e23; }
+  body.coach .b2.c-meta-ok[aria-expanded="true"] { background: #dfe4e8; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.coach .b1, body.coach .b2, body.coach .sk, body.coach .nv, body.coach .c-dots button, body.coach .c-pcard, body.coach .c-prow,
+  body.coach .c-feed .chips button, body.coach .c-feed .tool, body.coach .c-feed .react, body.coach .inp { transition: none; }
+}
+
+/* ---------- Prentun: hreint hvítt blað ---------- */
+@media print {
+  html:has(body.coach), body.coach { background: #fff !important; color: #000 !important; }
+  body.coach::before, body.coach::after { display: none !important; content: none; }
+  body.coach .c-side, body.coach .c-tabbar, body.coach .c-demo, body.coach .toast, body.coach .c-top { display: none !important; }
+  body.coach .c-app, body.coach .c-app * { background: transparent !important; color: #000 !important; box-shadow: none !important; text-shadow: none !important;
+    filter: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  body.coach .p, body.coach .c-plist, body.coach .c-dlist, body.coach .c-sum, body.coach .c-fb-prev, body.coach .c-feed .glass { border: 1px solid #bbb !important; break-inside: avoid; }
+  body.coach .c-fb-prev { position: static; max-height: none; }
+  body.coach .c-h1 { color: #000 !important; }
+}
+
+/* ==========================================================================
+   App á síma og spjaldtölvu (heimaskjár, standalone): öryggissvæði og dvh
+   Í venjulegum vafra eru öryggissvæðin 0 og ekkert breytist.
+   ========================================================================== */
+body.coach, .coach .c-app { min-height: 100dvh; }
+.coach .c-side { flex-basis: calc(216px + max(16px, env(safe-area-inset-left, 0px))); height: 100dvh; padding-top: max(32px, calc(16px + env(safe-area-inset-top, 0px)));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-bottom: max(24px, calc(12px + env(safe-area-inset-bottom, 0px))); }
+/* Dökk rönd undir stöðustikunni (black-translucent) svo klukkan sjáist þegar skrunað er */
+.coach .c-app::before { content: ""; position: fixed; top: 0; left: 0; right: 0; z-index: 45; height: env(safe-area-inset-top, 0px); pointer-events: none;
+  background: rgba(10,11,12,.86); }
+/* Hausinn (sími og innskráning) byrjar fyrir neðan hakið */
+.coach .c-top { padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+@media (min-width: 800px) {
+  .coach:not(.c-nonav) .c-top { padding-top: 14px; }
+  .coach .c-main { padding-right: max(44px, calc(12px + env(safe-area-inset-right, 0px))); padding-bottom: max(56px, calc(24px + env(safe-area-inset-bottom, 0px))); }
+  .coach.c-nonav .c-top { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+@media (min-width: 800px) and (max-width: 1239px) {
+  .coach .c-main { padding-right: max(28px, calc(12px + env(safe-area-inset-right, 0px))); }
+}
+/* Lágur skjár (sími á hlið): þéttari valmynd svo allir flipar sjáist */
+@media (min-width: 800px) and (max-height: 600px) {
+  .coach .c-side { padding-top: 16px; }
+  .coach .c-side-logo { padding: 0 18px 14px; }
+  .coach .c-side .c-logo { height: 40px; }
+  .coach .c-side-foot { padding-top: 16px; }
+  .coach .c-main { padding-top: 24px; }
+}
+/* Símaútlit: dálkurinn fer aldrei undir hakið */
+@media (max-width: 799px) {
+  .coach .c-app { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); box-sizing: content-box; }
+}
+/* Tölvuútlit á spjaldtölvu: efnið byrjar fyrir neðan stöðustikuna */
+@media (min-width: 800px) { .coach:not(.c-nonav) .c-main-wrap { padding-top: env(safe-area-inset-top, 0px); } }
+/* Mjótt tölvuútlit (sími á hlið, um 800 til 1000 px): tveir dálkar urðu of þröngir, hér fer allt í einn dálk */
+@media (min-width: 800px) and (max-width: 1000px) {
+  .coach .c-two, .coach .c-two.c-narrow, .coach .c-mgrid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .coach .c-two + .c-two { margin-top: 12px; }
+}
+/* Lágur skjár: forskoðun skilaboða fljóta ekki yfir einkunnahnöppunum, hún stendur á sínum stað */
+@media (max-height: 600px) and (min-width: 800px) {
+  .coach .c-fb-prev { position: static; max-height: none; }
+}
+/* Innkoman skilur ekki eftir transform, svo myndasýn Veggjarins (position: fixed) fyllir skjáinn */
+.coach .inn { animation-fill-mode: backwards; }

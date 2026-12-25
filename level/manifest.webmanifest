@@ -1,0 +1,18 @@
+{
+  "id": "/level",
+  "name": "Snerpa Level",
+  "short_name": "Level",
+  "description": "Framfarir barnsins hjá Snerpu: mæting, færni, markmið og mót.",
+  "lang": "is",
+  "dir": "ltr",
+  "start_url": "/level",
+  "scope": "/level",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0b0c",
+  "theme_color": "#0a0b0c",
+  "icons": [
+    { "src": "/assets/img/level/level-app-takn.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/level/level-app-takn.png", "sizes": "1024x1024", "type": "image/png", "purpose": "maskable" }
+  ]
+}

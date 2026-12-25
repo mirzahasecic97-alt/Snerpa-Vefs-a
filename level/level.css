@@ -21,17 +21,18 @@
   --panel: #15181b; --raised: #30363c; --raised-hi: #454d55; --barc: #59626b; --inp-line: #6d757d;
   --ink-2: #dfe4e8; --mute: #c9cdd2; --mute-2: #b9bec4; --mute-3: #a9afb6; --hit: #ffff00;
   --dsp-font: "Archivo", "Arial Black", sans-serif;
-  --silfur: linear-gradient(158deg, #ffffff 0%, #ccd3d9 26%, #98a2ac 54%, #d9dfe4 78%, #8d97a1 100%);
-  --silfur-rim: linear-gradient(140deg, #ffffff 0%, #8e98a2 30%, #ffffff 52%, #737d87 76%, #e9edf0 100%);
+  /* Silfur er platína: hvítt yfir í kalt stál, með skörpum spegilröndum (40% og 82%) */
+  --silfur: linear-gradient(158deg, #ffffff 0%, #eef2f6 10%, #c9d2dc 26%, #fafbfd 40%, #b2bdc9 55%, #e2e8ee 70%, #fbfcfd 82%, #a9b5c2 100%);
+  --silfur-rim: linear-gradient(140deg, #ffffff 0%, #a3afbc 20%, #ffffff 38%, #d3dae2 52%, #7d8a99 72%, #ffffff 88%, #c3ccd6 100%);
   --gull: linear-gradient(158deg, #fdf0c8 0%, #dfbb70 26%, #ae8436 54%, #e5c47c 78%, #9b732b 100%);
   --gull-rim: linear-gradient(140deg, #fffbe9 0%, #b78b3c 30%, #fff0c2 52%, #8a6423 76%, #f3d795 100%);
   --brons: linear-gradient(158deg, #edbd98 0%, #c58a60 26%, #99603a 54%, #c98f66 78%, #8a5431 100%);
   --brons-rim: linear-gradient(140deg, #ffe6d2 0%, #a8683f 30%, #f6cdae 52%, #7a4727 76%, #eebb95 100%);
   --sheen: linear-gradient(112deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.6) 47%, rgba(255,255,255,.16) 51%, rgba(255,255,255,0) 60%);
-  --btn-metal: linear-gradient(180deg, #f8fafb 0%, #d5dbe0 50%, #b4bdc6 100%);
+  --btn-metal: linear-gradient(180deg, #ffffff 0%, #f1f4f7 44%, #d2d9e0 54%, #c6ced6 78%, #e3e8ed 100%);
   color-scheme: dark;
 }
-.t-silfur { --metal: var(--silfur); --rim: var(--silfur-rim); --tint: #d5dbe0; }
+.t-silfur { --metal: var(--silfur); --rim: var(--silfur-rim); --tint: #e6ebf1; }
 .t-gull { --metal: var(--gull); --rim: var(--gull-rim); --tint: #ecd08d; }
 .t-brons { --metal: var(--brons); --rim: var(--brons-rim); --tint: #e8b48e; }
 
@@ -483,12 +484,27 @@ body.lv .loading { padding: 80px 0; color: #c9cdd2; }
 .chart-p .hd { margin-bottom: 10px; }
 .chart-big { font-size: 52px; line-height: .85; letter-spacing: -.05em; }
 .chart { display: block; width: 100%; height: auto; overflow: visible; }
-.ch-line { fill: none; stroke: #dfe4e8; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
-.chart.mb .ch-line { stroke-width: 4; }
-.ch-dot { fill: #dfe4e8; }
-.ch-last { fill: #ffff00; stroke: #15181b; stroke-width: 3; }
-.ch-first { fill: #ffffff; font: 700 14px "Manrope", sans-serif; }
+/* Lína í platínu (litur úr chDefs í index.html) með mjúkum ljóma, fínt net og strikuð mörk stiganna */
+.ch-grid { fill: none; stroke: rgba(255,255,255,.075); stroke-width: 1; }
+.ch-thr { fill: none; stroke: rgba(222,230,238,.42); stroke-width: 1.25; stroke-dasharray: 2 6; stroke-linecap: round; }
+.ch-thr-t { fill: #c9d1d9; font: 700 13px "Manrope", sans-serif; text-anchor: end; paint-order: stroke; stroke: rgba(10,12,15,.85); stroke-width: 4px; stroke-linejoin: round; }
+.ch-thr-t[text-anchor="start"] { text-anchor: start; }
+.ch-area { stroke: none; }
+.ch-line { fill: none; stroke: #dfe4e8; stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(214,224,236,.42)); }
+.chart.mb .ch-line { stroke-width: 3.5; }
+.ch-dot { fill: #0e1114; stroke: #dfe6ed; stroke-width: 2; }
+.ch-halo { pointer-events: none; }
+.ch-last { fill: #ffff00; stroke: #ffffff; stroke-width: 3; }
+.ch-val { fill: #ffffff; font: 800 19px "Manrope", sans-serif; text-anchor: middle; paint-order: stroke; stroke: rgba(10,12,15,.85); stroke-width: 5px; stroke-linejoin: round; }
+.chart.mb .ch-val { font-size: 15px; }
+.ch-first { fill: #ffffff; font: 700 14px "Manrope", sans-serif; paint-order: stroke; stroke: rgba(10,12,15,.85); stroke-width: 4px; stroke-linejoin: round; }
 .ch-mon text { fill: #b9bec4; font: 700 14px "Manrope", sans-serif; text-anchor: middle; }
+/* Tölvuritið er minnkað (700 einingar á um 540px), svo letrið þar er stærra í einingum */
+.chart.dk .ch-val { font-size: 24px; }
+.chart.dk .ch-first, .chart.dk .ch-thr-t { font-size: 17px; }
+.chart.dk .ch-mon text { font-size: 17px; }
+@keyframes ch-halo { from { opacity: .55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) { .ch-halo { animation: ch-halo 2.4s ease-in-out infinite alternate; } }
 .bars { display: flex; gap: 14px; height: 220px; }
 .sula { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 7px; flex: 1; min-width: 0; height: 100%; padding: 0; border: 0;
   background: none; color: #ffffff; font-family: "Manrope", sans-serif; font-weight: 700; cursor: pointer; }
@@ -524,6 +540,8 @@ body.lv .loading { padding: 80px 0; color: #c9cdd2; }
 .cn-b { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 .cn-more { margin-top: 20px; padding-top: 20px; border-top: 1px solid #30363c; display: grid; gap: 20px; }
 .cn-more .cn-b { font-size: 17px; }
+.cn-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.cn-tags li { padding: 5px 10px; background: #30363c; color: #dfe4e8; font-size: 14px; font-weight: 700; line-height: 1.3; }
 .asm p { margin: 0; overflow-wrap: anywhere; }
 .asm-h { display: block; font-size: 18px; font-weight: 800; }
 .asm .asm-l { margin: 12px 0 2px; font-size: 15px; font-weight: 700; color: #c9cdd2; }
@@ -590,13 +608,15 @@ body.lv .loading { padding: 80px 0; color: #c9cdd2; }
 .mk-v { display: flex; align-items: center; gap: 8px; }
 .mk-v b { font-size: 28px; line-height: 1; }
 .mk-note { margin: 16px 0 0; font-size: 16px; font-weight: 600; }
+.mk-prog { display: block; margin-top: 6px; font-size: 14px; font-weight: 700; }
 .mot-kort .thumbs { margin-top: 14px; }
 .mk-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .mk-vids { display: grid; gap: 8px; margin-top: 14px; }
 .mk-vid .b3 { max-width: 100%; }
 .rv { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 14px; font-weight: 700; color: #dfe4e8; }
 .rv.on-metal { color: #0f1011; }
-@media (max-width: 799px) { .mk-pl { font-size: 88px; } .mk-row { gap: 16px; } .mk-t h2 { font-size: 22px; } .mot-kort { padding: 26px 20px; } }
+@media (max-width: 799px) { .mk-pl { font-size: 88px; } .mk-row { gap: 16px; flex-wrap: wrap; } .mk-t { flex: 1 1 0; }
+  .mk-pl-t { flex: 1 0 100%; max-width: none; font-size: 34px; overflow-wrap: normal; } /* textasæti fær eigin línu svo orðið brotni ekki í stafi */ .mk-t h2 { font-size: 22px; } .mot-kort { padding: 26px 20px; } }
 .leikur { background: #15181b; }
 .lk-btn { display: flex; align-items: center; gap: 16px; width: 100%; margin: 0; padding: 16px; border: 0; border-radius: 0; background: none; color: #f4f5f6;
   font: inherit; text-align: left; cursor: pointer; }
@@ -610,6 +630,7 @@ body.lv .loading { padding: 80px 0; color: #c9cdd2; }
 .lk-ic { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-height: 22px; margin-top: 6px; }
 .lk-hreint { padding: 2px 8px; background: #30363c; color: #ffffff; font-size: 13px; font-weight: 800; }
 .lk-pts { flex: none; font-size: 30px; line-height: 1; letter-spacing: -.03em; }
+.lk-prog { display: block; margin-top: 6px; font-size: 14px; font-weight: 700; color: #a9afb6; }
 .lk-more { display: grid; gap: 8px; justify-items: start; padding: 0 16px 16px 136px; }
 .lk-more p { margin: 0; font-size: 15px; color: #c9cdd2; }
 .lk-more .lk-note { font-size: 16px; color: #f4f5f6; overflow-wrap: anywhere; }
@@ -624,6 +645,8 @@ body.lv .loading { padding: 80px 0; color: #c9cdd2; }
 .st-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; }
 .st-l { flex: 1; min-width: 0; margin-left: 4px; font-size: 17px; font-weight: 800; }
 .st-v { min-width: 46px; text-align: center; font-size: 30px; line-height: 1; }
+.mf-prog { margin: 14px 0 0; font-size: 15px; font-weight: 700; color: #c9cdd2; }
+.mf-prog:empty { display: none; }
 .mform .b1.big { margin-top: 18px; }
 .tform .b1.big { margin-top: 20px; }
 
@@ -794,17 +817,18 @@ body.landing :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
 
 /* Efst: mynd, myndband, fyrirsögn og innskráning */
 .lv-hero { position: relative; min-height: 900px; display: flex; flex-direction: column; padding: 32px 64px 0; }
-.lv-hero-media, .lv-hero-media img, .lv-hero-video, .lv-hero-shade, .lv-hero-light { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lv-hero-media, .lv-hero-media img, .lv-hero-video, .lv-hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lv-hero-media img { display: block; object-fit: cover; object-position: 60% 20%; }
-.lv-hero-video { object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity .8s; }
+/* Tvö myndbönd hvort ofan á öðru: það sem spilast fær .on og dofnar inn yfir hitt */
+.lv-hero-video { object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity .8s ease-in-out; }
+.lv-hero-video.on { opacity: 1; }
 .lv-hero-shade { inset: 0 0 -2px; height: auto;
   background: linear-gradient(90deg, rgba(10,11,12,.9) 0%, rgba(10,11,12,.72) 38%, rgba(10,11,12,.12) 72%),
               linear-gradient(0deg, #0a0b0c 2%, rgba(10,11,12,0) 38%),
               linear-gradient(180deg, rgba(10,11,12,.7) 0%, rgba(10,11,12,0) 22%); }
-.lv-hero-light { pointer-events: none; mix-blend-mode: screen; }
 .lv-hero-top { position: relative; flex: 1; display: flex; flex-direction: column; }
 .lv-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.lv-logo { display: flex; align-items: center; gap: 20px; }
+.lv-logo { display: flex; align-items: center; gap: 20px; text-decoration: none; }
 .lv-logo-svg { display: block; height: 60px; width: auto; overflow: visible; }
 .lv-nav { display: flex; align-items: center; gap: 36px; font-size: 16px; font-weight: 700; }
 .lv-nav a { color: #ffffff; text-decoration: none; padding: 12px 0; }
@@ -814,7 +838,7 @@ body.landing :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
 .lv-lina { display: block; }
 .lv-metall { display: inline-block; padding: 0 .08em .04em 0; margin-bottom: -.04em;
   background: linear-gradient(105deg, rgba(255,255,255,0) 40%, #ffffff 50%, rgba(255,255,255,0) 60%) 130% 0 / 240% 100% no-repeat,
-              linear-gradient(180deg, #ffffff 8%, #b4bdc6 50%, #6f7983 56%, #dfe4e8 96%);
+              linear-gradient(180deg, #ffffff 6%, #eef2f6 34%, #b9c4cf 49%, #7c8a99 54%, #c9d2db 74%, #f6f8fa 96%);
   -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lv-hero-foot { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 40px; padding: 44px 0 56px; }
 .lv-lead { max-width: 440px; font-size: 20px; }
@@ -824,7 +848,6 @@ body.landing :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
   .lv-hero-media img, .lv-hero-video { object-position: 50% 50%; }
   .lv-hero-shade { background: linear-gradient(0deg, #0a0b0c 0%, rgba(10,11,12,.72) 32%, rgba(10,11,12,0) 62%),
                                linear-gradient(180deg, rgba(10,11,12,.85) 0%, rgba(10,11,12,0) 24%); }
-  .lv-hero-light { display: none; }
   .lv-hero-top { flex: none; min-height: 624px; }
   .lv-head { gap: 0; }
   .lv-logo { gap: 13px; }
@@ -862,7 +885,7 @@ body.landing :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
 .lv-login .code-form input { width: 100%; height: 56px; min-height: 0; padding: 0 18px; border: 1px solid #7a8189; border-radius: 0; background: rgba(10,11,12,.8); color: #ffffff;
   font: 500 17px "Manrope", sans-serif; text-align: left; }
 .lv-login .code-form .btn, .lv-cta { display: inline-flex; align-items: center; justify-content: center; width: auto; height: 56px; min-height: 0; padding: 0 36px 0 30px; border: 0; border-radius: 0; box-shadow: none;
-  background: linear-gradient(180deg, #f8fafb 0%, #d5dbe0 50%, #b4bdc6 100%); color: #0a0b0c; font: 800 18px "Manrope", sans-serif; text-decoration: none; white-space: nowrap;
+  background: var(--btn-metal); color: #0a0b0c; font: 800 18px "Manrope", sans-serif; text-decoration: none; white-space: nowrap;
   clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); cursor: pointer; }
 .lv-cta:hover { color: #0a0b0c; filter: brightness(1.08); }
 .lv-login .code-form .btn.ghost { background: rgba(255,255,255,.12); color: #ffffff; border: 0; }
@@ -886,8 +909,11 @@ body.landing :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
 .lv-sec-text { color: #c9cdd2; }
 .lv-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; margin-top: 72px; }
 .lv-card-wrap { position: relative; padding-top: var(--drop, 0px); display: flex; flex-direction: column; }
-.lv-tilt { transition: transform .25s ease-out; will-change: transform; }
-.lv-card-shadow { filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)); }
+.lv-tilt { position: relative; transition: transform .25s ease-out; will-change: transform; }
+/* Skugginn undir spjaldinu hreyfist ekki þegar spjaldið hallar sér */
+.lv-card-hold { position: relative; }
+.lv-card-floor { position: absolute; left: -8%; right: -8%; top: 8%; bottom: -46px; pointer-events: none;
+  background: radial-gradient(48% 46% at 50% 62%, rgba(0,0,0,.72) 0%, rgba(0,0,0,.34) 55%, rgba(0,0,0,0) 100%); }
 .lv-card { position: relative; height: 560px; padding: 3px; background: var(--rim);
   clip-path: polygon(0 0, calc(100% - 64px) 0, 100% 64px, 100% 100%, 64px 100%, 0 calc(100% - 64px)); }
 .lv-card-face { position: relative; height: 100%; color: #0f1011; display: flex; flex-direction: column;
@@ -913,7 +939,6 @@ body.landing :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
   .lv-cards { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 20px; padding: 28px 20px 12px; margin-top: 0; scrollbar-width: none; }
   .lv-cards::-webkit-scrollbar { display: none; }
   .lv-card-wrap { flex: 0 0 286px; padding-top: 0; scroll-snap-align: start; }
-  .lv-card-shadow { filter: drop-shadow(0 10px 16px rgba(0,0,0,.6)); }
   .lv-card { height: 420px; clip-path: polygon(0 0, calc(100% - 46px) 0, 100% 46px, 100% 100%, 46px 100%, 0 calc(100% - 46px)); }
   .lv-card-face { clip-path: polygon(0 0, calc(100% - 44px) 0, 100% 44px, 100% 100%, 44px 100%, 0 calc(100% - 44px)); }
   .lv-card-top { padding: 22px 22px 0; }
@@ -973,25 +998,28 @@ body.landing :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
 .lv-row { display: flex; align-items: center; gap: 20px; padding: 20px 0; border-top: 1px solid #3a3f45; transition: opacity .25s; }
 .lv-row-l { flex: 1; font-size: 24px; font-weight: 800; line-height: 1.25; }
 .lv-row-l [data-n] { color: #a9afb6; font-weight: 700; }
+.lv-row-s { display: block; margin-top: 2px; font-size: 15px; font-weight: 700; color: #a9afb6; }
 .lv-skref { appearance: none; width: 48px; height: 48px; padding: 0; border: 1px solid #7a8189; border-radius: 0; background: none; color: #ffffff; font: 800 24px/1 "Manrope", sans-serif; cursor: pointer; touch-action: manipulation; }
 .lv-skref:hover { background: #ffffff; color: #0a0b0c; }
 .lv-skref:active { transform: scale(.92); }
 .lv-row-plus { width: 92px; text-align: right; font-family: var(--dsp-font); font-style: italic; font-weight: 900; font-stretch: 125%; font-size: 44px; line-height: 1; letter-spacing: -.03em; }
+.lv-row-plus.lv-row-max { opacity: .45; }
 .lv-pts-hint { margin-top: 18px; font-size: 16px; color: #c9cdd2; }
 .lv-pts-box { position: relative; }
 .lv-pts-card { position: relative; padding: 44px 48px; color: #121314;
   background: linear-gradient(112deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.6) 47%, rgba(255,255,255,.16) 51%, rgba(255,255,255,0) 60%),
               repeating-linear-gradient(97deg, rgba(255,255,255,.07) 0px, rgba(255,255,255,.07) 1px, rgba(0,0,0,.035) 2px, rgba(0,0,0,0) 4px),
-              linear-gradient(158deg, #ffffff 0%, #ccd3d9 26%, #a3adb6 54%, #dde3e7 78%, #98a2ac 100%);
+              var(--silfur);
   clip-path: polygon(0 0, calc(100% - 64px) 0, 100% 64px, 100% 100%, 64px 100%, 0 calc(100% - 64px)); }
-.lv-pts-gold { position: absolute; inset: 0; opacity: 0; transition: opacity .6s;
+.lv-pts-gold { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity .6s;
   background: linear-gradient(112deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.6) 47%, rgba(255,255,255,.16) 51%, rgba(255,255,255,0) 60%),
               linear-gradient(158deg, #fdf0c8 0%, #dfbb70 26%, #ae8436 54%, #e5c47c 78%, #9b732b 100%); }
-.lv-pts-in { position: relative; }
+.lv-pts-in { position: relative; z-index: 2; }
 .lv-pts-top { display: flex; align-items: flex-start; gap: 14px; }
 .lv-pts-total { display: inline-block; transform-origin: 0 100%; font-family: var(--dsp-font); font-style: italic; font-weight: 900; font-stretch: 125%; font-size: 184px; line-height: .8; letter-spacing: -.05em; }
 .lv-pts-pos { font-weight: 800; font-size: 20px; line-height: 1; }
 .lv-pts-name { margin-top: 44px; font-size: 32px; font-weight: 800; line-height: 1.2; }
+.lv-pts-cap { margin-top: 8px; font-size: 16px; font-weight: 700; }
 .lv-pts-track { height: 14px; margin-top: 14px; background: rgba(18,19,20,.22); }
 .lv-pts-bar { height: 100%; background: #121314; transition: width .3s; }
 .lv-pts-legend { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; padding-left: 32px; font-size: 16px; font-weight: 800; }
@@ -1005,6 +1033,7 @@ body.landing :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
   .lv-rows { margin-top: 20px; border-bottom: 0; }
   .lv-row { gap: 10px; padding: 13px 0; }
   .lv-row-l { font-size: 18px; }
+  .lv-row-s { font-size: 13px; }
   .lv-row-plus { width: 50px; font-size: 28px; }
   .lv-pts-card { padding: 28px 26px; clip-path: polygon(0 0, calc(100% - 42px) 0, 100% 42px, 100% 100%, 42px 100%, 0 calc(100% - 42px)); }
   .lv-pts-total { font-size: 116px; }
@@ -1079,11 +1108,11 @@ body.landing :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
 @keyframes lv-inn { from { opacity: 0; transform: translateX(-56px); } to { opacity: 1; transform: none; } }
 @keyframes lv-glampi { 0%, 55% { background-position: 130% 0, 0 0; } 100% { background-position: -60% 0, 0 0; } }
 @keyframes lv-svif { from { translate: 0 0; } to { translate: 0 -9px; } }
-@keyframes lv-saman1 { from { transform: translate(16px, -14px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes lv-saman2 { from { transform: translate(-16px, 14px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes lv-puls { 0% { r: 10px; opacity: .7; } 100% { r: 26px; opacity: 0; } }
 .lv-lina { animation: lv-inn .8s cubic-bezier(.2,.8,.2,1) both; }
 .lv-metall { animation: lv-inn .8s .1s cubic-bezier(.2,.8,.2,1) both, lv-glampi 7s 1.2s ease-in-out infinite; }
+@keyframes lv-saman1 { from { transform: translate(16px, -14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes lv-saman2 { from { transform: translate(-16px, 14px); opacity: 0; } to { transform: none; opacity: 1; } }
 .lv-logo .lv-logo-a { animation: lv-saman1 .7s .3s cubic-bezier(.2,.8,.2,1) both; }
 .lv-logo .lv-logo-b { animation: lv-saman2 .7s .3s cubic-bezier(.2,.8,.2,1) both; }
 .lv-logo:hover .lv-logo-a { animation: none; transform: translate(3px, -3px); transition: transform .2s; }
@@ -1128,3 +1157,513 @@ body.landing :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
   .pd-lines span { display: block; height: 9mm; border-bottom: 1px solid #b5b5b5; }
   .pd-foot { margin: 18px 0 0; text-align: right; font-size: 9pt; color: #666; }
 }
+
+/* ==========================================================================
+   Gler: dýpt og glerspjöld í foreldrasýn (aðeins body.lv.app, ekki forsíða eða þjálfarasýn)
+   Bakgrunnur: body::before er óskýr og dökk æfingamynd, body::after er stállitað ljós, ljósrák,
+   sexhyrningamynstur, skuggi í jöðrum og fínt korn. Spjöldin eru frostað gler: hálfgegnsæ fylling,
+   gljái, björt spegilbrún efst, ljós rammi með halla, innri ljómi og lagskiptir skuggar.
+   Blur á efnisspjöldum aðeins í tölvu (ekki á löngum listum); í síma aðeins á stikum, tilkynningum
+   og gluggum, mest 12px. Án stuðnings við backdrop-filter, eða með prefers-reduced-transparency,
+   verða spjöldin heil.
+   ========================================================================== */
+body.lv.app {
+  --gl-blur: 22px;
+  --gl-fill: rgba(19,22,27,.5);
+  --gl-fill-list: rgba(19,22,27,.74);
+  --gl-hi: rgba(255,255,255,.2);
+  /* gljái yfir allt spjaldið og spegilblettur efst til vinstri */
+  --gl-sheen: linear-gradient(158deg, rgba(255,255,255,.085) 0%, rgba(255,255,255,.025) 30%, rgba(255,255,255,0) 54%, rgba(255,255,255,.03) 100%);
+  --gl-spec: radial-gradient(70% 90px at 22% 0%, rgba(232,238,244,.07) 0%, rgba(232,238,244,0) 100%);
+  /* rammi með halla: bjartur efst til vinstri, daufur á hliðum, aðeins bjartari neðst til hægri */
+  --gl-edge: linear-gradient(160deg, rgba(255,255,255,.46) 0%, rgba(255,255,255,.15) 18%, rgba(255,255,255,.06) 50%, rgba(255,255,255,.08) 78%, rgba(255,255,255,.2) 100%);
+  --gl-shadow: inset 0 1px 0 var(--gl-hi), inset 0 26px 44px -34px rgba(236,241,246,.2), inset 0 -1px 0 rgba(0,0,0,.22),
+    0 1px 2px rgba(0,0,0,.4), 0 12px 24px -12px rgba(0,0,0,.6), 0 40px 70px -36px rgba(0,0,0,.95);
+  --gl-solid: #15181b;
+  color: #f8f9fa;
+}
+body.lv.app .muted, body.lv.app .ov-sub { color: #cfd3d8; }
+body.lv.app .p > h2, body.lv.app .hd h2 { color: #ffffff; }
+body.lv.app .ap { background: transparent; }
+/* Ef html fær eigin lit (sími) málar body sinn lit yfir bakgrunnslögin (z-index -1), svo body verður gegnsætt */
+html:has(body.lv.app) body.lv.app { background: transparent; }
+/* Á tölvu fær html merkjalitinn, annars sést sjálfgefinn grár litur vafrans (color-scheme: dark) */
+@media (min-width: 800px) { html:has(body.lv.app) { background: #0a0b0c; } }
+
+/* Bakgrunnslögin */
+body.lv.app::before, body.lv.app::after { content: ""; position: fixed; z-index: -1; pointer-events: none; }
+body.lv.app::before { inset: -80px; background: #0a0b0c url("/assets/img/level/forsida.jpg") 60% 25% / cover no-repeat;
+  filter: blur(40px) saturate(.5) brightness(.66); opacity: .32; }
+body.lv.app {
+  --gl-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 180px 180px;
+  --gl-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='90' viewBox='0 0 51.96 90'%3E%3Cpath d='M0 15 25.98 0 51.96 15v30L25.98 60 0 45zM25.98 60v30' fill='none' stroke='%23ffffff' stroke-opacity='.055' stroke-width='1'/%3E%3C/svg%3E") 0 0 / 52px 90px;
+}
+body.lv.app::after { inset: 0;
+  background:
+    var(--gl-noise),
+    radial-gradient(130% 110% at 50% 40%, rgba(5,6,7,0) 58%, rgba(5,6,7,.55) 100%),
+    radial-gradient(70% 60% at 50% 45%, rgba(10,11,12,.32) 0%, rgba(10,11,12,0) 100%),
+    var(--gl-hex),
+    linear-gradient(118deg, rgba(220,228,236,0) 26%, rgba(220,228,236,.05) 40%, rgba(220,228,236,0) 54%),
+    radial-gradient(40% 44% at 62% 28%, rgba(200,210,222,.15) 0%, rgba(200,210,222,0) 70%),
+    radial-gradient(55% 50% at 6% 0%, rgba(206,216,228,.25) 0%, rgba(206,216,228,0) 70%),
+    radial-gradient(45% 45% at 100% 8%, rgba(118,148,188,.24) 0%, rgba(118,148,188,0) 70%),
+    radial-gradient(55% 45% at 88% 100%, rgba(176,188,202,.17) 0%, rgba(176,188,202,0) 70%),
+    radial-gradient(40% 40% at 22% 82%, rgba(92,114,146,.17) 0%, rgba(92,114,146,0) 70%); }
+@media (max-width: 799px) {
+  body.lv.app { --gl-blur: 10px; }
+  body.lv.app::before { background-image: url("/assets/img/level/forsida-simi.jpg"); background-position: 50% 30%; filter: blur(40px) saturate(.5) brightness(.64); opacity: .3; }
+  body.lv.app::after { background:
+    var(--gl-noise),
+    radial-gradient(150% 90% at 50% 45%, rgba(5,6,7,0) 55%, rgba(5,6,7,.5) 100%),
+    radial-gradient(90% 40% at 50% 55%, rgba(10,11,12,.36) 0%, rgba(10,11,12,0) 100%),
+    var(--gl-hex),
+    linear-gradient(160deg, rgba(220,228,236,0) 18%, rgba(220,228,236,.05) 30%, rgba(220,228,236,0) 42%),
+    radial-gradient(130% 46% at 0% 6%, rgba(206,216,228,.28) 0%, rgba(206,216,228,0) 70%),
+    radial-gradient(110% 38% at 100% 38%, rgba(118,148,188,.26) 0%, rgba(118,148,188,0) 70%),
+    radial-gradient(120% 40% at 15% 100%, rgba(176,188,202,.2) 0%, rgba(176,188,202,0) 70%); }
+}
+
+/* Spjöld: heil sem grunnur (fallback), gler þar sem það er stutt. Ramminn er border-image með halla
+   (hornin eru ferköntuð, svo border-image dugar og truflar ekki gegnsæja fyllinguna). */
+body.lv.app .p, body.lv.app .spilari, body.lv.app .klippur, body.lv.app .veggur .glass, body.lv.app .leikur {
+  border: 1px solid rgba(255,255,255,.1); border-image: var(--gl-edge) 1;
+  background: var(--gl-spec), var(--gl-sheen), var(--gl-solid); box-shadow: var(--gl-shadow); }
+body.lv.app .side { background: var(--gl-spec), linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 40%), var(--gl-solid); }
+body.lv.app .bnav, body.lv.app .ph-top { background: var(--gl-spec), var(--gl-sheen), var(--gl-solid); }
+body.lv.app .demo-bar { background: var(--gl-solid); box-shadow: inset 0 -1px 0 rgba(255,255,255,.08); }
+body.lv.app .toast { background: #0a0b0c; border: 1px solid rgba(255,255,255,.75); box-shadow: 0 20px 44px -12px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.2), 0 0 30px -6px rgba(214,224,236,.2); }
+body.lv.app .cel-box { background: var(--gl-sheen), #0a0b0c; border: 1px solid rgba(255,255,255,.6); box-shadow: 0 0 80px rgba(220,228,236,.22), 0 30px 60px -20px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.24); }
+body.lv.app .lb-x, body.lv.app .lb-nav { background: rgba(48,54,60,.92); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.2); }
+
+/* Fljótandi glerstikur: hliðarvalmynd í tölvu, haus og stika neðst í síma */
+@media (min-width: 800px) {
+  body.lv.app .side { top: 12px; height: calc(100vh - 24px); margin: 12px 0 12px 12px;
+    border: 1px solid rgba(255,255,255,.1); border-image: var(--gl-edge) 1; box-shadow: var(--gl-shadow); }
+}
+@media (max-width: 799px) {
+  body.lv.app .ph-top { margin: 12px 16px 16px; padding: 8px 8px 8px 14px;
+    border: 1px solid rgba(255,255,255,.1); border-image: var(--gl-edge) 1; box-shadow: var(--gl-shadow); }
+  /* Hliðarbil lítil svo lengsta heitið (Veggurinn) komist fyrir á 360px síma */
+  body.lv.app .bnav { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); margin: 0 6px calc(8px + env(safe-area-inset-bottom, 0px)); padding: 5px 4px; gap: 2px;
+    border: 1px solid rgba(255,255,255,.1); border-image: var(--gl-edge) 1;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 22px 34px -28px rgba(236,241,246,.2), 0 1px 2px rgba(0,0,0,.4), 0 18px 40px -12px rgba(0,0,0,.85), 0 0 0 1px rgba(0,0,0,.25); }
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  /* Efnisspjöld: hálfgegnsæ með gljáa. Listar (leikir, færslur á Veggnum) fá þéttari fyllingu. */
+  body.lv.app .p, body.lv.app .spilari, body.lv.app .klippur, body.lv.app .veggur .glass:not(.post) {
+    background: var(--gl-spec), var(--gl-sheen), var(--gl-fill); }
+  body.lv.app .leikur, body.lv.app .veggur .post { background: var(--gl-spec), var(--gl-sheen), var(--gl-fill-list); }
+  /* Raunverulegt frost í tölvu: sexhyrningarnir og ljósið verða óskýr undir spjaldinu. Ekki á löngum listum
+     (myndbönd, leikir, færslur) og ekki í síma, þar sem það kostar of mikið við skrun. */
+  @media (min-width: 800px) {
+    body.lv.app .p:not(.vid, .note-p), body.lv.app .spilari, body.lv.app .klippur, body.lv.app .veggur .glass:not(.post) {
+      -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(150%); backdrop-filter: blur(var(--gl-blur)) saturate(150%); }
+  }
+  body.lv.app .side { background: var(--gl-spec), linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02) 45%, rgba(255,255,255,.04)), rgba(12,14,17,.46);
+    -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(160%); backdrop-filter: blur(var(--gl-blur)) saturate(160%); }
+  body.lv.app .ph-top { background: var(--gl-spec), var(--gl-sheen), rgba(14,16,20,.5);
+    -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(160%); backdrop-filter: blur(var(--gl-blur)) saturate(160%); }
+  body.lv.app .bnav { background: var(--gl-spec), linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.02)), rgba(10,12,15,.6);
+    -webkit-backdrop-filter: blur(12px) saturate(170%); backdrop-filter: blur(12px) saturate(170%); }
+  body.lv.app .demo-bar { background: rgba(21,24,27,.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  body.lv.app .toast { background: var(--gl-sheen), rgba(12,14,17,.72); -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(150%); backdrop-filter: blur(var(--gl-blur)) saturate(150%); }
+  body.lv.app .cel-box { background: var(--gl-sheen), rgba(12,14,17,.66); -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(150%); backdrop-filter: blur(var(--gl-blur)) saturate(150%); }
+}
+/* Myndasýn: dökk fylling án blur (blur sést ekki undir svo dökkri fyllingu og kostar mikið á síma) */
+body.lv.app .lb { background: rgba(4,5,6,.94); }
+
+/* Innkoma síðu: umbúðirnar hreyfast aðeins (transform), glerið sjálft dofnar inn.
+   Ef umbúðirnar fá opacity undir 1 hefur backdrop-filter spjaldanna ekkert að gera óskýrt og glerið birtist ekki fyrr en í lokin. */
+@keyframes inn-gl { from { transform: translateY(14px); } to { transform: none; } }
+@keyframes inn-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  body.lv.app .inn { animation-name: inn-gl; }
+  /* Dofnar: hvert glerspjald og hvert stykki án glers; umbúðir utan um gler dofna aldrei sjálfar.
+     Veggurinn er undantekning: feed.js teiknar allt innihaldið upp á nýtt við hvern smell, svo þar myndi
+     allt blikka. Veggurinn dofnar því inn sem ein heild og ekkert inni í honum fær eigin innkomu. */
+  body.lv.app .inn > :is(.p, .spilari, .klippur, .glass, :not(:has(.p, .spilari, .klippur, .glass))),
+  body.lv.app .inn > .veggur,
+  body.lv.app .inn :has(.p, .spilari, .klippur, .glass):not(.p, .spilari, .klippur, .glass, :is(.p, .spilari, .klippur, .glass) *)
+    > :is(.p, .spilari, .klippur, .glass, :not(:has(.p, .spilari, .klippur, .glass))):not(.veggur *) { animation: inn-fade .4s ease-out both; }
+}
+
+/* Innri flötur í glerinu: dökkir reitir verða hálfgegnsæir, rammar haldast skýrir */
+body.lv.app .inp, body.lv.app .veggur textarea, body.lv.app .veggur select, body.lv.app .veggur .feed-open-txt { background-color: rgba(0,0,0,.4); border-color: #737b84; }
+body.lv.app .inp:hover { border-color: #8b939b; }
+body.lv.app .inp:focus { border-color: #c9d0d6; box-shadow: 0 0 0 4px rgba(223,228,232,.14), 0 0 18px -4px rgba(223,228,232,.3); }
+body.lv.app .blad .inp { background-color: #ffffff; border-color: #6d757d; }
+body.lv.app .sc-box, body.lv.app .fra, body.lv.app .veggur .fgrid .check { background: rgba(0,0,0,.34); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), inset 0 1px 0 rgba(255,255,255,.06); }
+body.lv.app .ring-t { stroke: rgba(255,255,255,.12); }
+body.lv.app .blad-ring .ring-t { stroke: #dfe3e7; }
+body.lv.app .segs i:not(.on), body.lv.app .att-grid .out, body.lv.app .hex:not(.won-hex) { background: rgba(255,255,255,.1); }
+body.lv.app .won .hex { background: var(--silfur); }
+body.lv.app .cn-more { border-top-color: rgba(255,255,255,.1); }
+body.lv.app .cn-tags li, body.lv.app .lk-hreint, body.lv.app .tag:not(.on), body.lv.app .lk-sc:not(.win),
+body.lv.app .veggur .post-head .chip { background: rgba(255,255,255,.1) linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.09), inset 0 1px 0 rgba(255,255,255,.16); }
+
+/* Hnappar og valmynd: gler með gljáa, lyfting við yfirsvif og þrýstingur við smell */
+body.lv.app .b2, body.lv.app .sk, body.lv.app .veggur .feed-chips button, body.lv.app .veggur .tool:not(.item-actions .tool), body.lv.app .veggur .react {
+  background: rgba(255,255,255,.08) linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0) 60%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.13), inset 0 1px 0 rgba(255,255,255,.26), 0 8px 18px -10px rgba(0,0,0,.7);
+  transition: background-color .18s, box-shadow .18s, transform .18s, color .18s; }
+body.lv.app .b2:hover, body.lv.app .veggur .feed-chips button:hover, body.lv.app .veggur .tool:not(.item-actions .tool):hover, body.lv.app .veggur .react:hover {
+  background-color: rgba(255,255,255,.15);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.36), 0 12px 26px -10px rgba(206,216,228,.34); }
+body.lv.app .sk:hover { background: #ffffff; color: #0a0b0c; }
+body.lv.app .b2:active:not(:disabled, [aria-pressed="true"], [aria-current="page"]),
+body.lv.app .veggur :is(.feed-chips button, .react):active:not([aria-pressed="true"], .on) {
+  background-color: rgba(255,255,255,.18);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), inset 0 2px 6px rgba(0,0,0,.28), 0 4px 10px -6px rgba(0,0,0,.6); }
+/* Valdir rofar og síur: ljós fylling án ytri ljóma, svo aðalhnappurinn (.b1) sé áfram sterkastur */
+body.lv.app .b2[aria-pressed="true"], body.lv.app .sk[aria-pressed="true"],
+body.lv.app .veggur .feed-chips button[aria-pressed="true"], body.lv.app .veggur .react.on, body.lv.app .yn .b2[aria-pressed="true"] {
+  background: linear-gradient(180deg, #f3f5f7 0%, #dfe4e8 60%, #d2d8dd 100%); color: #0a0b0c;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), inset 0 -1px 0 rgba(0,0,0,.14), 0 6px 16px -10px rgba(0,0,0,.6); }
+/* Virk síða og valið barn: bjart frostað gler með ljóma */
+body.lv.app .b2[aria-current="page"], body.lv.app .nv[aria-current="page"], body.lv.app .bn[aria-current="page"], body.lv.app .b2.barn[aria-pressed="true"] {
+  background: linear-gradient(180deg, rgba(255,255,255,.97) 0%, rgba(228,233,237,.92) 55%, rgba(198,207,215,.9) 100%); color: #0a0b0c;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.65), inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(0,0,0,.14),
+    0 10px 28px -8px rgba(214,224,236,.5), 0 0 22px -6px rgba(214,224,236,.3); }
+body.lv.app .bn { transition: background-color .18s, color .18s, transform .18s; }
+body.lv.app .bn:active:not([aria-current="page"]) { background: rgba(255,255,255,.1); }
+body.lv.app .nv { transition: background-color .18s, color .18s, transform .18s; }
+body.lv.app .nv:hover:not([aria-current="page"], [aria-pressed="true"]) { background: rgba(255,255,255,.08) linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), inset 0 1px 0 rgba(255,255,255,.16); }
+/* Valið barn í hliðarvalmynd: bjartara gler en hvítur texti, svo virka síðan sé áfram sterkust */
+body.lv.app .nv.barn[aria-pressed="true"] { background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.1)); color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.4), inset 3px 0 0 #dfe4e8, 0 8px 22px -10px rgba(214,224,236,.32); }
+body.lv.app .b1 { transition: filter .18s, transform .18s; }
+body.lv.app .klippa, body.lv.app .lk-btn { transition: background-color .18s, box-shadow .18s; }
+body.lv.app .klippa:hover, body.lv.app .lk-btn:hover { background: rgba(255,255,255,.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+body.lv.app .klippa[aria-pressed="true"] { background: rgba(255,255,255,.13); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,.22), inset 3px 0 0 #dfe4e8; }
+body.lv.app .tala:hover, body.lv.app .tala[aria-pressed="true"] { background: rgba(255,255,255,.16); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body.lv.app .b1:hover, body.lv.app .b2:hover, body.lv.app .nv:hover:not([aria-current="page"]),
+  body.lv.app .veggur .feed-chips button:hover, body.lv.app .veggur .react:hover { transform: translateY(-1px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.lv.app .b1:active, body.lv.app .b2:active, body.lv.app .nv:active, body.lv.app .bn:active { transform: translateY(1px) scale(.985); }
+}
+
+/* Áhersla: nafn og fyrirsagnir í málmi, spjaldið fær ljóma í lit stigsins (brons, silfur, gull) */
+body.lv.app .ov-name, body.lv.app .pg-head .h1 { background: linear-gradient(180deg, #ffffff 0%, #f1f4f6 42%, #b9c2ca 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; padding: .14em .06em 0 0; margin-top: -.14em; }
+body.lv.app .kort { filter: drop-shadow(0 20px 28px rgba(0,0,0,.6)) drop-shadow(0 0 44px rgba(213,219,224,.26)); }
+/* Geislabaugur á bak við spjaldið: mjúkur hringljómi í lit stigsins */
+body.lv.app .ov-left { position: relative; isolation: isolate; --halo: #e6ebf1; }
+body.lv.app .ov-left:has(> .kort.t-gull) { --halo: #ecd08d; }
+body.lv.app .ov-left:has(> .kort.t-brons) { --halo: #e8b48e; }
+body.lv.app .ov-left:has(> .kort)::before { content: ""; position: absolute; z-index: -1; left: -40px; top: -48px; width: calc(min(100%, 340px) + 80px); height: 566px;
+  pointer-events: none; background: radial-gradient(closest-side, rgba(213,219,224,.22) 0%, rgba(213,219,224,.08) 55%, rgba(213,219,224,0) 100%); }
+@media (max-width: 799px) { body.lv.app .ov-left:has(> .kort)::before { left: -16px; width: calc(100% + 32px); } }
+@supports (color: color-mix(in srgb, red 50%, transparent)) {
+  body.lv.app .kort { filter: drop-shadow(0 20px 28px rgba(0,0,0,.6)) drop-shadow(0 0 20px color-mix(in srgb, var(--tint, #d5dbe0) 36%, transparent))
+    drop-shadow(0 0 60px color-mix(in srgb, var(--tint, #d5dbe0) 38%, transparent)); }
+  body.lv.app .ov-left:has(> .kort)::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--halo) 30%, transparent) 0%,
+    color-mix(in srgb, var(--halo) 12%, transparent) 55%, color-mix(in srgb, var(--halo) 0%, transparent) 100%); }
+}
+/* Sími: enginn breiður 60px ljómi, því filter á .kort er teiknaður upp á nýtt í hverjum ramma þegar spjaldinu er snúið.
+   Breiði ljóminn kemur þá frá geislabaugnum (.ov-left::before), sem er kyrr. */
+@media (max-width: 799px) {
+  body.lv.app .kort { filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)) drop-shadow(0 0 24px rgba(213,219,224,.26)); }
+  @supports (color: color-mix(in srgb, red 50%, transparent)) {
+    body.lv.app .kort { filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)) drop-shadow(0 0 24px color-mix(in srgb, var(--tint, #d5dbe0) 40%, transparent)); }
+  }
+}
+body.lv.app .ch-line { filter: drop-shadow(0 0 8px rgba(223,228,232,.38)); }
+body.lv.app .ring:not(.blad-ring) .ring-f { filter: drop-shadow(0 0 6px rgba(223,228,232,.34)); }
+
+/* Minna gegnsæi: allt heilt og engin mynd á bak við */
+@media (prefers-reduced-transparency: reduce) {
+  body.lv.app::before, body.lv.app .ov-left::before { display: none; }
+  /* Sömu vægi og glerreglurnar í @supports (.p:not(...) og .glass:not(.post)), annars tapa þessar reglur */
+  body.lv.app .p, body.lv.app .p:not(.vid, .note-p), body.lv.app .spilari, body.lv.app .klippur,
+  body.lv.app .veggur .glass, body.lv.app .veggur .glass:not(.post), body.lv.app .leikur { background: var(--gl-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.lv.app .side, body.lv.app .bnav, body.lv.app .ph-top, body.lv.app .demo-bar { background: var(--gl-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.lv.app .toast, body.lv.app .cel-box { background: #0a0b0c; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.lv.app .lb { background: #050606; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.lv.app .lb-x, body.lv.app .lb-nav { background: #30363c; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.lv.app .b1, body.lv.app .b2, body.lv.app .sk, body.lv.app .nv, body.lv.app .bn, body.lv.app .klippa, body.lv.app .lk-btn, body.lv.app .veggur .react { transition: none; }
+}
+@media print {
+  body.lv.app::before, body.lv.app::after, body.lv.app .ov-left::before { display: none !important; content: none; }
+}
+body.lv.app .blad { box-shadow: 0 28px 52px -26px rgba(0,0,0,.95), 0 2px 8px rgba(0,0,0,.3); }
+
+/* ==========================================================================
+   Merkið: orðið "level" í platínu. Sama klasi (.lv-word) í foreldrasýn, forsíðu og þjálfarasýn.
+   Lágstafir, þungt letur og þétt bil. Málmhalli með skörpum sjóndeildarhring og fínni spegillínu.
+   ========================================================================== */
+.lv-word { position: relative; display: inline-block; font-family: "Archivo", "Arial Black", sans-serif; font-style: normal; font-weight: 900; font-stretch: 112%;
+  font-size: 40px; line-height: .9; letter-spacing: -.07em; text-transform: lowercase; white-space: nowrap; padding: .06em .14em .12em .02em;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0) 43%, rgba(255,255,255,.95) 46.5%, rgba(255,255,255,0) 50%),
+    linear-gradient(180deg, #ffffff 0%, #f3f6f9 26%, #cfd7e0 44%, #7d8b9a 50%, #a9b5c2 66%, #e6ebf0 88%, #ffffff 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0,0,0,.6)) drop-shadow(0 0 16px rgba(214,224,236,.16)); }
+@media (forced-colors: active) { .lv-word { background: none; color: CanvasText; -webkit-text-fill-color: currentColor; filter: none; } }
+@media print { .lv-word { background: none; color: #000; -webkit-text-fill-color: #000; filter: none; } }
+
+/* ==========================================================================
+   Platína: hæg og mild ljósrák yfir silfurspjöldum (spjaldið í appinu, forsíðuspjaldið og stigaspjaldið).
+   Aðeins transform og opacity, svo hún kostar lítið. Engin hreyfing með prefers-reduced-motion.
+   ========================================================================== */
+.plat-sweep { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.plat-sweep::before { content: ""; position: absolute; top: -12%; bottom: -12%; left: -60%; width: 60%; opacity: 0;
+  background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.1) 30%, rgba(255,255,255,.7) 50%, rgba(255,255,255,.1) 70%, rgba(255,255,255,0) 100%);
+  transform: translateX(0) skewX(-14deg); }
+@keyframes plat-sweep {
+  0% { transform: translateX(0) skewX(-14deg); opacity: 0; }
+  5% { opacity: 1; }
+  30% { opacity: 1; }
+  36%, 100% { transform: translateX(340%) skewX(-14deg); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .plat-sweep::before { animation: plat-sweep 8s 1.2s cubic-bezier(.45,.05,.3,1) infinite; }
+  .lv-k-silfur .plat-sweep::before { animation-delay: 2.4s; }
+}
+
+/* ==========================================================================
+   Línurit forsíðunnar: sama útlit og í appinu
+   ========================================================================== */
+.lv-ch-grid { fill: none; stroke: rgba(255,255,255,.075); stroke-width: 1; }
+.lv-ch-thr { fill: none; stroke: rgba(222,230,238,.5); stroke-width: 1.5; stroke-linecap: round; }
+.lv-ch-thr-t { fill: #dfe4e8; font-family: "Manrope", sans-serif; font-weight: 700; }
+.lv-ch-line { filter: drop-shadow(0 0 7px rgba(214,224,236,.5)); }
+.lv-ch-val { fill: #ffffff; font-family: "Manrope", sans-serif; font-weight: 800; paint-order: stroke; stroke: rgba(12,14,17,.9); stroke-width: 5px; stroke-linejoin: round; }
+[data-area] { transition: opacity .2s linear; }
+
+/* ==========================================================================
+   Gler á forsíðunni: sama útlit og í appinu (body.landing, fyrir innskráningu)
+   Bakgrunnur: stállitað ljós, sexhyrningamynstur og fínt korn í föstu lagi (body::after).
+   Spjöld: frostað gler með spegilbrún, ljósum ramma með halla, innri ljóma og dýpt.
+   Blur aðeins í tölvu (haus, innskráning, línuritið). Í síma ekkert blur, aðeins hálfgegnsæ fylling.
+   Án stuðnings eða með prefers-reduced-transparency verða spjöldin heil.
+   ========================================================================== */
+body.landing {
+  --lg-blur: 20px;
+  --lg-fill: rgba(19,22,27,.56);
+  --lg-solid: #15181b;
+  --lg-sheen: linear-gradient(158deg, rgba(255,255,255,.1) 0%, rgba(255,255,255,.03) 30%, rgba(255,255,255,0) 54%, rgba(255,255,255,.035) 100%);
+  --lg-spec: radial-gradient(70% 90px at 22% 0%, rgba(232,238,244,.1) 0%, rgba(232,238,244,0) 100%);
+  --lg-edge: linear-gradient(160deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.16) 18%, rgba(255,255,255,.06) 50%, rgba(255,255,255,.09) 78%, rgba(255,255,255,.24) 100%);
+  --lg-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 26px 44px -34px rgba(236,241,246,.22), inset 0 -1px 0 rgba(0,0,0,.22),
+    0 1px 2px rgba(0,0,0,.4), 0 14px 28px -14px rgba(0,0,0,.65), 0 44px 80px -40px rgba(0,0,0,.95);
+  --lg-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 180px 180px;
+  --lg-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='90' viewBox='0 0 51.96 90'%3E%3Cpath d='M0 15 25.98 0 51.96 15v30L25.98 60 0 45zM25.98 60v30' fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1'/%3E%3C/svg%3E") 0 0 / 52px 90px;
+}
+/* Html fær merkjalitinn og body verður gegnsætt, svo bakgrunnslagið (z-index -1) sjáist undir köflunum */
+html:has(body.landing) { background: #0a0b0c; }
+html:has(body.landing) body.landing, body.landing .lvf { background: transparent; }
+body.landing::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    var(--lg-noise),
+    radial-gradient(130% 110% at 50% 40%, rgba(5,6,7,0) 58%, rgba(5,6,7,.55) 100%),
+    var(--lg-hex),
+    linear-gradient(118deg, rgba(220,228,236,0) 26%, rgba(220,228,236,.045) 40%, rgba(220,228,236,0) 54%),
+    radial-gradient(55% 50% at 6% 10%, rgba(206,216,228,.16) 0%, rgba(206,216,228,0) 70%),
+    radial-gradient(45% 45% at 100% 30%, rgba(118,148,188,.2) 0%, rgba(118,148,188,0) 70%),
+    radial-gradient(55% 45% at 80% 100%, rgba(176,188,202,.14) 0%, rgba(176,188,202,0) 70%),
+    radial-gradient(40% 40% at 18% 80%, rgba(92,114,146,.16) 0%, rgba(92,114,146,0) 70%); }
+@media (max-width: 799px) {
+  body.landing::after { background:
+    var(--lg-noise),
+    var(--lg-hex),
+    radial-gradient(130% 40% at 0% 20%, rgba(206,216,228,.16) 0%, rgba(206,216,228,0) 70%),
+    radial-gradient(110% 38% at 100% 55%, rgba(118,148,188,.2) 0%, rgba(118,148,188,0) 70%),
+    radial-gradient(120% 40% at 15% 100%, rgba(176,188,202,.15) 0%, rgba(176,188,202,0) 70%); }
+}
+
+/* Glerspjöldin: heil fylling sem grunnur */
+body.landing .lv-head, body.landing .lv-login, body.landing .lv-panel, body.landing .lv-steps li, body.landing .lv-pts-list,
+body.landing .lv-safe dl > div, body.landing .lv-foot {
+  border: 1px solid rgba(255,255,255,.1); border-image: var(--lg-edge) 1;
+  background: var(--lg-spec), var(--lg-sheen), var(--lg-solid); box-shadow: var(--lg-shadow); }
+
+/* Efsti hluti: dökkur grunnur sem dofnar út neðst, svo engin brún sjáist milli myndarinnar og bakgrunnslagsins */
+body.landing .lv-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -80px; height: 80px; pointer-events: none;
+  background: linear-gradient(180deg, #0a0b0c 0%, rgba(10,11,12,0) 100%); }
+body.landing #demo:not([hidden]) + #app .lv-hero { padding-top: 52px; }
+@media (max-width: 799px) {
+  body.landing .lv-hero { background: #0a0b0c; }
+  body.landing #demo:not([hidden]) + #app .lv-hero { padding-top: 44px; }
+}
+/* Haus: fljótandi glerstika */
+body.landing .lv-head { margin: 0 -14px; padding: 8px 12px 8px 22px; }
+/* Innskráningin: glerspjald yfir myndbandinu */
+body.landing .lv-login { padding: 26px 28px 22px; }
+body.landing .lv-login .code-form input { background: rgba(0,0,0,.42); border-color: #737b84; }
+body.landing .lv-login .code-form input:hover { border-color: #8b939b; }
+body.landing .lv-login .code-form input:focus { border-color: #c9d0d6; box-shadow: 0 0 0 4px rgba(223,228,232,.14), 0 0 18px -4px rgba(223,228,232,.3); outline: none; }
+body.landing .lv-login .code-form input:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+body.landing .lv-login .or::before, body.landing .lv-login .or::after { background: rgba(255,255,255,.16); }
+
+/* Fyrirsagnir í platínu, eins og nafnið í appinu (ljósi kaflinn heldur dökkum texta) */
+body.landing .lv-h2:not(.lv-light .lv-h2) { background: linear-gradient(180deg, #ffffff 0%, #f1f4f7 40%, #b8c3ce 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; padding: .14em .08em 0 0; margin-top: -.14em; }
+body.landing .lv-step-n { background: linear-gradient(180deg, #ffffff 0%, #e4e9ee 44%, #8492a1 52%, #d3dae2 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; padding-right: .1em; }
+
+/* Spjöldin þrjú: ljómi í lit stigsins undir hverju spjaldi (kyrr) */
+@supports (color: color-mix(in srgb, red 50%, transparent)) {
+  body.landing .lv-card-floor { background:
+    radial-gradient(48% 46% at 50% 62%, rgba(0,0,0,.72) 0%, rgba(0,0,0,.34) 55%, rgba(0,0,0,0) 100%),
+    radial-gradient(closest-side, color-mix(in srgb, var(--tint) 20%, transparent) 0%, color-mix(in srgb, var(--tint) 0%, transparent) 100%); }
+}
+body.landing .lv-card-stats { box-shadow: 0 -1px 0 rgba(255,255,255,.6), inset 0 1px 0 rgba(255,255,255,.08); }
+
+/* Svona virkar það: hvert skref er glerspjald */
+body.landing .lv-how-h { margin-bottom: 40px; }
+body.landing .lv-steps { display: grid; gap: 12px; }
+body.landing .lv-steps li, body.landing .lv-steps li:last-child { padding: 26px 28px; }
+body.landing .lv-panel { clip-path: none; }
+body.landing .lv-panel-stats { border-top-color: rgba(255,255,255,.12); }
+body.landing .lv-panel-big { background: linear-gradient(180deg, #ffffff 0%, #eef2f6 46%, #9aa7b5 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; padding: .1em .08em 0 0; margin-top: -.1em; }
+
+/* Stigaleikurinn: listinn í gleri, glerhnappar */
+body.landing .lv-pts-list { padding: 6px 28px 24px; }
+body.landing .lv-rows { border-bottom: 0; }
+body.landing .lv-row { border-top-color: rgba(255,255,255,.1); }
+body.landing .lv-row:first-child { border-top: 0; }
+body.landing .lv-skref { border: 0; background: rgba(255,255,255,.08) linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,0) 60%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,.3), 0 8px 18px -10px rgba(0,0,0,.7);
+  transition: background-color .18s, color .18s, box-shadow .18s; }
+body.landing .lv-skref:hover { background: linear-gradient(180deg, #ffffff 0%, #e9eef2 60%, #d5dce3 100%); color: #0a0b0c;
+  box-shadow: inset 0 1px 0 #ffffff, 0 10px 24px -10px rgba(214,224,236,.5); }
+
+/* Ljósi kaflinn: platína með spegilrönd í stað flats grás */
+body.landing .lv-light {
+  background: radial-gradient(60% 70% at 18% 0%, rgba(255,255,255,.75) 0%, rgba(255,255,255,0) 70%),
+    linear-gradient(158deg, #f4f7fa 0%, #e3e8ee 38%, #cfd7e0 68%, #e4e9ee 100%);
+  box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(0,0,0,.2), 0 40px 80px -40px rgba(0,0,0,.9); }
+body.landing .lv-paper { box-shadow: 0 30px 50px -24px rgba(16,22,30,.5), 0 2px 6px rgba(16,22,30,.18); }
+
+/* Öryggi: þrjú glerspjöld */
+body.landing .lv-safe dl { gap: 12px; }
+body.landing .lv-safe dl > div { padding: 22px 26px; }
+/* Fótur: glerstika */
+body.landing .lv-foot { border-left: 0; border-right: 0; border-bottom: 0; border-image: none; border-top: 1px solid rgba(255,255,255,.16); }
+
+/* Gler þar sem það er stutt. Blur aðeins í tölvu og aðeins á fáum stökum flötum. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body.landing .lv-head, body.landing .lv-login, body.landing .lv-panel, body.landing .lv-steps li, body.landing .lv-pts-list,
+  body.landing .lv-safe dl > div, body.landing .lv-foot { background: var(--lg-spec), var(--lg-sheen), var(--lg-fill); }
+  body.landing .lv-head { background: var(--lg-spec), var(--lg-sheen), rgba(12,14,17,.42); }
+  @media (min-width: 800px) {
+    body.landing .lv-head, body.landing .lv-login, body.landing .lv-panel {
+      -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(150%); backdrop-filter: blur(var(--lg-blur)) saturate(150%); }
+    body.landing .lv-login { background: var(--lg-spec), var(--lg-sheen), rgba(14,16,20,.46); }
+  }
+}
+
+@media (max-width: 799px) {
+  body.landing .lv-head { margin: 0 -8px; padding: 6px 10px 6px 14px; }
+  body.landing .lv-login { margin: 28px -4px 0; padding: 20px 18px 18px; }
+  body.landing .lv-how-h { margin-bottom: 24px; }
+  body.landing .lv-steps li, body.landing .lv-steps li:last-child { padding: 20px 20px; }
+  body.landing .lv-pts-list { margin-top: 20px; padding: 0 18px 18px; }
+  body.landing .lv-rows { margin-top: 0; }
+  body.landing .lv-safe dl > div { padding: 18px 20px; }
+}
+
+/* Minna gegnsæi: heil spjöld, ekkert blur */
+@media (prefers-reduced-transparency: reduce) {
+  body.landing .lv-head, body.landing .lv-login, body.landing .lv-panel, body.landing .lv-steps li, body.landing .lv-pts-list,
+  body.landing .lv-safe dl > div, body.landing .lv-foot { background: var(--lg-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* Prentun: hvítt blað, svartur texti, engin lög eða gler */
+@media print {
+  html:has(body.landing), body.landing, body.landing .lvf { background: #ffffff !important; }
+  body.landing::after, body.landing .lv-hero-video, body.landing .lv-hero-shade, body.landing .lv-card-floor, body.landing .plat-sweep { display: none !important; }
+  body.landing .lvf, body.landing .lvf * { color: #000000 !important; -webkit-text-fill-color: #000000 !important; }
+  body.landing .lv-head, body.landing .lv-login, body.landing .lv-panel, body.landing .lv-steps li, body.landing .lv-pts-list,
+  body.landing .lv-safe dl > div, body.landing .lv-foot { background: #ffffff !important; box-shadow: none !important; border: 1px solid #999999 !important; border-image: none !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+
+/* ==========================================================================
+   App á síma og spjaldtölvu (heimaskjár, standalone)
+   viewport-fit=cover: síðan nær undir hak, stöðustiku og heimastiku, svo öryggissvæðin
+   (env(safe-area-inset-*)) eru tekin frá hér. Í venjulegum vafra eru þau 0 og ekkert breytist.
+   dvh: rétt hæð á síma þegar vafrastikan birtist og hverfur (100vh er fallback).
+   ========================================================================== */
+body { min-height: 100dvh; }
+.ap, .solo { min-height: 100dvh; }
+@media (min-width: 800px) { .side { height: 100dvh; } }
+
+/* Stöðustikan (black-translucent) liggur yfir efninu: dökk rönd undir henni svo klukkan sjáist þegar skrunað er */
+#app::before { content: ""; position: fixed; top: 0; left: 0; right: 0; z-index: 45; height: env(safe-area-inset-top, 0px); pointer-events: none;
+  background: rgba(10,11,12,.86); }
+
+/* Foreldrasýn: efnið byrjar fyrir neðan hakið */
+body.lv.app { padding-top: env(safe-area-inset-top, 0px); }
+
+/* Forsíða: myndbandið nær upp undir stöðustikuna, hausinn byrjar fyrir neðan hana */
+.lv-hero { padding-top: calc(32px + env(safe-area-inset-top, 0px)); }
+body.landing .demo-bar { top: env(safe-area-inset-top, 0px); }
+body.landing #demo:not([hidden]) + #app .lv-hero { padding-top: calc(52px + env(safe-area-inset-top, 0px)); }
+@media (max-width: 799px) {
+  .lv-hero { padding-top: calc(16px + env(safe-area-inset-top, 0px)); }
+  body.landing #demo:not([hidden]) + #app .lv-hero { padding-top: calc(44px + env(safe-area-inset-top, 0px)); }
+}
+/* Sími á hlið: forsíðan fyllir einn skjá í stað 900 px */
+@media (min-width: 800px) and (max-height: 600px) { .lv-hero { min-height: 100svh; } }
+.lv-logo { min-width: 44px; min-height: 44px; }
+
+/* Sími á hlið og spjaldtölvur með tölvuútliti: hliðarvalmyndin og efnið víkja fyrir hakinu */
+@media (min-width: 800px) {
+  body.lv.app .side { top: max(12px, env(safe-area-inset-top, 0px));
+    height: calc(100vh - max(12px, env(safe-area-inset-top, 0px)) - max(12px, env(safe-area-inset-bottom, 0px)));
+    height: calc(100dvh - max(12px, env(safe-area-inset-top, 0px)) - max(12px, env(safe-area-inset-bottom, 0px)));
+    margin: 12px 0 max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+  .ap-main { padding-right: max(44px, calc(12px + env(safe-area-inset-right, 0px))); padding-bottom: max(56px, calc(24px + env(safe-area-inset-bottom, 0px))); }
+}
+/* Lágur skjár (sími á hlið): þéttari valmynd svo allir flipar sjáist án þess að skruna */
+@media (min-width: 800px) and (max-height: 600px) {
+  body.lv.app .side { padding: 16px 12px 12px; }
+  .side-logo { padding: 0 18px 14px; }
+  .side-logo .logo { height: 40px; }
+  .side-foot { padding-top: 16px; }
+  .ap-main { padding-top: 24px; }
+}
+
+/* Símaútlit á breiðum síma á hlið: dálkurinn er fyrir miðju, en tryggjum að hann fari aldrei undir hakið */
+@media (max-width: 799px) {
+  .ap { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); box-sizing: content-box; }
+}
+body.lv.app .ap { min-height: calc(100dvh - env(safe-area-inset-top, 0px)); }
+
+/* Myndasýn: virðir öll öryggissvæðin og skrunar ef textinn er hærri en skjárinn (sími á hlið) */
+.lb { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  overflow-y: auto; overscroll-behavior: contain; }
+.lb-stage { min-height: 180px; }
+@media (max-height: 500px) { .lb-bar { padding: 6px 16px; } .lb-info { padding: 8px 16px 10px; } }
+
+/* Fögnun: kassinn helst innan skjásins og öryggissvæðanna */
+.celebrate { padding: max(20px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
+.cel-box { max-width: min(320px, 100%); max-height: 100%; overflow: auto; }
+
+/* Snertifletir: minnst 44 px */
+.e-x { width: 44px; height: 44px; }
+.veggur .post .item-actions .tool { min-width: 44px; justify-content: center; }
+.lv-skref { flex: none; min-width: 44px; }
+.lv-row-l { min-width: 0; overflow-wrap: anywhere; }
+.demo-bar { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Mjótt tölvuútlit (sími á hlið, um 800 til 1000 px): spjaldið og stigaspjaldið hlið við hlið urðu of þröng
+   og stigaspjaldið fór út fyrir skjáinn. Hér fara þau hvort undir annað. */
+@media (min-width: 800px) and (max-width: 1000px) {
+  .ov-left { display: flex; flex-direction: column; align-items: stretch; }
+  .ov-left .kort, .ov-left .flip-row { width: 100%; max-width: 400px; align-self: center; }
+}
+
+/* Innkoman skilur ekki eftir transform þegar hún er búin (fill backwards í stað both).
+   Annars verður .inn rammi fyrir position: fixed og myndasýn Veggjarins fyllti ekki skjáinn. */
+.inn { animation-fill-mode: backwards; }
+/* Myndasýn opin: stikan neðst fer ekki yfir hana (myndasýn Veggjarins er inni í lagi með lægra z-index) */
+body.lb-open .bnav, body.lb-open .c-tabbar { visibility: hidden; }

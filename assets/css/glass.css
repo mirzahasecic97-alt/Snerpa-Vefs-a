@@ -159,3 +159,6 @@
     linear-gradient(rgba(34,37,41,.85), rgba(34,37,41,.85)) padding-box,
     linear-gradient(135deg, #ffffff 0%, #aab3bc 28%, #f1f3f5 50%, #8a949d 72%, #e8ebee 100%) border-box;
 }
+/* Level súlurnar hallast (skewX), svo síðasta tóma súlan klipptist á brúninni: leyfa yfirflæði */
+.hero-level svg { overflow: visible; margin-right: 3px; }
+.hero-level svg rect.next { stroke-width: 1.4; }

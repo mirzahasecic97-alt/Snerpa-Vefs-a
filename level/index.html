@@ -10,6 +10,12 @@
 <link rel="icon" type="image/svg+xml" href="/assets/img/level/level-merki-silfur.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/img/level/level-app-takn.png">
+<link rel="manifest" href="/level/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Level">
+<meta name="application-name" content="Level">
 <link rel="preload" href="/assets/fonts/level/archivo-latin-standard-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/level/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/level/level.css">
@@ -127,7 +133,7 @@
   var state = { user: null, players: [], groups: [], childId: null, staff: false, tab: "yfirlit", d: null, busy: false,
     flip: false, stat: null, bar: "", goalForm: false, entryFor: null, allEntries: {}, form: null, openM: null, mf: null,
     drillSkill: "", drill: null, playing: false, lb: null, urls: {}, notesOpen: false, medalsAll: false, vidForm: false, loadSeq: 0 };
-  function freshMf() { return { tid: "", us: 0, them: 0, goals: 0, assists: 0, minutes: 0, clean: false }; }
+  function freshMf() { return { tid: "", us: 0, them: 0, goals: 0, assists: 0, clean: false }; }
   state.mf = freshMf();
 
   if (api.mode === "demo") document.getElementById("demo").hidden = false;
@@ -138,24 +144,26 @@
   function afterLogin() { location.href = "/level"; }
   var LV_STATS = [["SNE", "Fyrsta snerting"], ["SEN", "Sendingar"], ["KNA", "Knattrak"], ["SKO", "Skot"], ["LEI", "Leikskilningur"], ["VIN", "Vinnusemi"]];
   var LV_TIERS = [
-    { name: "Brons", range: "undir 65", note: "Flestir byrja hér.", ovr: 58, pos: "VAR", v: [55, 60, 52, 50, 58, 72], drop: "112px", tint: "#e8b48e",
+    { name: "Brons", range: "undir 65", note: "Flestir byrja hér.", ovr: 58, pos: "VAR", v: [55, 60, 52, 50, 58, 72], drop: "112px", tint: "#e8b48e", key: "brons",
       metal: "linear-gradient(158deg, #edbd98 0%, #c58a60 26%, #99603a 54%, #c98f66 78%, #8a5431 100%)",
       rim: "linear-gradient(140deg, #ffe6d2 0%, #a8683f 30%, #f6cdae 52%, #7a4727 76%, #eebb95 100%)" },
-    { name: "Silfur", range: "65 til 74", note: "Iðkandinn er farinn að ná tökum á grunninum.", ovr: 70, pos: "MIÐ", v: [69, 74, 66, 63, 71, 78], drop: "56px", tint: "#d5dbe0",
-      metal: "linear-gradient(158deg, #ffffff 0%, #ccd3d9 26%, #98a2ac 54%, #d9dfe4 78%, #8d97a1 100%)",
-      rim: "linear-gradient(140deg, #ffffff 0%, #8e98a2 30%, #ffffff 52%, #737d87 76%, #e9edf0 100%)" },
-    { name: "Gull", range: "75 og hærra", note: "Fyrir þá sem hafa bætt sig mest.", ovr: 82, pos: "SÓK", v: [81, 79, 84, 88, 77, 83], drop: "0px", tint: "#ecd08d",
+    { name: "Silfur", range: "65 til 74", note: "Iðkandinn er farinn að ná tökum á grunninum.", ovr: 70, pos: "MIÐ", v: [69, 74, 66, 63, 71, 78], drop: "56px", tint: "#e6ebf1", key: "silfur",
+      metal: "var(--silfur)", rim: "var(--silfur-rim)" },
+    { name: "Gull", range: "75 og hærra", note: "Fyrir þá sem hafa bætt sig mest.", ovr: 82, pos: "SÓK", v: [81, 79, 84, 88, 77, 83], drop: "0px", tint: "#ecd08d", key: "gull",
       metal: "linear-gradient(158deg, #fdf0c8 0%, #dfbb70 26%, #ae8436 54%, #e5c47c 78%, #9b732b 100%)",
       rim: "linear-gradient(140deg, #fffbe9 0%, #b78b3c 30%, #fff0c2 52%, #8a6423 76%, #f3d795 100%)" }
   ];
   function lvDots(v) { return v.map(function (x, i) { var p = hexAt(i, x); return "M" + (p[0] - 3.4).toFixed(1) + "," + p[1].toFixed(1) + "a3.4,3.4 0 1,0 6.8,0a3.4,3.4 0 1,0 -6.8,0Z"; }).join(""); }
   function lvCard(t) {
-    return '<article class="lv-card-wrap" style="--drop:' + t.drop + ';--rim:' + t.rim + ';--metal:' + t.metal + ';--tint:' + t.tint + '">' +
-      '<div class="lv-tilt lv-card-shadow" data-tilt><div class="lv-card"><div class="lv-card-face">' +
+    // Skugginn (.lv-card-floor) er kyrr undir spjaldinu; aðeins spjaldið sjálft hallar sér
+    return '<article class="lv-card-wrap lv-k-' + t.key + '" style="--drop:' + t.drop + ';--rim:' + t.rim + ';--metal:' + t.metal + ';--tint:' + t.tint + '">' +
+      '<div class="lv-card-hold"><div class="lv-card-floor" aria-hidden="true"></div>' +
+      '<div class="lv-tilt" data-tilt><div class="lv-card"><div class="lv-card-face">' +
         '<svg class="lv-card-engrave" viewBox="0 0 390 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
           '<path d="' + ENGRAVE + '" transform="translate(.9 1.1)" fill="none" stroke="#ffffff" stroke-opacity=".3" stroke-width=".8"/>' +
           '<path d="' + ENGRAVE + '" fill="none" stroke="#0f1011" stroke-opacity=".2" stroke-width=".8"/></svg>' +
         '<div class="lv-card-shine" data-shine aria-hidden="true"></div>' +
+        (t.key === "silfur" ? '<div class="plat-sweep" aria-hidden="true"></div>' : '') +
         '<div class="lv-card-top"><b class="lv-card-ovr">' + t.ovr + '</b><span class="lv-card-pos">' + t.pos + '</span></div>' +
         '<svg class="lv-card-radar" viewBox="-120 -112 240 224" role="img" aria-label="Sexhyrningur sem sýnir færnitölurnar">' +
           '<path d="' + RADAR_GUIDE + ' M0,-100V100 M86.6,-50L-86.6,50 M86.6,50L-86.6,-50" fill="none" stroke="#0f1011" stroke-opacity=".5" stroke-width=".9"/>' +
@@ -168,45 +176,84 @@
         '<div class="lv-card-stats">' + t.v.map(function (x, i) {
           return '<button type="button" class="lv-tala" data-stat aria-pressed="false" aria-label="' + LV_STATS[i][1] + ' ' + x + '">' + LV_STATS[i][0] + '<b>' + x + '</b></button>';
         }).join("") + '</div>' +
-      '</div></div></div>' +
+      '</div></div></div></div>' +
       '<h3 class="lv-card-name">' + t.name + ' <span>' + t.range + '</span></h3>' +
       '<p class="lv-card-note" data-note aria-live="polite">' + t.note + '</p>' +
     '</article>';
   }
-  var LV_MONTHS = [["sep", 60], ["okt", 61], ["nóv", 61], ["des", 63], ["jan", 64], ["feb", 65]];
-  var LV_CH_DESK = { W: 560, H: 230, x0: 20, dx: 104, y0: 180, k: 30, ly: 220, fs: 15, r: 5, lw: 5, dash: "5 6", dy: 30, ty: 20, hw: 104, hh: 228, dr: 10, ds: 4, cls: "lv-chart lv-dk" };
-  var LV_CH_PHONE = { W: 306, H: 170, x0: 14, dx: 55, y0: 131, k: 21, ly: 164, fs: 14, r: 4, lw: 4, dash: "4 5", dy: 26, ty: 16, hw: 54, hh: 172, dr: 8, ds: 3, cls: "lv-chart lv-ph" };
+  // Mjúk lína gegnum punktana (monotone cubic, Fritsch og Carlson): sveigist aldrei upp fyrir eða niður fyrir punktana
+  function cx(q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }
+  function smooth(p) {
+    var n = p.length, i, dx = [], m = [], t = [];
+    if (n < 2) return "";
+    if (n === 2) return "M" + cx(p[0]) + "L" + cx(p[1]);
+    for (i = 0; i < n - 1; i++) { dx[i] = p[i + 1][0] - p[i][0]; m[i] = (p[i + 1][1] - p[i][1]) / dx[i]; }
+    t[0] = m[0]; t[n - 1] = m[n - 2];
+    for (i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+    for (i = 0; i < n - 1; i++) {
+      if (m[i] === 0) { t[i] = 0; t[i + 1] = 0; continue; }
+      var a = t[i] / m[i], b = t[i + 1] / m[i], h = a * a + b * b;
+      if (h > 9) { var k = 3 / Math.sqrt(h); t[i] = k * a * m[i]; t[i + 1] = k * b * m[i]; }
+    }
+    var d = "M" + cx(p[0]);
+    for (i = 0; i < n - 1; i++) {
+      var s = dx[i] / 3;
+      d += "C" + cx([p[i][0] + s, p[i][1] + t[i] * s]) + " " + cx([p[i + 1][0] - s, p[i + 1][1] - t[i + 1] * s]) + " " + cx(p[i + 1]);
+    }
+    return d;
+  }
+  // Litir línuritanna: platína í línunni, fylling sem dofnar niður og mjúkur ljómi um síðasta punktinn
+  var chN = 0;
+  function chDefs(id, W) {
+    return '<defs><linearGradient id="' + id + 's" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + W + '" y2="0">' +
+        '<stop offset="0" stop-color="#7f8c9b"/><stop offset=".5" stop-color="#cfd8e1"/><stop offset="1" stop-color="#ffffff"/></linearGradient>' +
+      '<linearGradient id="' + id + 'a" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#e4ebf2" stop-opacity=".4"/><stop offset=".55" stop-color="#b9c4cf" stop-opacity=".12"/><stop offset="1" stop-color="#b9c4cf" stop-opacity="0"/></linearGradient>' +
+      '<radialGradient id="' + id + 'h"><stop offset="0" stop-color="#f4f7fa" stop-opacity=".55"/><stop offset=".45" stop-color="#dfe7ef" stop-opacity=".18"/><stop offset="1" stop-color="#dfe7ef" stop-opacity="0"/></radialGradient></defs>';
+  }
+  var LV_MONTHS = [["sep", 60], ["okt", 62], ["nóv", 63], ["des", 65], ["jan", 67], ["feb", 70]];
+  var LV_CH_DESK = { W: 560, H: 230, x0: 20, dx: 104, y0: 180, k: 15, ly: 220, fs: 15, r: 5, lw: 5, dash: "2 7", dy: 30, ty: 20, hw: 104, hh: 228, dr: 8, ds: 3, cls: "lv-chart lv-dk" };
+  var LV_CH_PHONE = { W: 306, H: 170, x0: 14, dx: 55, y0: 131, k: 10.5, ly: 164, fs: 14, r: 4, lw: 4, dash: "2 6", dy: 26, ty: 16, hw: 54, hh: 172, dr: 6.5, ds: 2.5, cls: "lv-chart lv-ph" };
   function lvChart(g) {
+    var id = "lvc" + (++chN);
     var pts = LV_MONTHS.map(function (m, i) { return [g.x0 + i * g.dx, g.y0 - (m[1] - 60) * g.k]; });
-    var last = pts[pts.length - 1];
-    return '<svg class="' + g.cls + '" viewBox="0 0 ' + g.W + ' ' + g.H + '" role="img" aria-label="Línurit: heildareinkunn Arons hækkar úr 60 í september í 65 í febrúar">' +
-      '<path d="M0 ' + g.dy + 'H' + g.W + '" stroke="#8c949c" stroke-width="1.5" stroke-dasharray="' + g.dash + '"/>' +
-      '<text x="0" y="' + g.ty + '" fill="#c9cdd2" font-family="Manrope" font-size="' + g.fs + '" font-weight="700">Silfur frá 65</text>' +
-      '<path data-line pathLength="1" stroke-dasharray="1" d="M' + pts.map(function (p) { return p[0] + " " + p[1]; }).join(" L") + '" fill="none" stroke="#dfe4e8" stroke-width="' + g.lw + '" stroke-linejoin="round" stroke-linecap="round"/>' +
+    var last = pts[pts.length - 1], silfur = g.y0 - 5 * g.k, line = smooth(pts), floor = g.ly - g.fs - 4;
+    // Fínt net: 60, 62,5, 67,5 og 70 (65 er strikalínan fyrir silfur)
+    var grid = [0, 2.5, 7.5, 10].map(function (v) { return 'M0 ' + (g.y0 - v * g.k) + 'H' + g.W; }).join(" ");
+    return '<svg class="' + g.cls + '" viewBox="0 0 ' + g.W + ' ' + g.H + '" role="img" aria-label="Línurit: heildareinkunn Arons hækkar úr 60 í september í 70 í febrúar">' + chDefs(id, g.W) +
+      '<path class="lv-ch-grid" d="' + grid + '"/>' +
+      '<path data-area d="' + line + 'L' + last[0] + ' ' + floor + 'L' + pts[0][0] + ' ' + floor + 'Z" fill="url(#' + id + 'a)" stroke="none"/>' +
+      '<path class="lv-ch-thr" d="M0 ' + silfur + 'H' + g.W + '" stroke-dasharray="' + g.dash + '"/>' +
+      '<text class="lv-ch-thr-t" x="0" y="' + (silfur - (g.dy - g.ty)) + '" font-size="' + (g.fs - 1) + '">Silfur frá 65</text>' +
+      '<path data-line class="lv-ch-line" pathLength="1" stroke-dasharray="1" d="' + line + '" fill="none" stroke="url(#' + id + 's)" stroke-width="' + g.lw + '" stroke-linejoin="round" stroke-linecap="round"/>' +
       LV_MONTHS.map(function (m, i) {
         var p = pts[i];
         return '<g class="lv-man" data-man="' + m[1] + '" data-x="' + p[0] + '" data-y="' + p[1] + '" role="button" tabindex="0" aria-label="' + m[0] + ': ' + m[1] + '">' +
           '<rect x="' + (p[0] - g.hw / 2) + '" y="0" width="' + g.hw + '" height="' + g.hh + '" fill="transparent"/>' +
-          '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + g.r + '" fill="#dfe4e8"/>' +
+          '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (g.r - .5) + '" fill="#0e1114" stroke="#dfe6ed" stroke-width="2"/>' +
           '<text x="' + p[0] + '" y="' + g.ly + '" fill="' + (i === 5 ? "#ffffff" : "#b9bec4") + '" font-family="Manrope" font-size="' + g.fs + '" font-weight="700" text-anchor="middle">' + m[0] + '</text></g>';
       }).join("") +
-      '<circle class="lv-puls" cx="' + last[0] + '" cy="' + last[1] + '" r="10" fill="none" stroke="#ffff00" stroke-width="2" pointer-events="none"/>' +
-      '<circle data-dot pointer-events="none" cx="' + last[0] + '" cy="' + last[1] + '" r="' + g.dr + '" fill="#ffff00" stroke="#17191b" stroke-width="' + g.ds + '"/>' +
+      '<circle data-halo pointer-events="none" cx="' + last[0] + '" cy="' + last[1] + '" r="' + (g.dr * 3.2) + '" fill="url(#' + id + 'h)"/>' +
+      '<circle class="lv-puls" cx="' + last[0] + '" cy="' + last[1] + '" r="10" fill="none" stroke="#eef2f6" stroke-width="1.5" pointer-events="none"/>' +
+      '<circle data-dot pointer-events="none" cx="' + last[0] + '" cy="' + last[1] + '" r="' + g.dr + '" fill="#ffff00" stroke="#ffffff" stroke-width="' + g.ds + '"/>' +
+      '<text data-val class="lv-ch-val" pointer-events="none" x="' + last[0] + '" y="' + (last[1] - g.dr - 10) + '" font-size="' + (g.fs + 3) + '" text-anchor="middle">' + LV_MONTHS[5][1] + '</text>' +
     '</svg>';
   }
-  function lvRow(name, i, unit, n) {
-    return '<li class="lv-row" data-row-i data-unit="' + unit + '"><span class="lv-row-l">' + name + ' <span data-n>' + (n * unit) + '</span></span>' +
+  // Ein lína í stigaleiknum: fjöldi (n) og hve mörg þarf í eitt stig (per), eins og sjálfgefnu reglurnar
+  function lvRow(name, i, per, n, cost) {
+    return '<li class="lv-row" data-row-i data-per="' + per + '"><span class="lv-row-l">' + name + ' <span data-n>' + n + '</span><small class="lv-row-s">' + cost + '</small></span>' +
       '<button type="button" class="lv-skref" data-step="-1" data-row="' + i + '" aria-label="' + name + ': fækka">&minus;</button>' +
       '<button type="button" class="lv-skref" data-step="1" data-row="' + i + '" aria-label="' + name + ': bæta við">+</button>' +
-      '<b class="lv-row-plus" data-plus>+' + n + '</b></li>';
+      '<b class="lv-row-plus" data-plus>+' + Math.floor(n / per) + '</b></li>';
   }
   function landingHtml() {
     return '<div class="lvf">' +
       '<section class="lv-hero" id="efst">' +
         '<picture class="lv-hero-media"><source media="(max-width: 799px)" srcset="/assets/img/level/forsida-simi.jpg">' +
           '<img src="/assets/img/level/forsida.jpg" alt="Iðkandi rekur bolta milli keila á æfingu hjá Snerpu og þjálfari fylgist með"></picture>' +
-        '<video class="lv-hero-video" data-hero muted autoplay loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>' +
-        '<div class="lv-hero-shade" aria-hidden="true"></div><div class="lv-hero-light" data-light aria-hidden="true"></div>' +
+        '<video class="lv-hero-video" data-hero muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>' +
+        '<video class="lv-hero-video" data-hero muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>' +
+        '<div class="lv-hero-shade" aria-hidden="true"></div>' +
         '<div class="lv-hero-top">' +
           '<header class="lv-head"><a href="#efst" class="lv-logo">' + logo("lv-logo-svg") + '</a>' +
             '<nav class="lv-nav" aria-label="Forsíða"><a class="lv-dk" href="#spjaldid">Spjaldið</a><a class="lv-dk" href="#virkar">Svona virkar það</a><a class="lv-dk" href="#oryggi">Öryggi</a>' +
@@ -227,19 +274,20 @@
         '<ol class="lv-steps">' +
           '<li><b class="lv-step-n">1</b><div><h3>Þjálfarinn skráir</h3><p>Mætingu eftir hverja æfingu og einkunn einu sinni í mánuði.</p></div></li>' +
           '<li><b class="lv-step-n">2</b><div><h3>Þú fylgist með</h3><p>Þú sérð línurit, spjaldið og æfingamyndbönd frá þjálfurum.</p></div></li>' +
-          '<li><b class="lv-step-n">3</b><div><h3>Þið takið þátt</h3><p>Þið setjið markmið, setjið inn myndir og skráið leiki og mót. Fyrir skráningarnar bætast við stig.</p></div></li></ol>' +
-        '<div class="lv-panel"><div class="lv-panel-head"><div><h3>Aron</h3><p>FH, miðjumaður, #8</p></div><b class="lv-panel-big" data-einkunn aria-live="polite">65</b></div>' +
+          '<li><b class="lv-step-n">3</b><div><h3>Þið takið þátt</h3><p>Þið setjið markmið, setjið inn myndir og skráið leiki og mót. Mót, mörk og stoðsendingar safnast upp í stig.</p></div></li></ol>' +
+        '<div class="lv-panel"><div class="lv-panel-head"><div><h3>Aron</h3><p>FH, miðjumaður, #8</p></div><b class="lv-panel-big" data-einkunn aria-live="polite">70</b></div>' +
           lvChart(LV_CH_DESK) + lvChart(LV_CH_PHONE) +
-          '<div class="lv-panel-stats"><span><b>88%</b>mæting<span class="lv-dk">, 7 af 8</span></span><span><b>10 stig</b>í gullspjald</span><span><b>2</b>markmið<span class="lv-dk"> í gangi</span></span></div></div>' +
+          '<div class="lv-panel-stats"><span><b>88%</b>mæting<span class="lv-dk">, 7 af 8</span></span><span><b>5 stig</b>í gullspjald</span><span><b>2</b>markmið<span class="lv-dk"> í gangi</span></span></div></div>' +
       '</div></section>' +
 
-      '<section id="stig" class="lv-wide lv-sec-pts"><div class="lv-sec-head"><h2 class="lv-h2">Stigin hækka<br class="lv-dk"> með hverju móti</h2>' +
-        '<p class="lv-sec-text" style="max-width:390px">Skráið mót, mörk, stoðsendingar og mínútur. Stigin bætast við spjaldið og iðkandinn færist nær næsta spjaldi.</p></div>' +
-        '<div class="lv-pts" data-pts><div class="lv-pts-list"><ul class="lv-rows">' + lvRow("Mót", 0, 1, 1) + lvRow("Mörk", 1, 1, 2) + lvRow("Stoðsendingar", 2, 1, 1) + lvRow("Mínútur", 3, 50, 1) + '</ul>' +
-          '<p class="lv-pts-hint">Prófaðu: bættu við mörkum og sjáðu hvað gerist við 75.</p></div>' +
-          '<div class="lv-pts-box"><div class="lv-tilt" data-tilt><div class="lv-pts-card"><div class="lv-pts-gold" data-gull aria-hidden="true"></div><div class="lv-pts-in">' +
+      '<section id="stig" class="lv-wide lv-sec-pts"><div class="lv-sec-head"><h2 class="lv-h2">Stigin þarf að<br class="lv-dk"> vinna sér inn</h2>' +
+        '<p class="lv-sec-text" style="max-width:430px">Skráið mót, mörk og stoðsendingar. Tvö mót, þrjú mörk eða þrjár stoðsendingar gefa eitt stig á spjaldið, mest 5 stig á tímabili. Restina gerir iðkandinn á æfingum.</p></div>' +
+        '<div class="lv-pts" data-pts><div class="lv-pts-list"><ul class="lv-rows">' + lvRow("Mót", 0, 2, 1, "2 mót = 1 stig") + lvRow("Mörk", 1, 3, 2, "3 mörk = 1 stig") + lvRow("Stoðsendingar", 2, 3, 1, "3 stoðsendingar = 1 stig") + '</ul>' +
+          '<p class="lv-pts-hint">Prófaðu: Aron er með 70 frá þjálfara. Nær hann 75 og gullspjaldinu?</p></div>' +
+          '<div class="lv-pts-box"><div class="lv-tilt" data-tilt><div class="lv-pts-card"><div class="plat-sweep" aria-hidden="true"></div><div class="lv-pts-gold" data-gull aria-hidden="true"></div><div class="lv-pts-in">' +
             '<div class="lv-pts-top"><b class="lv-pts-total" data-total>70</b><span class="lv-pts-pos">MIÐ</span></div><p class="lv-pts-name">Aron</p>' +
-            '<div class="lv-pts-track"><div class="lv-pts-bar" data-bar style="width:50%"></div></div>' +
+            '<p class="lv-pts-cap" data-cap>0 af 5 stigum. Mest 5 stig á tímabili.</p>' +
+            '<div class="lv-pts-track" role="img" aria-label="Stig tímabilsins"><div class="lv-pts-bar" data-bar style="width:0%"></div></div>' +
             '<div class="lv-pts-legend"><span data-litur>Silfur</span><span data-left aria-live="polite">5 stig í gullspjald</span></div></div></div></div>' +
           '<div class="lv-burst" data-burst aria-hidden="true"></div></div></div></section>' +
 
@@ -284,7 +332,7 @@
     var calm = function () { return mq.matches; };
     var q = function (s) { return root.querySelector(s); }, qa = function (s) { return [].slice.call(root.querySelectorAll(s)); };
     var grid = q("[data-cards]"), pts = q("[data-pts]");
-    var view = false, raf = 0, units = [1, 2, 1, 1], touched = false, gold = false;
+    var view = false, raf = 0, units = [1, 2, 1], touched = false, gold = false, BASE = 70, MAX = 5;
 
     // 0 til 1 eftir því hvar hluturinn er á skjánum. Áður en skrunað er sést lokastaðan.
     function progress(el, start, range) {
@@ -313,18 +361,22 @@
         [].forEach.call(c.querySelectorAll(".lv-card-name, .lv-card-note"), function (t) { t.style.opacity = o; });
       });
     }
-    // Stigaleikurinn
+    // Stigaleikurinn: sömu reglur og sjálfgefnu stigareglurnar. Hver smellur er eitt mót, mark eða stoðsending.
+    // Þjálfari gefur 70 og mest 5 stig fást á tímabili, svo 75 (gull) næst aðeins með fullu tímabili.
     function score() {
-      var rows = [].slice.call(pts.querySelectorAll("[data-row-i]")), p = touched ? 1 : progress(pts, .7, .45), sum = 65;
+      var rows = [].slice.call(pts.querySelectorAll("[data-row-i]")), p = touched ? 1 : progress(pts, .7, .45), raw = 0, left = MAX;
+      // Hver lína sýnir aðeins það sem kemst undir hámarkið, í röð: Mót, Mörk, Stoðsendingar
       rows.forEach(function (r, i) {
-        var on = p >= (i + 1) / (rows.length + .5) || p === 1, n = units[i];
-        r.style.opacity = on ? 1 : .28; if (on) sum += n;
-        r.querySelector("[data-n]").textContent = n * Number(r.dataset.unit);
-        r.querySelector("[data-plus]").textContent = "+" + n;
+        var on = p >= (i + 1) / (rows.length + .5) || p === 1, n = units[i], got = Math.floor(n / Number(r.dataset.per)), use = Math.min(got, left);
+        r.style.opacity = on ? 1 : .28; if (on) { raw += got; left -= use; }
+        r.querySelector("[data-n]").textContent = n;
+        var pl = r.querySelector("[data-plus]");
+        pl.textContent = "+" + use; pl.classList.toggle("lv-row-max", use < got);
       });
-      var g = sum >= 75;
+      var earned = Math.min(raw, MAX), sum = BASE + earned, g = sum >= 75;
       pts.querySelector("[data-total]").textContent = sum;
-      pts.querySelector("[data-bar]").style.width = Math.min(100, (sum - 65) * 10) + "%";
+      pts.querySelector("[data-bar]").style.width = (earned / MAX * 100) + "%";
+      pts.querySelector("[data-cap]").textContent = raw > MAX ? "Hámarki náð. Mest 5 stig á tímabili." : earned + " af 5 stigum. Mest 5 stig á tímabili.";
       pts.querySelector("[data-left]").textContent = g ? "Gullspjaldi náð!" : (75 - sum) + " stig í gullspjald";
       pts.querySelector("[data-litur]").textContent = g ? "Gull" : "Silfur";
       pts.querySelector("[data-gull]").style.opacity = g ? 1 : 0;
@@ -334,44 +386,80 @@
     // Línan teiknast og dagbókarlínan skrifast á meðan skrunað er
     function trace() {
       qa("[data-line]").forEach(function (l) { l.style.strokeDashoffset = 1 - progress(l.ownerSVGElement, .9, .5); });
+      qa("[data-area]").forEach(function (a) { a.style.opacity = progress(a.ownerSVGElement, .9, .5).toFixed(3); });
       var pen = q("[data-skrift]");
       if (pen) pen.style.clipPath = "inset(-10% " + (100 - progress(pen, .9, .45) * 100).toFixed(1) + "% -10% 0)";
     }
 
-    // Myndbandið efst: birtist yfir myndinni þegar það spilast, stöðvast utan skjás
-    var v = q("[data-hero]"), pb = q("[data-pause]"), held = calm();
-    if (v && pb) {
-      v.src = small.matches ? "/assets/video/level/aefing-simi.mp4" : "/assets/video/level/aefing.mp4";
-      v.muted = true; v.playsInline = true;
+    // Myndbönd efst: fimm stutt brot spilast í röð með mjúkri víxlun (tvö myndbönd sem skiptast á).
+    // Aðeins fyrsta brotið hleðst strax; næsta brot hleðst rétt áður en þess er þörf. Stöðvast utan skjás
+    // og með stöðvunarhnappnum. Með prefers-reduced-motion spilast ekkert og myndin stendur kyrr.
+    var vids = qa("[data-hero]"), pb = q("[data-pause]"), held = calm();
+    if (vids.length === 2 && pb) {
+      var CLIPS = [1, 2, 3, 4, 5].map(function (n) { return "/assets/video/level/" + (small.matches ? "hero-simi-" : "hero-") + n + ".mp4"; });
+      var FADE = .7, AHEAD = 2.4, cur = 0, at = 0, seen = true, ready = false;
+      var now = function () { return vids[cur]; }, nxt = function () { return vids[1 - cur]; };
+      vids.forEach(function (v) { v.muted = true; v.playsInline = true; v.loop = false; });
       var icon = function () {
         q("[data-icon]").setAttribute("d", held ? "M7 4.5L19 12L7 19.5Z" : "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z");
         pb.setAttribute("aria-label", held ? "Spila myndband" : "Stöðva myndband");
       };
-      var go = function () { if (held) v.pause(); else { var r = v.play(); if (r) r.catch(function () {}); } };
-      v.addEventListener("playing", function () { v.style.opacity = 1; });
+      var play = function (v) { var r = v.play(); if (r) r.catch(function () {}); };
+      // Næsta brot sett í seinna myndbandið og hlaðið
+      var prep = function () {
+        var v = nxt(), src = CLIPS[(at + 1) % CLIPS.length];
+        if (v.dataset.src === src) return;
+        v.dataset.src = src; v.preload = "auto"; v.src = src; v.load(); ready = false;
+      };
+      // Víxla: næsta brot byrjar og dofnar inn yfir það sem er að klárast
+      // Ef næsta brot er ekki tilbúið þegar brotið klárast spilast sama brot aftur á meðan
+      var swap = function (ended) {
+        var o = now(), v = nxt();
+        if (v.dataset.src !== CLIPS[(at + 1) % CLIPS.length] || v.readyState < 3) { if (ended) { o.currentTime = 0; if (!held && seen) play(o); } return; }
+        at = (at + 1) % CLIPS.length; cur = 1 - cur;
+        v.currentTime = 0; if (!held && seen) play(v);
+        v.classList.add("on"); o.classList.remove("on");
+      };
+      vids.forEach(function (v, i) {
+        v.addEventListener("playing", function () { if (v === now()) v.classList.add("on"); });
+        v.addEventListener("canplaythrough", function () { if (v === nxt()) ready = true; });
+        v.addEventListener("timeupdate", function () {
+          if (v !== now() || !v.duration) return;
+          var left = v.duration - v.currentTime;
+          if (left < AHEAD) prep();
+          if (left < FADE && (ready || nxt().readyState >= 3)) swap(false);
+        });
+        v.addEventListener("ended", function () { if (v === now()) swap(true); });
+      });
+      var go = function () {
+        if (held || !seen) { vids.forEach(function (v) { v.pause(); }); return; }
+        var v = now();
+        if (!v.dataset.src) { v.dataset.src = CLIPS[0]; v.preload = "auto"; v.src = CLIPS[0]; }
+        play(v);
+      };
       pb.addEventListener("click", function () { held = !held; icon(); go(); });
-      if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { if (en[0].isIntersecting) go(); else v.pause(); }).observe(v);
+      if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { seen = en[0].isIntersecting; go(); }).observe(q(".lv-hero"));
       else go();
       icon();
     }
 
-    // Mús: ljóskeila efst og spjöldin halla sér
-    var light = q("[data-light]"), tilts = qa("[data-tilt]");
-    function lean(t, x, y) {
+    // Spjöldin halla sér undir músinni. Enginn ljósblettur eða skuggi fylgir bendlinum:
+    // skugginn (.lv-card-floor) stendur kyrr undir spjaldinu.
+    var tilts = qa("[data-tilt]");
+    function lean(t, x, y, shine) {
       t.style.transform = "perspective(1100px) rotateX(" + (-y * 13).toFixed(2) + "deg) rotateY(" + (x * 16).toFixed(2) + "deg)";
-      var s = t.querySelector("[data-shine]"); if (s) s.style.backgroundPosition = (50 - x * 90).toFixed(1) + "% 0";
+      var s = shine && t.querySelector("[data-shine]"); if (s) s.style.backgroundPosition = (50 - x * 90).toFixed(1) + "% 0";
     }
     root.addEventListener("pointermove", function (e) {
       if (e.pointerType !== "mouse" || calm()) return;
-      if (light) { var b = light.getBoundingClientRect(); if (e.clientY < b.bottom) light.style.background = "radial-gradient(520px circle at " + (e.clientX - b.left).toFixed(0) + "px " + (e.clientY - b.top).toFixed(0) + "px, rgba(226,234,242,.26), rgba(226,234,242,0))"; }
       var over = e.target.closest && e.target.closest("[data-tilt]");
       tilts.forEach(function (t) { if (t === over) { var r = t.getBoundingClientRect(); lean(t, (e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5); } else if (t.style.transform) t.style.transform = ""; });
     }, { passive: true });
     root.addEventListener("pointerleave", function () { tilts.forEach(function (t) { t.style.transform = ""; }); });
-    // Í síma halla spjöldin sér þegar þeim er flett til hliðar
+    // Í síma halla spjöldin sér þegar þeim er flett til hliðar og gljáinn færist með
     grid.addEventListener("scroll", function () {
       if (calm()) return; var g = grid.getBoundingClientRect();
-      [].forEach.call(grid.querySelectorAll("[data-tilt]"), function (t) { var b = t.getBoundingClientRect(); lean(t, Math.max(-.6, Math.min(.6, ((b.left + b.width / 2) - (g.left + g.width / 2)) / g.width)), 0); });
+      [].forEach.call(grid.querySelectorAll("[data-tilt]"), function (t) { var b = t.getBoundingClientRect(); lean(t, Math.max(-.6, Math.min(.6, ((b.left + b.width / 2) - (g.left + g.width / 2)) / g.width)), 0, true); });
     }, { passive: true });
 
     // Tala á spjaldi: textinn sýnir "Skot: 88" og hvítur punktur merkir hornið
@@ -387,12 +475,14 @@
       pin.setAttribute("cx", Math.cos(a) * v2); pin.setAttribute("cy", Math.sin(a) * v2); pin.style.opacity = was ? 0 : 1;
     });
 
-    // Mánuðir í línuritinu: talan og guli punkturinn færast
+    // Mánuðir í línuritinu: talan, guli punkturinn, ljóminn og gildið færast
     qa(".lv-chart").forEach(function (svg) {
       var months = [].slice.call(svg.querySelectorAll("[data-man]")), dot = svg.querySelector("[data-dot]"), ring = svg.querySelector(".lv-puls"), big = q("[data-einkunn]");
+      var halo = svg.querySelector("[data-halo]"), lab = svg.querySelector("[data-val]"), gap = Number(lab.getAttribute("y")) - Number(dot.getAttribute("cy"));
       var pick = function (m) {
         big.textContent = m.dataset.man;
-        [dot, ring].forEach(function (c) { c.setAttribute("cx", m.dataset.x); c.setAttribute("cy", m.dataset.y); });
+        [dot, ring, halo].forEach(function (c) { c.setAttribute("cx", m.dataset.x); c.setAttribute("cy", m.dataset.y); });
+        lab.setAttribute("x", m.dataset.x); lab.setAttribute("y", Number(m.dataset.y) + gap); lab.textContent = m.dataset.man;
         months.forEach(function (x) { x.querySelector("text").setAttribute("fill", x === m ? "#ffffff" : "#b9bec4"); });
       };
       months.forEach(function (m) {
@@ -404,7 +494,7 @@
     // Plús og mínus
     pts.addEventListener("click", function (e) {
       var b = e.target.closest("[data-step]"); if (!b) return;
-      var i = Number(b.dataset.row), n = Math.max(0, Math.min(9, units[i] + Number(b.dataset.step)));
+      var i = Number(b.dataset.row), n = Math.max(0, Math.min(20, units[i] + Number(b.dataset.step)));
       if (n === units[i]) return; units[i] = n; touched = true; score();
       var t = pts.querySelector("[data-total]");
       if (!calm() && t.animate) t.animate([{ transform: "scale(1.12)" }, { transform: "none" }], { duration: 260, easing: "ease-out" });
@@ -651,6 +741,7 @@
     var label = "Færnitölur" + (ks.length ? ": " + ks.map(function (k, i) { return k + " " + vals[i]; }).join(", ") : " birtast eftir fyrstu einkunn");
     var front = '<div class="kort-rim"><div class="kort-face">' +
       '<svg class="kort-engrave" viewBox="0 0 390 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="' + ENGRAVE + '"/></svg>' +
+      (tk === "silfur" ? '<div class="plat-sweep" aria-hidden="true"></div>' : '') +
       '<div class="kort-head"><b class="dsp kort-ovr">' + (c.ovr === null || c.ovr === undefined ? "?" : c.ovr) + '</b><span class="kort-pos">' + esc(pos) + '</span>' +
         '<img class="kort-s" src="' + SNERPA_S + '" alt=""></div>' +
       '<svg class="kort-radar" viewBox="-120 -112 240 224" role="img" aria-label="' + esc(label) + '">' +
@@ -681,28 +772,44 @@
   }
   function tierPanel() {
     var d = state.d, c = d.card, tr = c.ovr === null || c.ovr === undefined ? null : L.cardTier(c.ovr);
-    var next = tr ? NEXT_TIER[tr.key] : "silfur", max = c.max || d.rules.max_points || 10, segs = "";
+    var max = c.max !== null && c.max !== undefined ? c.max : (d.rules.max_points !== null && d.rules.max_points !== undefined ? d.rules.max_points : 5);
+    var next = tr ? NEXT_TIER[tr.key] : "silfur", segs = "";
     for (var i = 0; i < max; i++) segs += '<i' + (i < c.points ? ' class="on"' : '') + '></i>';
     var head = !tr ? 'Spjaldið birtist eftir fyrstu einkunn' : tr.next ? tr.to_next + ' stig í ' + tr.next : 'Gullspjald, hæsta stig';
-    var sub = (c.coach !== null && c.coach !== undefined ? c.coach + ' frá þjálfara, ' : '') + c.points + ' úr mótum';
+    var sub = (c.coach !== null && c.coach !== undefined ? c.coach + ' frá þjálfara' : '') +
+      (max > 0 ? (c.coach !== null && c.coach !== undefined ? ', ' : '') + c.points + ' af ' + max + ' stigum tímabilsins' : '');
     return '<section class="p tier-p"><div class="tier-row"><div><b>' + esc(head) + '</b><span>' + esc(sub) + '</span></div>' +
         (tr && tr.next_at ? '<span class="tchip dsp t-' + next + '" aria-hidden="true">' + tr.next_at + '</span>' : '') + '</div>' +
-      '<div class="segs t-' + next + '" role="img" aria-label="' + c.points + ' af ' + max + ' stigum komin">' + segs + '</div>' +
+      (max > 0 ? '<div class="segs t-' + next + '" role="img" aria-label="' + c.points + ' af ' + max + ' stigum komin">' + segs + '</div>' : '') +
       (c.pending ? '<p class="bidur">' + ic("clock", 18) + (c.pending === 1 ? '1 skráning bíður þjálfara' : c.pending + ' skráningar bíða þjálfara') + '</p>' : '') +
     '</section>';
   }
   function series(key) {
     return state.d.hist.map(function (h) { return { m: h.month, v: key ? (h.stats[key] ? h.stats[key].v : null) : h.coach }; }).filter(function (x) { return x.v !== null && x.v !== undefined; });
   }
-  function chartSvg(pts, W, H, yb, range, ly, cls) {
+  // Línurit í foreldrasýn: mjúk platínulína með ljóma, fylling sem dofnar niður, fínt net og síðasti punkturinn
+  // með gildinu. Heildarlínuritið sýnir líka mörk silfurs (65) og gulls (75) ef þau lenda innan ritsins.
+  function chartSvg(pts, W, H, yb, range, ly, cls, tiers) {
+    var id = "ch" + (++chN);
     var vs = pts.map(function (x) { return x.v; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), n = pts.length;
-    var k = range / Math.max(hi - lo, 6);
+    var span = Math.max(hi - lo, 6), k = range / span, top = yb - range;
     var xy = pts.map(function (p, i) { return [n === 1 ? W / 2 : 16 + i * (W - 32) / (n - 1), yb - (p.v - lo) * k]; });
-    var line = xy.map(function (q, i) { return (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); }).join(" ");
-    var lab = "Línurit frá " + L.monthName(pts[0].m) + " til " + L.monthName(pts[n - 1].m) + ": " + vs.join(", ");
-    return '<svg class="chart ' + cls + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(lab) + '">' +
-      (n > 1 ? '<path d="' + line + '" class="ch-line"/>' : '') +
-      xy.map(function (q, i) { return i === n - 1 ? '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="8" class="ch-last"/>' : '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="4" class="ch-dot"/>'; }).join("") +
+    var line = smooth(xy), last = xy[n - 1], lab = "Línurit frá " + L.monthName(pts[0].m) + " til " + L.monthName(pts[n - 1].m) + ": " + vs.join(", ");
+    var grid = [0, 1, 2, 3].map(function (i) { return "M0 " + (top + (yb - top) * i / 3).toFixed(1) + "H" + W; }).join(" ");
+    var thr = tiers ? [[65, "Silfur"], [75, "Gull"]].filter(function (t) { return t[0] > lo && t[0] <= lo + span; }).map(function (t) {
+      // Heitið fer þeim megin sem línan er fjær strikinu, svo það lendi ekki ofan á gildi
+      var y = yb - (t[0] - lo) * k, left = Math.abs(xy[0][1] - y) > Math.abs(last[1] - y) || n === 1;
+      return '<path class="ch-thr" d="M0 ' + y.toFixed(1) + 'H' + W + '"/><text class="ch-thr-t" x="' + (left ? 0 : W) + '" y="' + (y - 7).toFixed(1) + '"' +
+        (left ? ' text-anchor="start"' : '') + '>' + t[1] + ' ' + t[0] + '</text>';
+    }).join("") : "";
+    return '<svg class="chart ' + cls + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(lab) + '">' + chDefs(id, W) +
+      '<path class="ch-grid" d="' + grid + '"/>' + thr +
+      (n > 1 ? '<path class="ch-area" d="' + line + 'L' + last[0].toFixed(1) + ' ' + (yb + 14) + 'L' + xy[0][0].toFixed(1) + ' ' + (yb + 14) + 'Z" fill="url(#' + id + 'a)"/>' +
+        '<path d="' + line + '" class="ch-line" stroke="url(#' + id + 's)"/>' : '') +
+      xy.slice(0, -1).map(function (q) { return '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="4" class="ch-dot"/>'; }).join("") +
+      '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="22" class="ch-halo" fill="url(#' + id + 'h)"/>' +
+      '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="7" class="ch-last"/>' +
+      '<text x="' + last[0].toFixed(1) + '" y="' + (last[1] - 17).toFixed(1) + '" class="ch-val">' + vs[n - 1] + '</text>' +
       (n > 1 ? '<text x="' + (xy[0][0] - 4).toFixed(1) + '" y="' + (xy[0][1] - 14).toFixed(1) + '" class="ch-first">' + vs[0] + '</text>' : '') +
       '<g class="ch-mon">' + pts.map(function (p, i) { return '<text x="' + xy[i][0].toFixed(1) + '" y="' + ly + '">' + mon3(p.m) + '</text>'; }).join("") + '</g></svg>';
   }
@@ -713,7 +820,8 @@
     var html = '<section class="p chart-p"><div><div class="hd"><h2>' + (key ? esc(key) : 'Framfarir') + '</h2>' + (big !== null && big !== undefined ? '<b class="dsp chart-big">' + big + '</b>' : '') + '</div>';
     if (!pts.length) html += '<p class="muted">Línuritið birtist eftir fyrstu mánaðareinkunn frá þjálfara.</p>';
     else {
-      html += chartSvg(pts, 700, 308, 260, 246, 300, "dk") + chartSvg(pts, 320, 158, 116, 102, 150, "mb");
+      // Efsta bil í ritinu er laust fyrir gildið við síðasta punktinn
+      html += chartSvg(pts, 700, 308, 260, 222, 300, "dk", !key) + chartSvg(pts, 320, 158, 116, 88, 150, "mb", !key);
       if (pts.length < 2) html += '<p class="muted">Línan birtist þegar næsta mánaðareinkunn kemur.</p>';
     }
     html += '</div>';
@@ -756,13 +864,17 @@
       }).join("") + '</div></div></section>';
   }
   function notePanel() {
-    var d = state.d, notes = d.sum.notes.slice().sort(function (a, b) { return String(a.created_at) < String(b.created_at) ? 1 : -1; });
+    var nk = function (n) { return L.noteDay(n) + String(n.created_at || ""); };
+    var d = state.d, notes = d.sum.notes.slice().sort(function (a, b) { return nk(a) < nk(b) ? 1 : -1; });
     var asm = d.assessments.slice().sort(function (a, b) { return a.month < b.month ? 1 : -1; })[0];
     var hasAsm = !!(asm && (asm.strengths || asm.next_steps));
     var noteHtml = function (n) {
-      var who = n.author || "Þjálfari";
+      var who = n.author || "Þjálfari", day = L.noteDay(n);
+      // Það sem gekk vel sést líka sem merki; næstu skref eru aðeins í textanum
+      var pos = L.splitTags(L.cleanTags(d.g.sport, n.tags)).pos.map(function (k) { return L.tagLabel(k, d.g.sport); }).filter(Boolean);
       return '<div class="cn"><div class="cn-h"><span class="av-m" aria-hidden="true">' + esc(L.initials(who)) + '</span><div><b>' + esc(who) + ' þjálfari</b>' +
-        (n.created_at ? '<span>' + esc(longD(n.created_at)) + '</span>' : '') + '</div></div><p class="cn-b">' + esc(n.body) + '</p></div>';
+        (day ? '<span>' + esc(longD(day)) + '</span>' : '') + '</div></div><p class="cn-b">' + esc(n.body) + '</p>' +
+        (pos.length ? '<ul class="cn-tags" aria-label="Gekk vel">' + pos.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul>' : '') + '</div>';
     };
     var asmHtml = hasAsm ? '<div class="asm"><b class="asm-h">Mat þjálfara, ' + esc(L.monthName(asm.month)) + '</b>' +
       (asm.strengths ? '<p class="asm-l">Styrkleikar</p><p>' + esc(asm.strengths) + '</p>' : '') +
@@ -944,17 +1056,18 @@
   }
   function gameRow(m) {
     var sc = score(m), win = !!(sc && sc.us > sc.them), open = state.openM === m.id, g = m.goals || 0, a = m.assists || 0;
-    var pts = m.review === "hafnad" ? 0 : L.itemPoints(state.d.rules, m, false);
+    var ef = m.review === "hafnad" ? null : L.itemGains(state.d.rules, state.d.matches, state.d.tournaments)[m.id];
+    var pts = ef ? ef.points : 0, prog = ef && !pts ? ef.text : "";
     var icons = "";
     for (var i = 0; i < Math.min(g, 12); i++) icons += ballIc(20);
     for (var j = 0; j < Math.min(a, 12); j++) icons += ic("assist", 20);
-    var info = [L.dayLabel(m.date), m.tournament_id ? "" : m.event, m.minutes ? m.minutes + " mínútur" : "", m.clean_sheet ? "hélt hreinu" : ""].filter(Boolean).join(", ");
+    var info = [L.dayLabel(m.date), m.tournament_id ? "" : m.event, m.clean_sheet ? "hélt hreinu" : ""].filter(Boolean).join(", ");
     return '<article class="leikur' + (open ? ' open' : '') + '"><button type="button" class="lk-btn" data-openm="' + esc(m.id) + '" aria-expanded="' + open + '">' +
         '<span class="lk-sc dsp' + (win ? ' win' : '') + (sc ? '' : ' txt') + '">' + (sc ? sc.us + '<span>:</span>' + sc.them : esc(m.result || 'Leikur')) + '</span>' +
         '<span class="lk-mid"><b class="lk-opp">' + esc(m.opponent || m.event || 'Leikur') + '</b>' +
           (icons || m.clean_sheet ? '<span class="lk-ic" role="img" aria-label="' + g + ' mörk, ' + a + ' stoðsendingar' + (m.clean_sheet ? ', hélt hreinu' : '') + '">' + icons + (m.clean_sheet ? '<span class="lk-hreint">Hélt hreinu</span>' : '') + '</span>' : '') +
-          reviewLine(m.review) + '</span>' +
-        '<b class="dsp lk-pts">+' + pts + '</b></button>' +
+          reviewLine(m.review) + (prog ? '<span class="lk-prog">' + esc(prog) + '</span>' : '') + '</span>' +
+        (pts > 0 ? '<b class="dsp lk-pts"><span class="sr">Stig: </span>+' + pts + '</b>' : '') + '</button>' +
       (open ? '<div class="lk-more"><p>' + esc(info) + '</p>' + (m.note ? '<p class="lk-note">' + esc(m.note) + '</p>' : '') +
         (mine(m, "created_by") ? '<button type="button" class="b2 sm" data-delmatch="' + esc(m.id) + '">' + ic("trash", 20) + 'Eyða</button>' : '') + '</div>' : '') +
     '</article>';
@@ -962,14 +1075,18 @@
   function tile(icon, v, label) { return '<div class="mk-tile"><span class="mk-v">' + icon + '<b class="dsp">' + v + '</b></span><span>' + label + '</span></div>'; }
   function tourCard(t) {
     var d = state.d, games = d.matches.filter(function (m) { return m.tournament_id === t.id; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    // Tölurnar telja ekki leiki sem þjálfari hafnaði. Mót sem bíður sýnir hvað það og leikirnir gera saman fyrir spjaldið.
+    var played = games.filter(function (m) { return m.review !== "hafnad"; });
+    var tef = t.review === "bidur" ? L.itemGains(d.rules, d.matches, d.tournaments)[t.id] : null;
+    var tprog = tef ? (tef.points > 0 ? "+" + tef.points + " stig þegar þjálfari staðfestir" : tef.text) : "";
     var pics = photosOf(t.id), vids = d.videos.filter(function (v) { return v.kind !== "mynd" && v.tournament_id === t.id; });
     var pl = t.placement || "", numPl = /^[123]$/.test(pl), allowed = L.socialAllowed(d.consents, d.p.id), id = esc(t.id), live = d.p.active !== false;
-    var sum = function (k) { return games.reduce(function (a, m) { return a + (m[k] || 0); }, 0); };
+    var sum = function (k) { return played.reduce(function (a, m) { return a + (m[k] || 0); }, 0); };
     var metal = pl === "1" ? "t-gull" : pl === "3" ? "t-brons" : "t-silfur";
     var html = '<section class="mot-kort ' + metal + '"><div class="mk-row">' +
         (numPl ? '<b class="dsp mk-pl">' + pl + '.</b>' : pl ? '<b class="dsp mk-pl mk-pl-t">' + esc(L.placement(pl)[1]) + '</b>' : '') +
-        '<div class="mk-t"><h2>' + esc(t.name) + '</h2><p>' + esc(fullRange(t.start_date, t.end_date)) + (t.place ? ', ' + esc(t.place) : '') + '</p>' + reviewLine(t.review, "on-metal") + '</div></div>' +
-      '<div class="mk-tiles">' + tile(ballIc(24), sum("goals"), "mörk") + tile(ic("assist", 24), sum("assists"), "stoðsend.") + tile(ic("clock", 24), sum("minutes") + "&#39;", "mínútur") + '</div>' +
+        '<div class="mk-t"><h2>' + esc(t.name) + '</h2><p>' + esc(fullRange(t.start_date, t.end_date)) + (t.place ? ', ' + esc(t.place) : '') + '</p>' + reviewLine(t.review, "on-metal") + (tprog ? '<span class="mk-prog">' + esc(tprog) + '</span>' : '') + '</div></div>' +
+      '<div class="mk-tiles">' + tile(ballIc(24), sum("goals"), "mörk") + tile(ic("assist", 24), sum("assists"), "stoðsend.") + tile(ic("mot", 24), played.length, played.length === 1 ? "leikur" : "leikir") + '</div>' +
       (t.note ? '<p class="mk-note">' + esc(t.note) + '</p>' : '') +
       thumbs(pics, 8) +
       '<div class="mk-acts">' + (live ? '<label class="b3 sm file' + (state.busy ? ' off' : '') + '">' + ic("image", 20) + 'Bæta við myndum<input type="file" class="tour-photos sr" data-tid="' + id + '" accept="image/*" multiple' + (state.busy ? ' disabled' : '') + '></label>' +
@@ -989,11 +1106,27 @@
       '<b class="dsp st-v" data-sv="' + key + '" aria-live="polite">' + state.mf[key] + '</b>' +
       '<button type="button" class="sk" data-step="' + key + '" data-by="1" aria-label="' + esc(aria) + ': bæta við">' + ic("plus") + '</button></div>';
   }
-  function mfPoints() { var f = state.mf; return L.itemPoints(state.d.rules, { goals: f.goals, assists: f.assists, minutes: f.minutes, clean_sheet: f.clean }, false); }
+  // Hvað nýi leikurinn gerir fyrir spjaldið þegar þjálfari staðfestir. Talið ofan á staðfest stig og
+  // allt sem bíður þjálfara, svo stig sem eldri skráning á þegar sé ekki sýnt aftur hér.
+  function mfEffect() {
+    var d = state.d, f = state.mf, r = d.rules, s = r.season_start, base = L.pointsFrom(r, d.matches, d.tournaments);
+    d.tournaments.forEach(function (t) { if (t.review === "bidur" && !(t.start_date < s)) base.tournaments += 1; });
+    d.matches.forEach(function (m) {
+      if (m.review !== "bidur" || m.date < s) return;
+      base.goals += m.goals || 0; base.assists += m.assists || 0; base.clean_sheets += m.clean_sheet ? 1 : 0;
+    });
+    return L.itemEffect(r, base, { goals: f.goals, assists: f.assists, clean_sheet: f.clean }, false);
+  }
+  function mfLabel(e) { return e.points > 0 ? "Skrá leik, +" + e.points + " stig" : "Skrá leik"; }
+  function mfUpdate() {
+    var e = mfEffect(), pl = app.querySelector("[data-mfpts]"), pr = app.querySelector("[data-mfprog]");
+    if (pl) pl.textContent = mfLabel(e);
+    if (pr) pr.textContent = e.points > 0 ? "" : e.text;
+  }
   function gameForm() {
     var d = state.d, f = state.mf, us = d.profile.club || "Við", today = L.todayIS();
     var t = f.tid ? d.tournaments.filter(function (x) { return x.id === f.tid; })[0] : null;
-    var open = state.form === "leikur";
+    var open = state.form === "leikur", ef = mfEffect();
     return '<form id="mf" class="p frm mform' + (open ? '' : ' ph-lokad') + '" novalidate><div class="hd"><h2>Nýr leikur</h2>' +
         '<button type="button" class="sk mb" data-form="" aria-label="Loka">' + ic("cross") + '</button></div>' +
       '<label for="mf-opp">Mótherji</label><input type="text" class="inp" id="mf-opp" maxlength="80" placeholder="Stjarnan">' +
@@ -1006,10 +1139,11 @@
           '<b class="dsp" data-sv="us" aria-live="polite">' + f.us + '</b><button type="button" class="sk" data-step="us" data-by="1" aria-label="Mörk ' + esc(us) + ': bæta við">' + ic("plus") + '</button></div></div>' +
         '<div class="sc-box"><span>Mótherji</span><div class="sc-st"><button type="button" class="sk" data-step="them" data-by="-1" aria-label="Mörk Mótherja: fækka">' + ic("minus") + '</button>' +
           '<b class="dsp" data-sv="them" aria-live="polite">' + f.them + '</b><button type="button" class="sk" data-step="them" data-by="1" aria-label="Mörk Mótherja: bæta við">' + ic("plus") + '</button></div></div></div>' +
-      stepper("goals", "Mörk", ballIc(24), "Mörk") + stepper("assists", "Stoðsendingar", ic("assist", 24), "Stoðsendingar") + stepper("minutes", "Mínútur", ic("clock", 24), "Mínútur") +
+      stepper("goals", "Mörk", ballIc(24), "Mörk") + stepper("assists", "Stoðsendingar", ic("assist", 24), "Stoðsendingar") +
       (defender() ? '<div class="st-row"><span class="st-l">Hélt hreinu</span><button type="button" class="sk" data-clean aria-pressed="' + f.clean + '" aria-label="Hélt hreinu">' + ic("check") + '</button></div>' : '') +
       '<label for="mf-note" class="mf-nl">Hvernig gekk? (valfrjálst)</label><textarea class="inp" id="mf-note" rows="2" maxlength="1000" placeholder="Skoraði með vinstri eftir fallega móttöku"></textarea>' +
-      '<button type="submit" class="b1 wide big"' + (state.busy ? ' disabled' : '') + '>' + ic("check") + '<span data-mfpts>Skrá leik, +' + mfPoints() + ' stig</span></button>' +
+      '<p class="mf-prog" data-mfprog aria-live="polite">' + esc(ef.points > 0 ? "" : ef.text) + '</p>' +
+      '<button type="submit" class="b1 wide big"' + (state.busy ? ' disabled' : '') + '>' + ic("check") + '<span data-mfpts>' + esc(mfLabel(ef)) + '</span></button>' +
     '</form>';
   }
   function tourForm() {
@@ -1061,7 +1195,7 @@
       return '<button type="button" class="b2 chip-b" data-skill="' + esc(k) + '" aria-pressed="' + on + '">' + esc(k || "Allt") + '</button>';
     }).join("") + '</div>';
     var isDone = sel && doneIds.indexOf(sel.id) >= 0, coach = sel && sel.author ? String(sel.author).trim().split(/\s+/)[0] : "";
-    var media = state.playing && sel && api.mode !== "demo"
+    var media = state.playing && sel
       ? '<iframe src="' + esc(L.ytEmbed(sel.youtube_id)) + '" title="' + esc(sel.title) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'
       : '<button type="button" class="sp-play" data-dplay style="' + bgUrl(drillThumb(sel)) + '" aria-label="Spila ' + esc(sel.title) + '"><span class="sp-sq">' + playIc(44) + '</span></button>';
     html += '<div class="aef-grid"><section class="spilari"><div class="sp-media">' + media + '</div>' +
@@ -1219,7 +1353,7 @@
     setTimeout(function () { if (b.dataset.sure === String(now)) { delete b.dataset.sure; b.innerHTML = b.dataset.was; } }, 4000);
     return false;
   }
-  var LIMITS = { us: [0, 99, 1], them: [0, 99, 1], goals: [0, 20, 1], assists: [0, 20, 1], minutes: [0, 120, 10] };
+  var LIMITS = { us: [0, 99, 1], them: [0, 99, 1], goals: [0, 20, 1], assists: [0, 20, 1] };
   function focusLater(sel) { setTimeout(function () { var el = app.querySelector(sel); if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: "center" }); } }, 30); }
   function openDiary(gid) {
     var g = gid ? sortedGoals().filter(function (x) { return x.id === gid; })[0] : nextGoal();
@@ -1307,12 +1441,12 @@
       var lim = LIMITS[d.step], f = state.mf;
       f[d.step] = Math.max(lim[0], Math.min(lim[1], f[d.step] + (+d.by) * lim[2]));
       var sv = app.querySelector('[data-sv="' + d.step + '"]'); if (sv) sv.textContent = f[d.step];
-      var pl = app.querySelector("[data-mfpts]"); if (pl) pl.textContent = "Skrá leik, +" + mfPoints() + " stig";
+      mfUpdate();
       return;
     }
     if (d.clean !== undefined) {
       state.mf.clean = !state.mf.clean; b.setAttribute("aria-pressed", String(state.mf.clean));
-      var pc = app.querySelector("[data-mfpts]"); if (pc) pc.textContent = "Skrá leik, +" + mfPoints() + " stig";
+      mfUpdate();
       return;
     }
     if (d.tgame) {
@@ -1388,12 +1522,10 @@
     if (d.skill !== undefined) { state.drillSkill = d.skill; state.drill = null; state.playing = false; rerender(); return; }
     if (d.drill) {
       state.drill = d.drill; state.playing = true; rerender();
-      if (api.mode === "demo") L.toast("Í prufuútgáfunni spilast myndböndin ekki.");
       var sp = app.querySelector(".spilari"); if (sp && window.matchMedia("(max-width: 799px)").matches) sp.scrollIntoView({ block: "start", behavior: "smooth" });
       return;
     }
     if (d.dplay !== undefined) {
-      if (api.mode === "demo") { L.toast("Í prufuútgáfunni spilast myndböndin ekki."); return; }
       state.playing = true; rerender(); return;
     }
     if (d.ddone) {
@@ -1503,7 +1635,7 @@
       if (t && (date < t.start_date || date > t.end_date)) { L.toast("Dagsetningin er utan mótsins.", true); return; }
       state.busy = true;
       api.addMatch({ id: L.newId(), player_id: pid, tournament_id: t ? t.id : null, date: date, event: (t ? t.name : "Leikur").slice(0, 120), opponent: opp.slice(0, 80),
-        score_us: mf.us, score_them: mf.them, goals: mf.goals, assists: mf.assists, minutes: mf.minutes || null, clean_sheet: !!mf.clean, note: val("mf-note").slice(0, 1000) })
+        score_us: mf.us, score_them: mf.them, goals: mf.goals, assists: mf.assists, clean_sheet: !!mf.clean, note: val("mf-note").slice(0, 1000) })
         .then(function () { state.mf = freshMf(); state.form = null; return done("Leikur skráður. Þjálfari staðfestir stigin."); })
         .catch(fail("Ekki tókst að skrá leikinn."));
       return;

@@ -21,6 +21,82 @@
     "Leikskilningur": "Horfið saman á leik og ræðið hvert boltinn ætti að fara næst.",
     "Vinnusemi": "Hrósið fyrir dugnað og hlaup, ekki bara mörk."
   };
+  /* Snögg endurgjöf þjálfara: hnappar í stað þess að skrifa um hvern iðkanda í hverri viku.
+     Lykill: g_ = gekk vel, n_ = næst að vinna í (sama snið og check í notes.tags í schema.sql).
+     label = texti á hnappnum. s = setning með eigin frumlagi ("fyrsta snertingin var góð"),
+     v = sögn sem nafn iðkandans stendur á undan ("Aron hlustaði vel"), tvö afbrigði hvort.
+     sum = nafnliður í mánaðarmati. t = nafnháttarliður fyrir næstu skref.
+     Allt orðalag er kynhlutlaust og nafnið stendur aðeins í nefnifalli, svo ekkert þarf að beygja. */
+  var FB_COMMON_POS = [
+    { k: "g_las", label: "Las leikinn vel", v: ["las leikinn vel", "las leikinn mjög vel"], sum: "Góður leikskilningur" },
+    { k: "g_vinnusemi", label: "Mikil vinnusemi", s: ["vinnusemin var til fyrirmyndar", "vinnusemin var mikil"], sum: "Mikil vinnusemi" }
+  ];
+  var FB_BEHAVIOUR_POS = [
+    { k: "g_hlustadi", label: "Hlustaði vel", v: ["hlustaði vel", "hlustaði vel á þjálfarana"], sum: "Góð hlustun" },
+    { k: "g_hjalpsemi", label: "Hjálpaði liðsfélögum", v: ["hjálpaði liðsfélögunum", "studdi vel við liðsfélagana"], sum: "Hjálpsemi við liðsfélaga" }
+  ];
+  var FB_BEHAVIOUR_NEXT = [
+    { k: "n_kalla", label: "Kalla á boltann", t: "kalla á boltann" },
+    { k: "n_hreyfing", label: "Hreyfa sig án bolta", t: "hreyfa sig án bolta" },
+    { k: "n_einbeiting", label: "Einbeiting á æfingu", t: "halda einbeitingu alla æfinguna" }
+  ];
+  var FEEDBACK = {
+    fotbolti: {
+      pos: [
+        { k: "g_snerting", label: "Góð fyrsta snerting", s: ["fyrsta snertingin var góð", "fyrsta snertingin var örugg"], sum: "Góð fyrsta snerting" },
+        { k: "g_sendingar", label: "Góðar sendingar", s: ["sendingarnar voru góðar", "sendingarnar voru nákvæmar"], sum: "Góðar sendingar" },
+        { k: "g_knattrak", label: "Gott knattrak", s: ["knattrakið var gott", "knattrakið var öruggt", "knattrakið var lipurt"], sum: "Gott knattrak" },
+        { k: "g_skot", label: "Góð skot", s: ["skotin voru góð", "skottæknin var góð", "skotin voru hnitmiðuð"], sum: "Góð skot" }
+      ].concat(FB_COMMON_POS, [
+        { k: "g_veikari", label: "Notaði veikari fótinn", v: ["notaði veikari fótinn", "þorði að nota veikari fótinn"], sum: "Notkun veikari fótarins" }
+      ], FB_BEHAVIOUR_POS, [
+        { k: "g_hugrekki", label: "Hugrekki með boltann", v: ["sýndi hugrekki með boltann", "sýndi mikið hugrekki með boltann"], sum: "Hugrekki með boltann" }
+      ]),
+      next: [
+        { k: "n_hofud", label: "Lyfta höfðinu", t: "lyfta höfðinu áður en boltinn kemur" },
+        { k: "n_veikari", label: "Nota veikari fótinn meira", t: "nota veikari fótinn meira" },
+        { k: "n_snerting", label: "Snerting frá líkamanum", t: "taka fyrstu snertinguna frá líkamanum" },
+        { k: "n_innanfotar", label: "Senda með innanfótar", t: "senda með innanfótar" },
+        { k: "n_skot", label: "Vanda skotin", t: "vanda skotin svo þau hitti á markið" },
+        { k: "n_vorn", label: "Halda stöðu í vörn", t: "halda stöðu í vörn" },
+        { k: "n_tala", label: "Tala við liðsfélaga", t: "tala meira við liðsfélagana" }
+      ].concat(FB_BEHAVIOUR_NEXT)
+    },
+    handbolti: {
+      pos: [
+        { k: "g_grip", label: "Öruggt grip", s: ["gripið var öruggt", "gripið var gott"], sum: "Öruggt grip" },
+        { k: "g_sendingar", label: "Góðar sendingar", s: ["sendingarnar voru góðar", "sendingarnar voru nákvæmar"], sum: "Góðar sendingar" },
+        { k: "g_skot", label: "Góð skot", s: ["skotin voru góð", "skottæknin var góð"], sum: "Góð skottækni" },
+        { k: "g_fotavinna", label: "Góð fótavinna", s: ["fótavinnan var góð", "fótavinnan var lipur"], sum: "Góð fótavinna" },
+        { k: "g_vorn", label: "Sterk vörn", s: ["varnarleikurinn var sterkur", "varnarleikurinn var góður"], sum: "Sterkur varnarleikur" }
+      ].concat(FB_COMMON_POS, FB_BEHAVIOUR_POS, [
+        { k: "g_sokn", label: "Hugrekki í sókn", v: ["sýndi hugrekki í sókninni", "þorði að sækja á markið"], sum: "Hugrekki í sókn" }
+      ]),
+      next: [
+        { k: "n_grip", label: "Grípa með báðum höndum", t: "grípa boltann með báðum höndum" },
+        { k: "n_skref", label: "Skref og uppstökk", t: "vanda skrefin fyrir uppstökkið" },
+        { k: "n_lita", label: "Líta upp áður en sent er", t: "líta upp áður en sent er" },
+        { k: "n_sendingar", label: "Fastari sendingar", t: "senda fastari sendingar" },
+        { k: "n_veikari", label: "Nota veikari höndina", t: "nota veikari höndina meira" },
+        { k: "n_hnen", label: "Beygja hnén í vörn", t: "beygja hnén í vörn" },
+        { k: "n_tilbaka", label: "Hlaupa til baka í vörn", t: "hlaupa hratt til baka í vörn" }
+      ].concat(FB_BEHAVIOUR_NEXT)
+    }
+  };
+  var MAX_TAGS = 20;
+  // Einkunnaþættir í ákveðnu formi: [frumlag, sögn í fleirtölu eða eintölu, þágufall]
+  var SKILL_TXT = {
+    "Fyrsta snerting": ["fyrsta snertingin", "hefur batnað", "fyrstu snertingu"],
+    "Sendingar": ["sendingarnar", "hafa batnað", "sendingum"],
+    "Knattrak": ["knattrakið", "hefur batnað", "knattraki"],
+    "Skot": ["skotin", "hafa batnað", "skotum"],
+    "Leikskilningur": ["leikskilningurinn", "hefur aukist", "leikskilningi"],
+    "Vinnusemi": ["vinnusemin", "hefur aukist", "vinnusemi"],
+    "Grip og sendingar": ["gripið og sendingarnar", "hafa batnað", "gripi og sendingum"],
+    "Skottækni": ["skottæknin", "hefur batnað", "skottækni"],
+    "Fótavinna": ["fótavinnan", "hefur batnað", "fótavinnu"],
+    "Varnarleikur": ["varnarleikurinn", "hefur batnað", "varnarleik"]
+  };
   /* Æfingadagar tímabilsins, sama og æfingaplanið á vefnum (frí og rauðir dagar tekin út) */
   var SEASON = {
     sun: ["2027-01-10","2027-01-17","2027-01-24","2027-01-31","2027-02-07","2027-02-14","2027-02-21","2027-02-28","2027-03-07","2027-03-14","2027-03-21",
@@ -71,12 +147,15 @@
   /* ---------- Stig, spjald og æfingamyndbönd (sömu reglur og í gagnagrunninum) ---------- */
   // Flokkar æfingamyndbanda eins og í hönnuninni. Handbolti: tillaga, á eftir að staðfesta.
   var DRILL_SKILLS = { fotbolti: ["Snerting", "Sendingar", "Knattrak", "Skot"], handbolti: ["Grip", "Skot", "Fótavinna", "Vörn"] };
-  // Sjálfgefnar stigareglur, sama og í töflunni point_rules
-  var DEFAULT_RULES = { tournament: 1, goal: 1, assist: 1, clean_sheet: 1, minutes_per_point: 50, max_points: 10, season_start: "2026-09-01" };
-  var RULE_KEYS = ["tournament", "goal", "assist", "clean_sheet", "minutes_per_point", "max_points", "season_start"];
+  // Sjálfgefnar stigareglur, sama og í töflunni point_rules. *_per_point: hve mörg þarf í eitt stig. Mínútur gefa engin stig.
+  var DEFAULT_RULES = { tournaments_per_point: 2, goals_per_point: 3, assists_per_point: 3, clean_sheets_per_point: 3, max_points: 5, season_start: "2026-09-01" };
+  var RULE_KEYS = ["tournaments_per_point", "goals_per_point", "assists_per_point", "clean_sheets_per_point", "max_points", "season_start"];
+  // Fjöldi, regla og heiti hvers flokks
+  var COUNT_KEYS = [["tournaments", "tournaments_per_point", "Mót"], ["goals", "goals_per_point", "Mörk"],
+    ["assists", "assists_per_point", "Stoðsendingar"], ["clean_sheets", "clean_sheets_per_point", "Haldið hreinu"]];
   // Spjöldin: Brons undir 65, Silfur 65 til 74, Gull 75 og hærra
   var CARD_TIERS = { brons: { key: "brons", label: "Bronsspjald", short: "Brons" }, silfur: { key: "silfur", label: "Silfurspjald", short: "Silfur" }, gull: { key: "gull", label: "Gullspjald", short: "Gull" } };
-  var ZERO_POINTS = { tournaments: 0, goals: 0, assists: 0, clean_sheets: 0, minutes: 0, raw_points: 0, points: 0, pending: 0 };
+  var ZERO_POINTS = { tournaments: 0, goals: 0, assists: 0, clean_sheets: 0, raw_points: 0, points: 0, pending: 0 };
 
   // YouTube slóð eða auðkenni (11 stafir) í auðkenni, annars null
   function ytId(s) {
@@ -98,14 +177,85 @@
     if (us === null || us === undefined || them === null || them === undefined) return "";
     return us + "-" + them + (us > them ? " sigur" : us < them ? " tap" : "");
   }
-  // Stig fyrir einn leik, eða mót með samtölu leikjanna (sama og review_queue). Áætlun: mínútur safnast yfir tímabilið.
-  function itemPoints(r, x, isTournament) {
-    r = r || DEFAULT_RULES; x = x || {};
-    var p = (x.goals || 0) * r.goal + (x.assists || 0) * r.assist + (x.clean_sheet ? r.clean_sheet : 0)
-          + Math.floor((x.minutes || 0) / r.minutes_per_point);
-    return isTournament ? p + r.tournament : p;
+  // Sama og count_points() í gagnagrunninum: 1 stig fyrir hverja heila tölu í hverjum flokki, án hámarks
+  function rawPoints(r, c) {
+    r = r || DEFAULT_RULES; c = c || {};
+    return COUNT_KEYS.reduce(function (a, k) { return a + Math.floor(Math.max(0, c[k[0]] || 0) / Math.max(1, r[k[1]] || 1)); }, 0);
   }
-  // Sama og match_points(pid): aðeins staðfest frá season_start, mínútur lagðar saman yfir tímabilið, hámark max_points
+  // Fjöldi sem einn leikur, eða mót með samtölu leikjanna, bætir við
+  function itemCounts(x, isTournament) {
+    x = x || {};
+    return { tournaments: isTournament ? 1 : 0, goals: x.goals || 0, assists: x.assists || 0,
+      clean_sheets: x.clean_sheets !== undefined && x.clean_sheets !== null ? x.clean_sheets : (x.clean_sheet ? 1 : 0) };
+  }
+  // Hvað leikur eða mót gerir fyrir spjaldið ef það er staðfest núna (sama og points í review_queue).
+  // before: staðfest staða tímabilsins (pointsFrom eða match_points). Skilar { points, text }:
+  // "+1 stig" ef það klárar stig, annars hve langt er í næsta stig, t.d. "Mörk: 1 af 3 í næsta stig".
+  function itemEffect(r, before, x, isTournament) {
+    r = r || DEFAULT_RULES; before = before || ZERO_POINTS; x = x || {};
+    if (x.date && r.season_start && x.date < r.season_start) return { points: 0, text: "Utan tímabilsins" };
+    var add = itemCounts(x, isTournament), after = {};
+    COUNT_KEYS.forEach(function (k) { after[k[0]] = (before[k[0]] || 0) + add[k[0]]; });
+    var was = Math.min(rawPoints(r, before), r.max_points), gain = Math.min(rawPoints(r, after), r.max_points) - was;
+    if (gain > 0) return { points: gain, text: "+" + gain + " stig" };
+    if (!COUNT_KEYS.some(function (k) { return add[k[0]] > 0; })) return { points: 0, text: "" };
+    if (was >= r.max_points) return { points: 0, text: "Hámarki tímabilsins náð" };
+    var best = null;
+    COUNT_KEYS.forEach(function (k) {
+      if (!add[k[0]]) return;
+      var per = Math.max(1, r[k[1]] || 1), have = after[k[0]] % per;
+      if (!best || have / per > best.f) best = { f: have / per, text: k[2] + ": " + have + " af " + per + " í næsta stig" };
+    });
+    return { points: 0, text: best.text };
+  }
+  // Röð atriða: dagsetning, mót á undan leikjum sama dag, svo skráningartími
+  function itemOrder(a, b) {
+    return a.d < b.d ? -1 : a.d > b.d ? 1 : a.t !== b.t ? (a.t ? -1 : 1) : a.c < b.c ? -1 : a.c > b.c ? 1 : 0;
+  }
+  // Áhrif atriða í röð ofan á stöðuna base: hvert atriði er mælt eftir að þau á undan eru talin með,
+  // svo sama stigið sé aldrei sýnt tvisvar. items: [{ id, t: mót?, x: { date, goals, ... }, d: dags, c: skráð }].
+  // Skilar { id: { points, text } } og breytir ekki base.
+  function runEffects(r, base, items) {
+    r = r || DEFAULT_RULES; base = base || ZERO_POINTS;
+    var out = {}, now = {};
+    COUNT_KEYS.forEach(function (k) { now[k[0]] = base[k[0]] || 0; });
+    (items || []).slice().sort(itemOrder).forEach(function (i) {
+      out[i.id] = itemEffect(r, now, i.x, i.t);
+      if (!(i.x.date && r.season_start && i.x.date < r.season_start)) {
+        var a = itemCounts(i.x, i.t);
+        COUNT_KEYS.forEach(function (k) { now[k[0]] += a[k[0]]; });
+      }
+    });
+    return out;
+  }
+  // Áhrif hvers leiks og móts eins iðkanda: { id: { points, text } }. Staðfest í tímaröð (hvaða leikur
+  // kláraði stig). Það sem bíður er mælt í sömu röð ofan á staðfesta stöðu, eins og í biðröð þjálfarans:
+  // mót sem bíður tekur leikina sína sem bíða með sér (eins og review_queue). Áhrifin eru þá sýnd á mótinu,
+  // og þeir leikir fá { points: 0, text: "", tour: id mótsins }. Hafnað fær ekkert.
+  function itemGains(r, matches, tournaments) {
+    r = r || DEFAULT_RULES; matches = matches || []; tournaments = tournaments || [];
+    var done = [], wait = [], inTour = {}, pendT = {};
+    tournaments.forEach(function (t) { if (t.review === "bidur") pendT[t.id] = { id: t.id, start_date: t.start_date, created_at: t.created_at, goals: 0, assists: 0, clean_sheets: 0 }; });
+    matches.forEach(function (m) {
+      var it = { id: m.id, t: false, x: m, d: m.date, c: m.created_at || "" };
+      if (m.review === "stadfest") done.push(it);
+      else if (m.review === "bidur" && m.tournament_id && pendT[m.tournament_id]) {
+        var g = pendT[m.tournament_id];
+        g.goals += m.goals || 0; g.assists += m.assists || 0; g.clean_sheets += m.clean_sheet ? 1 : 0;
+        inTour[m.id] = m.tournament_id;
+      } else if (m.review === "bidur") wait.push(it);
+    });
+    tournaments.forEach(function (t) {
+      var it = { id: t.id, t: true, d: t.start_date, c: t.created_at || "" };
+      if (t.review === "stadfest") { it.x = { date: t.start_date }; done.push(it); }
+      else if (pendT[t.id]) { var g = pendT[t.id]; it.x = { date: t.start_date, goals: g.goals, assists: g.assists, clean_sheets: g.clean_sheets }; wait.push(it); }
+    });
+    var out = runEffects(r, ZERO_POINTS, done), confirmed = pointsFrom(r, matches, tournaments), more = runEffects(r, confirmed, wait);
+    Object.keys(more).forEach(function (id) { out[id] = more[id]; });
+    Object.keys(inTour).forEach(function (id) { out[id] = { points: 0, text: "", tour: inTour[id] }; });
+    return out;
+  }
+  // Sama og match_points(pid): aðeins staðfest frá season_start, fjöldi lagður saman yfir tímabilið, hámark max_points
   function pointsFrom(r, matches, tournaments) {
     r = r || DEFAULT_RULES;
     var s = r.season_start;
@@ -114,10 +264,9 @@
     function ok(x) { return x.review === "stadfest"; }
     function sum(k) { return m.filter(ok).reduce(function (a, x) { return a + (x[k] || 0); }, 0); }
     var o = { tournaments: t.filter(ok).length, goals: sum("goals"), assists: sum("assists"),
-      clean_sheets: m.filter(function (x) { return ok(x) && x.clean_sheet; }).length, minutes: sum("minutes"),
+      clean_sheets: m.filter(function (x) { return ok(x) && x.clean_sheet; }).length,
       pending: t.filter(function (x) { return x.review === "bidur"; }).length + m.filter(function (x) { return x.review === "bidur"; }).length };
-    o.raw_points = o.tournaments * r.tournament + o.goals * r.goal + o.assists * r.assist + o.clean_sheets * r.clean_sheet
-      + Math.floor(o.minutes / r.minutes_per_point);
+    o.raw_points = rawPoints(r, o);
     o.points = Math.min(o.raw_points, r.max_points);
     return o;
   }
@@ -168,8 +317,7 @@
       event: String(row.event || "").trim().slice(0, 120), opponent: String(row.opponent || "").trim().slice(0, 80),
       result: String(row.result || "").trim().slice(0, 40), note: String(row.note || "").slice(0, 1000),
       score_us: intOrNull(row.score_us, 0, 99), score_them: intOrNull(row.score_them, 0, 99),
-      goals: intOrNull(row.goals, 0, 50) || 0, assists: intOrNull(row.assists, 0, 50) || 0,
-      minutes: intOrNull(row.minutes, 0, 200), clean_sheet: !!row.clean_sheet };
+      goals: intOrNull(row.goals, 0, 50) || 0, assists: intOrNull(row.assists, 0, 50) || 0, clean_sheet: !!row.clean_sheet };
     if (row.id) m.id = row.id;
     if (!m.result && m.score_us !== null && m.score_them !== null) m.result = matchResult(m.score_us, m.score_them);
     return m;
@@ -185,13 +333,20 @@
     if (!sport) return { err: "sport" };
     return { row: { sport: sport, youtube_id: yt, title: title, skill: String(d.skill || "").trim().slice(0, 40) } };
   }
+  // Athugasemd þjálfara eins og hún er vistuð: hnapparnir hreinsaðir (aðeins þekktir lyklar, mest 20), æfingardagur ef hann er gildur
+  function noteRow(r) {
+    var o = { id: r.id, player_id: r.player_id, body: String(r.body || "").trim().slice(0, 1000), author: String(r.author || ""), tags: cleanTags(null, r.tags),
+      words: String(r.words || "").trim().slice(0, 300) };
+    o.session_date = /^\d{4}-\d{2}-\d{2}$/.test(r.session_date || "") ? r.session_date : null;
+    return o;
+  }
   function cleanRules(patch) {
     var p = {};
     RULE_KEYS.forEach(function (k) { if (patch && patch[k] !== undefined) p[k] = patch[k]; });
     var bad = Object.keys(p).some(function (k) {
       if (k === "season_start") return !/^\d{4}-\d{2}-\d{2}$/.test(p[k]);
-      var n = p[k]; if (typeof n !== "number" || n !== Math.floor(n) || n < 0) return true;
-      return (k === "minutes_per_point" && n < 1) || (k === "max_points" && n > 60);
+      var n = p[k]; if (typeof n !== "number" || n !== Math.floor(n)) return true;
+      return k === "max_points" ? n < 0 || n > 20 : n < 1 || n > 20;
     });
     return bad || !Object.keys(p).length ? null : p;
   }
@@ -226,14 +381,22 @@
         ratings.push({ player_id: p.id, month: "2027-02-01", skill: sk, value: Math.min(5, base + ((i + j) % 2)) });
       });
     });
+    // Athugasemdir: n4 til n6 urðu til úr hnöppum (tags), body er textinn sem Level.feedbackNote bjó til, words = eigin orð þjálfarans
     var notes = [
       { id: "n1", player_id: "p1", body: "Frábær vinstri fótur í dag, tók tvisvar vel á móti undir pressu.", author: "Janko", created_at: "2027-02-28T14:40:00Z" },
       { id: "n2", player_id: "p1", body: "Mun meiri vinnusemi en í janúar.", author: "Nihad", created_at: "2027-02-14T14:40:00Z" },
       { id: "n3", player_id: "p5", body: "Sendingarnar orðnar mun hraðari.", author: "Gísli Rúnar", created_at: "2027-02-28T11:10:00Z" }
-    ];
+    ].map(function (n) { n.tags = []; n.words = n.body; n.session_date = n.created_at.slice(0, 10); return n; });
+    [["n4", "p1", "2027-02-07", ["g_snerting", "g_vinnusemi", "n_hofud"], "Janko"],
+     ["n5", "p1", "2027-02-21", ["g_snerting", "g_hlustadi", "n_hofud", "n_veikari"], "Janko"],
+     ["n6", "p2", "2027-02-21", ["g_sendingar", "g_hjalpsemi", "n_kalla"], "Nihad"]].forEach(function (x) {
+      var pl = players.filter(function (p) { return p.id === x[1]; })[0];
+      notes.push({ id: x[0], player_id: x[1], tags: x[3], words: "", session_date: x[2], author: x[4], created_at: x[2] + "T14:40:00Z",
+        body: feedbackNote("fotbolti", x[3], "", { name: pl.name, seed: x[2] + ":" + x[1], today: true }) });
+    });
     var goals = [
       { id: "o1", player_id: "p1", body: "Taka á móti með vinstri fæti", done: true, created_at: "2027-01-31T12:00:00Z" },
-      { id: "o2", player_id: "p1", body: "Lyfta höfði áður en hann sendir", done: false, created_at: "2027-02-28T12:00:00Z" },
+      { id: "o2", player_id: "p1", body: "Lyfta höfðinu áður en sent er", done: false, created_at: "2027-02-28T12:00:00Z" },
       { id: "o3", player_id: "p5", body: "Skjóta í fjærhornið", done: false, created_at: "2027-02-28T12:00:00Z" },
       // Markmið sem foreldri og barn settu sér saman
       { id: "o4", player_id: "p1", body: "Halda bolta á lofti 50 sinnum", done: false, by_parent: true, created_by: "thjalfari@daemi.is", target_date: "2027-04-30", created_at: "2027-02-07T19:00:00Z" }
@@ -255,50 +418,95 @@
         x.date === "2027-02-21" ? "Knattrak og að lyfta höfði áður en boltinn kemur." : "";
     });
     var assessments = [
-      { player_id: "p1", month: "2027-02-01", strengths: "Vinnusamur og góður vinstri fótur. Tekur vel á móti boltanum.", next_steps: "Lyfta höfði áður en hann fær boltann og senda oftar með hægri.", author: "Janko" }
+      { player_id: "p1", month: "2027-02-01", strengths: "Mikil vinnusemi og góður vinstri fótur. Tekur vel á móti boltanum.", next_steps: "Lyfta höfðinu áður en boltinn kemur og senda oftar með hægri.", author: "Janko" }
     ];
     var profiles = [
       { player_id: "p1", club: "FH", position: "Miðjumaður", shirt_number: 8, dream: "Atvinnumaður hjá Barcelona" }
     ];
     var consents = [{ id: "c1", player_id: "p1", kind: "social", granted: true, by_email: "foreldri@daemi.is", created_at: "2026-12-01T10:00:00Z" }];
-    // Stig Arons: mót 1 + mörk 2 + stoðsending 1 + 50 mínútur 1 = 5 (eins og í hönnuninni). Haukaleikurinn bíður þjálfara.
-    function match(id, pid, tid, date, event, opp, us, them, g, a, min, note, review, by, at) {
+    // Stig Arons (reglur: 2 mót, 3 mörk, 3 stoðsendingar = 1 stig hvert, mest 5 á tímabili):
+    // 2 mót = 1 stig, 3 mörk = 1 stig, 2 stoðsendingar = 0. Samtals 2, spjaldið 65 + 2 = 67, Silfur.
+    // Haukaleikurinn bíður þjálfara: þriðja stoðsendingin, +1 stig.
+    function match(id, pid, tid, date, event, opp, us, them, g, a, note, review, by, at) {
       return { id: id, player_id: pid, tournament_id: tid, date: date, event: event, opponent: opp, result: matchResult(us, them), score_us: us, score_them: them,
-        goals: g, assists: a, minutes: min, clean_sheet: false, note: note, review: review, reviewed_at: review === "bidur" ? null : at,
+        goals: g, assists: a, clean_sheet: false, note: note, review: review, reviewed_at: review === "bidur" ? null : at,
         created_by: by, created_at: at };
     }
     var matches = [
-      match("m1", "p1", "t1", "2027-02-20", "Faxaflóamót", "Breiðablik", 3, 2, 1, 1, 25, "Skoraði með vinstri eftir fallega móttöku.", "stadfest", "foreldri@daemi.is", "2027-02-20T18:00:00Z"),
-      match("m3", "p1", "t1", "2027-02-21", "Faxaflóamót", "Stjarnan", 2, 1, 1, 0, 25, "Sigurmarkið í undanúrslitum.", "stadfest", "foreldri@daemi.is", "2027-02-21T18:00:00Z"),
-      match("m2", "p1", null, "2027-02-27", "Æfingaleikur", "Haukar", 1, 1, 0, 1, 30, "", "bidur", "foreldri@daemi.is", "2027-02-27T18:00:00Z"),
-      // Goðamót Birtu bíður þjálfara: 3 leikir, 2 mörk, 60 mínútur = +4
-      match("m4", "p2", "t2", "2027-02-27", "Goðamót", "KA", 2, 0, 1, 0, 20, "", "bidur", "birta@daemi.is", "2027-02-28T18:01:00Z"),
-      match("m5", "p2", "t2", "2027-02-27", "Goðamót", "Þór", 1, 1, 1, 0, 20, "", "bidur", "birta@daemi.is", "2027-02-28T18:02:00Z"),
-      match("m6", "p2", "t2", "2027-02-28", "Goðamót", "Völsungur", 0, 1, 0, 0, 20, "", "bidur", "birta@daemi.is", "2027-02-28T18:03:00Z")
+      match("m7", "p1", "t3", "2026-11-14", "Haustmót", "Valur", 2, 2, 1, 1, "", "stadfest", "foreldri@daemi.is", "2026-11-14T18:00:00Z"),
+      match("m1", "p1", "t1", "2027-02-20", "Faxaflóamót", "Breiðablik", 3, 2, 1, 1, "Skoraði með vinstri eftir fallega móttöku.", "stadfest", "foreldri@daemi.is", "2027-02-20T18:00:00Z"),
+      match("m3", "p1", "t1", "2027-02-21", "Faxaflóamót", "Stjarnan", 2, 1, 1, 0, "Sigurmarkið í undanúrslitum.", "stadfest", "foreldri@daemi.is", "2027-02-21T18:00:00Z"),
+      match("m2", "p1", null, "2027-02-27", "Æfingaleikur", "Haukar", 1, 1, 0, 1, "", "bidur", "foreldri@daemi.is", "2027-02-27T18:00:00Z"),
+      // Goðamót Birtu bíður þjálfara: 1 mót og 2 mörk, nær ekki heilu stigi (Mörk: 2 af 3 í næsta stig)
+      match("m4", "p2", "t2", "2027-02-27", "Goðamót", "KA", 2, 0, 1, 0, "", "bidur", "birta@daemi.is", "2027-02-28T18:01:00Z"),
+      match("m5", "p2", "t2", "2027-02-27", "Goðamót", "Þór", 1, 1, 1, 0, "", "bidur", "birta@daemi.is", "2027-02-28T18:02:00Z"),
+      match("m6", "p2", "t2", "2027-02-28", "Goðamót", "Völsungur", 0, 1, 0, 0, "", "bidur", "birta@daemi.is", "2027-02-28T18:03:00Z")
     ];
     var tournaments = [
       { id: "t1", player_id: "p1", name: "Faxaflóamót", place: "Kópavogur", start_date: "2027-02-20", end_date: "2027-02-21", placement: "2", note: "Komust í úrslitaleikinn. Frábær helgi.", review: "stadfest", reviewed_at: "2027-02-22T10:00:00Z", created_by: "foreldri@daemi.is", created_at: "2027-02-21T19:00:00Z" },
+      { id: "t3", player_id: "p1", name: "Haustmót", place: "Hafnarfjörður", start_date: "2026-11-14", end_date: "2026-11-14", placement: "undan", note: "", review: "stadfest", reviewed_at: "2026-11-15T10:00:00Z", created_by: "foreldri@daemi.is", created_at: "2026-11-14T19:00:00Z" },
       { id: "t2", player_id: "p2", name: "Goðamót", place: "Akureyri", start_date: "2027-02-27", end_date: "2027-02-28", placement: "undan", note: "Komust í undanúrslit.", review: "bidur", reviewed_at: null, created_by: "birta@daemi.is", created_at: "2027-02-28T18:00:00Z" }
     ];
-    // Æfingamyndbönd: auðkennin eru dæmi, í prufuham er aðeins smámyndin sýnd (thumb) og YouTube aldrei opnað
-    function drill(id, title, skill, n, at) {
-      return { id: id, sport: "fotbolti", youtube_id: "SnerpaDmo0" + n, title: title, skill: skill, author: "Nihad", created_at: at, thumb: "/assets/img/level/klippa-" + n + ".jpg" };
-    }
+    // Æfingamyndbönd: 50 alvöru klippur af YouTube (sömu og í seed.sql), smámyndin kemur frá ytThumb
     var drills = [
-      drill("k1", "Sveigjur á milli keilna", "Knattrak", 4, "2027-02-26T12:00:00Z"),
-      drill("k2", "Fyrsta snerting við vegg", "Snerting", 2, "2027-02-25T12:00:00Z"),
-      drill("k3", "Sendingar með báðum fótum", "Sendingar", 5, "2027-02-24T12:00:00Z"),
-      drill("k4", "Skot eftir snúning", "Skot", 6, "2027-02-23T12:00:00Z"),
-      drill("k5", "Hröð stefnubreyting", "Knattrak", 3, "2027-02-22T12:00:00Z"),
-      drill("k6", "Bolti á hlaupum", "Snerting", 1, "2027-02-21T12:00:00Z")
-    ];
+      ["k1", "fotbolti", "Ypo5eUKHCeQ", "Grunnurinn í boltatækni", "Snerting", "2027-02-26T12:00:00Z"],
+      ["k2", "fotbolti", "yk5Gku_Ojas", "Sending með innanverðum fæti", "Sendingar", "2027-02-26T11:00:00Z"],
+      ["k3", "fotbolti", "rwLrbyJWSIY", "Fimm skemmtilegar knattrakæfingar", "Knattrak", "2027-02-26T10:00:00Z"],
+      ["k4", "fotbolti", "AwbuY5mAq-g", "Grunnatriði í skotum", "Skot", "2027-02-26T09:00:00Z"],
+      ["k5", "fotbolti", "5BVomt4jiVY", "Tíu lykilæfingar í boltatækni", "Snerting", "2027-02-26T08:00:00Z"],
+      ["k6", "fotbolti", "Ws2m0cZLkq0", "Sendingar fyrir foreldri og barn", "Sendingar", "2027-02-26T07:00:00Z"],
+      ["k7", "fotbolti", "vnngDOCy9C8", "Sikksakk milli keilna", "Knattrak", "2027-02-26T06:00:00Z"],
+      ["k8", "fotbolti", "hEq0CtjillM", "Fastari skot fyrir krakka", "Skot", "2027-02-26T05:00:00Z"],
+      ["k9", "fotbolti", "olswGNmISW4", "Bolti og veggur", "Snerting", "2027-02-26T04:00:00Z"],
+      ["k10", "fotbolti", "ebIOymLRXac", "Veggsendingar 1: hægri fótur", "Sendingar", "2027-02-26T03:00:00Z"],
+      ["k11", "fotbolti", "i_2LTj34gR4", "Þrjár skemmtilegar boltaæfingar", "Knattrak", "2027-02-26T02:00:00Z"],
+      ["k12", "fotbolti", "yhZvkcjkAPs", "Fyrstu skotin", "Skot", "2027-02-26T01:00:00Z"],
+      ["k13", "fotbolti", "d8N23c_O7yE", "Ein mínúta af móttöku við vegg", "Snerting", "2027-02-26T00:00:00Z"],
+      ["k14", "fotbolti", "QBBGSBkzc9U", "Veggsendingar 2: báðir fætur til skiptis", "Sendingar", "2027-02-25T23:00:00Z"],
+      ["k15", "fotbolti", "4jZ4KT7898U", "Knattrak í litlu rými", "Knattrak", "2027-02-25T22:00:00Z"],
+      ["k16", "fotbolti", "B7n8sqPsGaI", "Kraftur og nákvæmni í skoti", "Skot", "2027-02-25T21:00:00Z"],
+      ["k17", "fotbolti", "sBbOHP1_Cyw", "Náðu fimm á lofti", "Snerting", "2027-02-25T20:00:00Z"],
+      ["k18", "fotbolti", "EzKmcEMR1uM", "Svona sendir þú með innanverðum fæti", "Sendingar", "2027-02-25T19:00:00Z"],
+      ["k19", "fotbolti", "mqKjgC8kTeQ", "Toga til baka og stíga yfir", "Knattrak", "2027-02-25T18:00:00Z"],
+      ["k20", "fotbolti", "4zn2D__2jwQ", "Skot með rist og innanverðum fæti", "Skot", "2027-02-25T17:00:00Z"],
+      ["k21", "fotbolti", "SzZ7Ecql-sg", "Halda bolta á lofti: grunnurinn", "Snerting", "2027-02-25T16:00:00Z"],
+      ["k22", "fotbolti", "oeM2FUm9atU", "Fyrsta sendingaæfingin", "Sendingar", "2027-02-25T15:00:00Z"],
+      ["k23", "fotbolti", "LyJ4lKtjK68", "Snöggir fætur með bolta", "Knattrak", "2027-02-25T14:00:00Z"],
+      ["k24", "fotbolti", "eq3lQYgCRLM", "Kraftmikið skot í fimm skrefum", "Skot", "2027-02-25T13:00:00Z"],
+      ["k25", "fotbolti", "-DW-6es5lPE", "Æfðu veikari fótinn", "Snerting", "2027-02-25T12:00:00Z"],
+      ["k26", "fotbolti", "UHUiyIqozXE", "Hin fullkomna sending", "Sendingar", "2027-02-25T11:00:00Z"],
+      ["k27", "fotbolti", "zdAQCqF0ayg", "Þrjár fintur til að komast framhjá", "Knattrak", "2027-02-25T10:00:00Z"],
+      ["k28", "fotbolti", "hmGLcUy9PzA", "Skot með ristinni", "Skot", "2027-02-25T09:00:00Z"],
+      ["k29", "fotbolti", "76P97fxiBuc", "Boltatækni fyrir 8 til 10 ára", "Snerting", "2027-02-25T08:00:00Z"],
+      ["k30", "fotbolti", "4qNhAG5kphY", "Þrjár sendingaæfingar við vegg heima", "Sendingar", "2027-02-25T07:00:00Z"],
+      ["k31", "fotbolti", "pqGKYDQnqtI", "Plataðu í eina átt og farðu í hina", "Knattrak", "2027-02-25T06:00:00Z"],
+      ["k32", "fotbolti", "_f9ZIh8ESn4", "Fimm ráð fyrir betri skot", "Skot", "2027-02-25T05:00:00Z"],
+      ["k33", "fotbolti", "TpksWMf9zOw", "Betri fyrsta snerting", "Snerting", "2027-02-25T04:00:00Z"],
+      ["k34", "fotbolti", "Xzhk2ivfWlM", "Veggsendingar 3: innanvert og utanvert", "Sendingar", "2027-02-25T03:00:00Z"],
+      ["k35", "handbolti", "iuZFAM8LctI", "Rétt grip með tveimur höndum", "Grip", "2027-02-26T12:00:00Z"],
+      ["k36", "handbolti", "r3hiOP_LNV8", "Yfirhandarkast skref fyrir skref", "Skot", "2027-02-26T11:00:00Z"],
+      ["k37", "handbolti", "ap3LAqaKEd4", "Hraðastigi fyrir fætur", "Fótavinna", "2027-02-26T10:00:00Z"],
+      ["k38", "handbolti", "M40WWHNmo2U", "Grunnstaða í vörn", "Vörn", "2027-02-26T09:00:00Z"],
+      ["k39", "handbolti", "sd-pwjShRZ0", "Boltaþrautir frá þýska handknattleikssambandinu", "Grip", "2027-02-26T08:00:00Z"],
+      ["k40", "handbolti", "cIDz0mhB9dE", "Skotæfingar fyrir krakka", "Skot", "2027-02-26T07:00:00Z"],
+      ["k41", "handbolti", "Xggy9VbaEoU", "Hraðastigi og einn á einn", "Fótavinna", "2027-02-26T06:00:00Z"],
+      ["k42", "handbolti", "fpjIy0_KF00", "Svona spilar þú vörn", "Vörn", "2027-02-26T05:00:00Z"],
+      ["k43", "handbolti", "DPSs5XE7HnI", "Boltaæfingar heima fyrir yngstu", "Grip", "2027-02-26T04:00:00Z"],
+      ["k44", "handbolti", "qV5zYLhNvB0", "Svona tekur þú stökkskot", "Skot", "2027-02-26T03:00:00Z"],
+      ["k45", "handbolti", "FDJgdyWhjVQ", "Samhæfing heima með bolta og stiga", "Fótavinna", "2027-02-26T02:00:00Z"],
+      ["k46", "handbolti", "ZXY_cjRrrl0", "Litlar varnaræfingar", "Vörn", "2027-02-26T01:00:00Z"],
+      ["k47", "handbolti", "5stC7wztk6E", "Svona rekur þú boltann", "Grip", "2027-02-26T00:00:00Z"],
+      ["k48", "handbolti", "E86WmmM0ggM", "Kast úr kyrrstöðu eins og Oftedal", "Skot", "2027-02-25T23:00:00Z"],
+      ["k49", "handbolti", "zpDQFgLX_fw", "Gabbhreyfing á ferð", "Fótavinna", "2027-02-25T22:00:00Z"],
+      ["k50", "handbolti", "u_LrDwtB45o", "Stela boltanum og hraðaupphlaup", "Vörn", "2027-02-25T21:00:00Z"]
+    ].map(function (k) { return { id: k[0], sport: k[1], youtube_id: k[2], title: k[3], skill: k[4], author: "Nihad", created_at: k[5] }; });
     function photo(id, path, title, at, st) {
       return { id: id, player_id: "p1", kind: "mynd", tournament_id: "t1", path: path, title: title, context: "mot", social_ok: true, status: st || "ny", coach_comment: "", uploaded_by: "foreldri@daemi.is", created_at: at };
     }
     return { groups: g, players: players, sessions: sessions, attendance: attendance, ratings: ratings, notes: notes, goals: goals, goalEntries: goalEntries,
       assessments: assessments, profiles: profiles, consents: consents, matches: matches, tournaments: tournaments,
       rules: JSON.parse(JSON.stringify(DEFAULT_RULES)), drills: drills,
-      drillDone: [{ drill_id: "k2", player_id: "p1", created_at: "2027-02-27T18:00:00Z" }],
+      drillDone: [{ drill_id: "k13", player_id: "p1", created_at: "2027-02-27T18:00:00Z" }],
       videos: [
         { id: "v1", player_id: "p1", kind: "video", tournament_id: null, path: "p1/daemi.mp4", title: "Fyrsta snerting á æfingu", context: "aefing", social_ok: true, status: "ny", coach_comment: "", uploaded_by: "foreldri@daemi.is", created_at: "2027-02-28T15:00:00Z" },
         photo("f1", "p1/f1.jpg", "Liðið fyrir úrslitaleikinn", "2027-02-21T19:05:00Z", "birt"),
@@ -364,8 +572,22 @@
         });
         return ok(true);
       },
-      listNotes: function (pids) { return ok(byIds(D.notes, "player_id", pids)); },
-      addNotes: function (rows) { rows.forEach(function (r) { if (D.notes.some(function (n) { return n.id === r.id; })) return; r.created_at = new Date().toISOString(); D.notes.push(r); }); return ok(true); },
+      // opts.month ("YYYY-MM-01"): aðeins athugasemdir þess mánaðar (session_date, annars created_at)
+      listNotes: function (pids, opts) {
+        var m = opts && opts.month ? String(opts.month).slice(0, 7) : null;
+        return ok(byIds(D.notes, "player_id", pids).filter(function (n) { return !m || noteDay(n).slice(0, 7) === m; }));
+      },
+      // Sama id aftur uppfærir athugasemdina (þjálfari leiðréttir skilaboð æfingarinnar), created_at helst
+      addNotes: function (rows) {
+        rows.forEach(function (r) {
+          var o = noteRow(r); if (!o.body) return;
+          var old = D.notes.filter(function (n) { return n.id === r.id; })[0];
+          if (old) { Object.assign(old, o); return; }
+          o.created_at = new Date().toISOString(); D.notes.push(o);
+        });
+        return ok(true);
+      },
+      deleteNotes: function (ids) { D.notes = D.notes.filter(function (n) { return (ids || []).indexOf(n.id) < 0; }); return ok(true); },
       listGoals: function (pids) { return ok(byIds(D.goals, "player_id", pids)); },
       addGoals: function (rows) {
         rows.forEach(function (r) {
@@ -583,28 +805,28 @@
           return m.review === "bidur" && !waitingT.some(function (t) { return t.id === m.tournament_id; });
         }).forEach(function (m) {
           var p = pl(m.player_id);
+          var season = pointsOf(m.player_id);
           rows.push({ kind: "leikur", id: m.id, player_id: m.player_id, player: p.name, group_id: p.group_id,
-            title: m.opponent || m.event, detail: [m.opponent ? m.event : "", m.minutes > 0 ? m.minutes + " mínútur" : ""].filter(Boolean).join(", "),
-            date: m.date, result: m.result || "", goals: m.goals || 0, assists: m.assists || 0, minutes: m.minutes || 0, clean_sheet: !!m.clean_sheet,
+            title: m.opponent || m.event, detail: m.opponent ? m.event : "",
+            date: m.date, result: m.result || "", goals: m.goals || 0, assists: m.assists || 0, clean_sheet: !!m.clean_sheet, clean_sheets: m.clean_sheet ? 1 : 0,
             score_us: m.score_us === undefined ? null : m.score_us, score_them: m.score_them === undefined ? null : m.score_them,
-            games: 1, points: itemPoints(r, m), photos: null, audience: null, created_at: m.created_at });
+            games: 1, points: itemEffect(r, season, m, false).points, season: season, photos: null, audience: null, created_at: m.created_at });
         });
         waitingT.forEach(function (t) {
           var p = pl(t.player_id), ms = D.matches.filter(function (m) { return m.tournament_id === t.id && m.review === "bidur"; });
-          var s = { goals: 0, assists: 0, minutes: 0, clean: 0 };
-          ms.forEach(function (m) { s.goals += m.goals || 0; s.assists += m.assists || 0; s.minutes += m.minutes || 0; if (m.clean_sheet) s.clean++; });
+          var s = { date: t.start_date, goals: 0, assists: 0, clean_sheets: 0 }, season = pointsOf(t.player_id);
+          ms.forEach(function (m) { s.goals += m.goals || 0; s.assists += m.assists || 0; if (m.clean_sheet) s.clean_sheets++; });
           var n = ms.length;
           rows.push({ kind: "mot", id: t.id, player_id: t.player_id, player: p.name, group_id: p.group_id, title: t.name,
-            detail: [n === 1 ? "1 leikur" : n > 1 ? n + " leikir" : "", s.minutes > 0 ? s.minutes + " mínútur" : "", t.place || ""].filter(Boolean).join(", "),
-            date: t.start_date, result: null, goals: s.goals, assists: s.assists, minutes: s.minutes, clean_sheet: s.clean > 0,
-            score_us: null, score_them: null, games: n,
-            points: r.tournament + s.goals * r.goal + s.assists * r.assist + s.clean * r.clean_sheet + Math.floor(s.minutes / r.minutes_per_point),
+            detail: [n === 1 ? "1 leikur" : n > 1 ? n + " leikir" : "", t.place || ""].filter(Boolean).join(", "),
+            date: t.start_date, result: null, goals: s.goals, assists: s.assists, clean_sheet: s.clean_sheets > 0, clean_sheets: s.clean_sheets,
+            score_us: null, score_them: null, games: n, points: itemEffect(r, season, s, true).points, season: season,
             photos: null, audience: null, created_at: t.created_at });
         });
         D.feed.filter(function (f) { return f.status === "bidur"; }).forEach(function (f) {
           rows.push({ kind: "faersla", id: f.id, player_id: f.player_id, player: f.author_label, group_id: f.group_id, title: f.body, detail: f.audience,
-            date: f.created_at.slice(0, 10), result: null, goals: null, assists: null, minutes: null, clean_sheet: null, score_us: null, score_them: null,
-            games: null, points: null, photos: f.photos, audience: f.audience, created_at: f.created_at });
+            date: f.created_at.slice(0, 10), result: null, goals: null, assists: null, clean_sheet: null, clean_sheets: null, score_us: null, score_them: null,
+            games: null, points: null, season: null, photos: f.photos, audience: f.audience, created_at: f.created_at });
         });
         return ok(rows.sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; }));
       },
@@ -634,7 +856,7 @@
   }
 
   var DRILL_COLS = "id,sport,youtube_id,title,skill,author,created_at";
-  var RULE_COLS = "tournament,goal,assist,clean_sheet,minutes_per_point,max_points,season_start";
+  var RULE_COLS = RULE_KEYS.join(",");
   function makeSupabaseApi(cfg) {
     var sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" }
@@ -704,8 +926,24 @@
         return run(q.limit(5000));
       },
       setRatings: function (rows) { return rows.length ? run(sb.from("ratings").upsert(rows, { onConflict: "player_id,month,skill" })) : Promise.resolve(); },
-      listNotes: function (pids) { return pids.length ? run(sb.from("notes").select("*").in("player_id", pids).order("created_at")) : Promise.resolve([]); },
-      addNotes: function (rows) { return rows.length ? run(sb.from("notes").upsert(rows, { onConflict: "id", ignoreDuplicates: true })) : Promise.resolve(); },
+      // opts.month ("YYYY-MM-01"): aðeins athugasemdir þess mánaðar, svo hámark raða á Supabase klippi ekki af nýjustu línunum
+      listNotes: function (pids, opts) {
+        if (!pids.length) return Promise.resolve([]);
+        var q = sb.from("notes").select("*").in("player_id", pids);
+        if (opts && opts.month) {
+          var m0 = String(opts.month).slice(0, 7) + "-01", y = +m0.slice(0, 4), mo = +m0.slice(5, 7) + 1;
+          if (mo > 12) { mo = 1; y++; }
+          var m1 = y + "-" + (mo < 10 ? "0" : "") + mo + "-01";
+          q = q.or("and(session_date.gte." + m0 + ",session_date.lt." + m1 + "),and(session_date.is.null,created_at.gte." + m0 + ",created_at.lt." + m1 + ")");
+        }
+        return run(q.order("created_at").limit(5000));
+      },
+      addNotes: function (rows) {
+        rows = rows.map(noteRow).filter(function (r) { return r.body; });
+        // Án ignoreDuplicates: sama id uppfærir (RLS breyta leyfir starfsfólki það), created_at helst óbreytt
+        return rows.length ? run(sb.from("notes").upsert(rows, { onConflict: "id" })) : Promise.resolve();
+      },
+      deleteNotes: function (ids) { return ids && ids.length ? run(sb.from("notes").delete().in("id", ids)) : Promise.resolve(); },
       listGoals: function (pids) { return pids.length ? run(sb.from("goals").select("*").in("player_id", pids).order("created_at")) : Promise.resolve([]); },
       addGoals: function (rows) {
         rows = rows.map(function (r) { var o = { id: r.id, player_id: r.player_id, body: r.body }; if (r.target_date) o.target_date = r.target_date; var t = intOrNull(r.target, 1, 100000); if (t !== null) o.target = t; return o; });
@@ -979,6 +1217,143 @@
     return out || "<p>Yfirlit birtist hér þegar þjálfari hefur skráð fyrstu æfingarnar.</p>";
   }
 
+  /* ---------- Snögg endurgjöf: hnappar verða að skilaboðum til foreldra ----------
+     Aðeins sniðmát, engin gervigreind: virkar án nets og kostar ekkert. Ekkert er sagt nema það sem
+     þjálfarinn valdi (auk valfrjáls samhengis úr mætingu og einkunnum). Orðalag er valið út frá
+     seed (dagsetning og iðkandi), svo textinn breytist ekki við endurteikningu en er ekki eins hjá öllum. */
+  function fbCatalog(sport) { return FEEDBACK[sport] || FEEDBACK.fotbolti; }
+  var FB_KEYS = (function () {
+    var out = {};
+    Object.keys(FEEDBACK).forEach(function (sp) { FEEDBACK[sp].pos.concat(FEEDBACK[sp].next).forEach(function (x) { out[x.k] = true; }); });
+    return out;
+  })();
+  function hashStr(s) {
+    var h = 2166136261; s = String(s);
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  function pickBy(arr, seed, salt) { return arr[hashStr(seed + "|" + salt) % arr.length]; }
+  function listIs(xs) { return xs.length < 2 ? (xs[0] || "") : xs.slice(0, -1).join(", ") + " og " + xs[xs.length - 1]; }
+  function capFirst(s) { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function lowFirst(s) { s = String(s || ""); return s.charAt(0).toLowerCase() + s.slice(1); }
+  // Hlutirnir sem valdir voru, í röð listans (óháð röð smella), óþekktir lyklar detta út
+  function fbPick(list, keys) { keys = keys || []; return list.filter(function (x) { return keys.indexOf(x.k) >= 0; }); }
+  // Lyklar sem þessi íþrótt þekkir, hver einu sinni, í röð listans. Án íþróttar: allir þekktir lyklar.
+  function cleanTags(sport, keys) {
+    if (!Array.isArray(keys)) return [];
+    if (!sport) {
+      var seen = {};
+      return keys.filter(function (k) { var okk = typeof k === "string" && FB_KEYS[k] === true && !seen[k]; seen[k] = true; return okk; }).slice(0, MAX_TAGS);
+    }
+    var c = fbCatalog(sport);
+    return c.pos.concat(c.next).map(function (x) { return x.k; }).filter(function (k) { return keys.indexOf(k) >= 0; }).slice(0, MAX_TAGS);
+  }
+  function splitTags(tags) {
+    tags = tags || [];
+    return { pos: tags.filter(function (k) { return /^g_/.test(k); }), next: tags.filter(function (k) { return /^n_/.test(k); }) };
+  }
+  function tagLabel(key, sport) {
+    var lists = [fbCatalog(sport)].concat(Object.keys(FEEDBACK).map(function (s) { return FEEDBACK[s]; }));
+    for (var i = 0; i < lists.length; i++) {
+      var hit = lists[i].pos.concat(lists[i].next).filter(function (x) { return x.k === key; })[0];
+      if (hit) return hit.label;
+    }
+    return "";
+  }
+  var FB_OPEN = { dag: ["Góð æfing í dag.", "Flott æfing í dag.", "Fín æfing í dag."], annars: ["Góð æfing.", "Flott æfing.", "Fín æfing."] };
+  // Hlutlaus byrjun þegar ekkert hrós var valið, svo textinn hrósi aldrei að ástæðulausu
+  var FB_THANKS = { dag: ["Takk fyrir æfinguna í dag."], annars: ["Takk fyrir æfinguna."] };
+  var FB_NEXT = ["Næst æfum við okkur í að {t}.", "Næsta skref er að {t}.", "Á næstu æfingum leggjum við áherslu á að {t}."];
+  // Mest þrjú næstu skref í texta (og á hnöppum), svo setningin verði ekki löng runa
+  var MAX_NEXT = 3;
+  // Einkunnaþáttur sem hækkaði og hnapparnir sem segja það sama (þá er hækkunin ekki endurtekin)
+  var SKILL_CHIPS = {
+    "Fyrsta snerting": ["g_snerting"], "Sendingar": ["g_sendingar"], "Knattrak": ["g_knattrak"], "Skot": ["g_skot"],
+    "Leikskilningur": ["g_las"], "Vinnusemi": ["g_vinnusemi"], "Grip og sendingar": ["g_grip", "g_sendingar"],
+    "Skottækni": ["g_skot"], "Fótavinna": ["g_fotavinna"], "Varnarleikur": ["g_vorn"]
+  };
+  // Lýsingarorðið í lok setningar, óháð beygingu (góð, góðar, gott verða öll "góð")
+  function adjOf(ph) {
+    var w = String(ph).split(" ").pop();
+    return /^gó[ðt]/.test(w) ? "góð" : /^örugg/.test(w) ? "örugg" : /^lipur/.test(w) ? "lipur" : /^sterk/.test(w) ? "sterk" : w;
+  }
+  /* feedbackText(sport, posKeys, nextKeys, opts) -> 1 til 3 setningar, eða "" ef ekkert var valið.
+     opts: name (fyrra nafnið er notað, aðeins í nefnifalli), seed (til dæmis "2027-03-07:p1"), today (true = "í dag"),
+     rose (einkunnaþáttur sem hækkaði í þessum mánuði), allMonth (fjöldi æfinga mánaðarins, allar mættar), monthName */
+  function feedbackText(sport, posKeys, nextKeys, opts) {
+    opts = opts || {};
+    var c = fbCatalog(sport), seed = String(opts.seed || ""), P = fbPick(c.pos, posKeys), N = fbPick(c.next, nextKeys).slice(0, MAX_NEXT);
+    if (!P.length && !N.length) return "";
+    var who = capFirst(String(opts.name || "").trim().split(/\s+/)[0]) || "Iðkandinn";
+    // Sama lýsingarorð ekki tvisvar í röð ef annað afbrigði er til ("var örugg, var öruggt")
+    var used = {}, nouns = P.filter(function (x) { return x.s; }).map(function (x) {
+      var first = hashStr(seed + "|" + x.k) % x.s.length, ph = x.s[first];
+      for (var i = 0; i < x.s.length; i++) { var cand = x.s[(first + i) % x.s.length]; if (!used[adjOf(cand)]) { ph = cand; break; } }
+      used[adjOf(ph)] = true;
+      return ph;
+    });
+    var verbs = P.filter(function (x) { return x.v; }).map(function (x) { return pickBy(x.v, seed, x.k); });
+    var main = [];
+    if (nouns.length && verbs.length === 1 && nouns.length <= 2) {
+      main.push(capFirst(listIs(nouns.concat([who + " " + verbs[0]]))) + ".");
+    } else {
+      if (nouns.length) main.push(capFirst(listIs(nouns)) + ".");
+      if (verbs.length) main.push(who + " " + listIs(verbs) + ".");
+    }
+    var next = N.length ? pickBy(FB_NEXT, seed, "next").replace("{t}", listIs(N.map(function (x) { return x.t; }))) : "";
+    var room = 3 - main.length - (next ? 1 : 0), extra = [];
+    var st = opts.rose && SKILL_TXT[opts.rose];
+    var said = st && (SKILL_CHIPS[opts.rose] || []).some(function (k) { return P.some(function (x) { return x.k === k; }); });
+    if (st && !said && room > 0) {
+      extra.push(pickBy([capFirst(st[0]) + " " + st[1] + " í mánuðinum.", "Það sést vel að " + st[0] + " " + st[1] + " í mánuðinum."], seed, "rose"));
+      room--;
+    }
+    var n = Math.floor(+opts.allMonth || 0);
+    if (n >= 3 && room > 0) {
+      extra.push(who + " mætti á allar " + n + " æfingar " + (opts.monthName ? "í " + opts.monthName : "mánaðarins") + ".");
+      room--;
+    }
+    var day = opts.today === false ? "annars" : "dag";
+    var open = room > 0 ? [P.length ? pickBy(FB_OPEN[day], seed, "open") : FB_THANKS[day][0]] : [];
+    return open.concat(main, extra, next ? [next] : []).join(" ");
+  }
+  // Allur textinn sem foreldrar fá: valdir hnappar sem setningar, svo eigin orð þjálfarans
+  function feedbackNote(sport, tags, words, opts) {
+    var t = splitTags(cleanTags(sport, tags));
+    var gen = feedbackText(sport, t.pos, t.next, opts), own = String(words || "").trim();
+    return (gen && own ? gen + " " + own : gen || own).slice(0, 1000);
+  }
+  /* Tillaga að mánaðarmati: algengustu hnapparnir í athugasemdum mánaðarins (2 til 3 úr hvorum flokki)
+     og einkunnirnar (mesta hækkun milli mánaða, lægsti þátturinn). notes = athugasemdir iðkandans í mánuðinum.
+     opts: cur og prev = { þáttur: einkunn } fyrir þennan og síðasta mánuð. Skilar { strengths, next_steps }. */
+  function monthSuggestion(sport, notes, opts) {
+    opts = opts || {};
+    var c = fbCatalog(sport), cnt = {};
+    (notes || []).forEach(function (n) {
+      cleanTags(sport, n && n.tags).forEach(function (k) { cnt[k] = (cnt[k] || 0) + 1; });
+    });
+    function top(list) {
+      return list.map(function (x, i) { return { x: x, n: cnt[x.k] || 0, i: i }; }).filter(function (o) { return o.n > 0; })
+        .sort(function (a, b) { return b.n - a.n || a.i - b.i; }).slice(0, 3).map(function (o) { return o.x; });
+    }
+    var skills = SKILLS[sport] || SKILLS.fotbolti, cur = opts.cur || {}, prev = opts.prev || {};
+    var rose = null, best = 0;
+    skills.forEach(function (s) { var d = (cur[s] || 0) - (prev[s] || 0); if (cur[s] && prev[s] && d > best) { best = d; rose = s; } });
+    var rated = skills.filter(function (s) { return cur[s]; }), low = null;
+    if (rated.length > 1) {
+      rated.forEach(function (s) { if (low === null || cur[s] < cur[low]) low = s; });
+      if (rated.every(function (s) { return cur[s] === cur[low]; }) || low === rose) low = null;
+    }
+    var tp = top(c.pos), tn = top(c.next), str = [], nxt = [];
+    if (tp.length) str.push(capFirst(listIs(tp.map(function (x, i) { return i ? lowFirst(x.sum) : x.sum; }))) + ".");
+    if (rose && SKILL_TXT[rose]) str.push("Mestu framfarirnar í mánuðinum eru í " + SKILL_TXT[rose][2] + ".");
+    if (tn.length) nxt.push(capFirst(listIs(tn.map(function (x) { return x.t; }))) + ".");
+    if (low && SKILL_TXT[low]) nxt.push("Mesta rýmið til framfara er í " + SKILL_TXT[low][2] + ".");
+    return { strengths: str.join(" ").slice(0, 1000), next_steps: nxt.join(" ").slice(0, 1000) };
+  }
+  // Dagurinn sem athugasemd á við: æfingardagurinn ef hann er skráður, annars dagurinn sem hún var vistuð
+  function noteDay(n) { return String((n && (n.session_date || n.created_at)) || "").slice(0, 10); }
+
   // Minnkar mynd í símanum fyrir upphleðslu (640 px nema annað sé sagt), JPEG. Fjarlægir líka staðsetningu og önnur falin gögn.
   function shrinkImage(file, maxSide) {
     return new Promise(function (resolve, reject) {
@@ -1184,8 +1559,10 @@
     TIERS: TIERS, tierOf: tierOf,
     // Stig, spjald og æfingamyndbönd
     DRILL_SKILLS: DRILL_SKILLS, DEFAULT_RULES: DEFAULT_RULES, CARD_TIERS: CARD_TIERS,
-    ytId: ytId, ytThumb: ytThumb, ytEmbed: ytEmbed, matchResult: matchResult, itemPoints: itemPoints, pointsFrom: pointsFrom,
+    ytId: ytId, ytThumb: ytThumb, ytEmbed: ytEmbed, matchResult: matchResult, itemEffect: itemEffect, itemGains: itemGains, runEffects: runEffects, itemCounts: itemCounts, rawPoints: rawPoints, pointsFrom: pointsFrom,
     cardFrom: cardFrom, cardTier: cardTier, coachHistory: coachHistory, goalBest: goalBest,
+    // Snögg endurgjöf þjálfara (hnappar) og tillaga að mánaðarmati
+    FEEDBACK: FEEDBACK, MAX_TAGS: MAX_TAGS, MAX_NEXT: MAX_NEXT, feedbackText: feedbackText, feedbackNote: feedbackNote, monthSuggestion: monthSuggestion, cleanTags: cleanTags, splitTags: splitTags, tagLabel: tagLabel, noteDay: noteDay,
     // Fyrir prófanir (node): prufugagnalagið án vafrans
     _makeDemoApi: function () { return withAliases(makeDemoApi()); }
   };

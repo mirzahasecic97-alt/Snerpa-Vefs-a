@@ -85,10 +85,22 @@ create table public.assessments (
   primary key (player_id, month)
 );
 
+/* Athugasemd þjálfara til foreldra. body er textinn sem foreldrar sjá (búinn til úr hnöppum í level.js auk eigin orða).
+   tags = hnapparnir sem þjálfarinn valdi: g_ = gekk vel, n_ = næst að vinna í. Listinn sjálfur er í level.js (Level.FEEDBACK),
+   hér er aðeins gætt að sniði og fjölda. words = eigin orð þjálfarans (aftast í body), svo hægt sé að leiðrétta skilaboðin.
+   session_date = æfingin sem athugasemdin á við (tómt í eldri línum). Leiðrétting uppfærir sömu línu (RLS breyta). */
+/* Snið hnappanna í notes.tags: mest 20, hver lykill g_ eða n_ og svo lágstafir eða tölur */
+create function public.tags_ok(tags text[]) returns boolean language sql immutable set search_path = '' as $$
+  select cardinality(tags) <= 20 and coalesce(array_ndims(tags), 1) = 1
+    and not exists (select 1 from unnest(tags) t where t is null or t !~ '^[gn]_[a-z0-9]{1,30}$')
+$$;
 create table public.notes (
   id uuid primary key default gen_random_uuid(),
   player_id uuid not null references public.players(id) on delete cascade,
   body text not null check (length(trim(body)) between 1 and 1000),
+  tags text[] not null default '{}' check (public.tags_ok(tags)),
+  words text not null default '' check (length(words) <= 300),
+  session_date date,
   author text not null default '', created_at timestamptz not null default now()
 );
 create index on public.notes (player_id);
@@ -153,7 +165,8 @@ create table public.tournaments (
 );
 create index on public.tournaments (player_id);
 
-/* score_us og score_them: staðan sem tölur (3 og 2). result heldur textanum ("3-2 sigur"). */
+/* score_us og score_them: staðan sem tölur (3 og 2). result heldur textanum ("3-2 sigur").
+   minutes er ekki lengur skráð né sýnt og gefur engin stig. Dálkurinn heldur eldri gögnum. */
 create table public.matches (
   id uuid primary key default gen_random_uuid(),
   player_id uuid not null references public.players(id) on delete cascade,
@@ -238,15 +251,16 @@ create table public.drill_done (
 create index on public.drill_done (player_id);
 
 /* Stigareglur: ein lína. Þjálfari breytir henni í appinu (Staðfesta) eða í Table Editor.
-   season_start þarf að færa á hverju hausti. */
+   Stig fást fyrir fjölda yfir tímabilið: *_per_point er hve mörg mót, mörk, stoðsendingar
+   eða leiki haldið hreinu þarf í eitt stig á spjaldið. Mínútur gefa engin stig.
+   max_points er hámark stiga á tímabili. season_start þarf að færa á hverju hausti. */
 create table public.point_rules (
   id boolean primary key default true check (id),
-  tournament int not null default 1 check (tournament >= 0),
-  goal int not null default 1 check (goal >= 0),
-  assist int not null default 1 check (assist >= 0),
-  clean_sheet int not null default 1 check (clean_sheet >= 0),
-  minutes_per_point int not null default 50 check (minutes_per_point > 0),
-  max_points int not null default 10 check (max_points between 0 and 60),
+  tournaments_per_point int not null default 2 check (tournaments_per_point between 1 and 20),
+  goals_per_point int not null default 3 check (goals_per_point between 1 and 20),
+  assists_per_point int not null default 3 check (assists_per_point between 1 and 20),
+  clean_sheets_per_point int not null default 3 check (clean_sheets_per_point between 1 and 20),
+  max_points int not null default 5 check (max_points between 0 and 20),
   season_start date not null default date '2026-09-01'
 );
 insert into public.point_rules default values;
@@ -617,16 +631,24 @@ begin
 end $$;
 
 /* ===== Stigin og spjaldið ===== */
-/* Staðfest stig tímabilsins, með sundurliðun. Mínútur safnast saman yfir tímabilið. */
-create function public.match_points(pid uuid) returns table (tournaments int, goals int, assists int, clean_sheets int, minutes int, raw_points int, points int, pending int)
+/* Stig úr fjölda (sama og Level.rawPoints): 1 stig fyrir hver heil tournaments_per_point mót,
+   goals_per_point mörk, assists_per_point stoðsendingar og clean_sheets_per_point leiki haldið hreinu.
+   Hámarkið (max_points) er sett á eftir. */
+create function public.count_points(t int, g int, a int, c int) returns int
+language sql stable set search_path = '' as $$
+  select (greatest(t, 0) / r.tournaments_per_point + greatest(g, 0) / r.goals_per_point
+    + greatest(a, 0) / r.assists_per_point + greatest(c, 0) / r.clean_sheets_per_point)::int from public.point_rules r $$;
+
+/* Staðfest stig tímabilsins, með sundurliðun (fjöldi frá season_start). */
+create function public.match_points(pid uuid) returns table (tournaments int, goals int, assists int, clean_sheets int, raw_points int, points int, pending int)
 language sql stable security definer set search_path = '' as $$
   with r as (select * from public.point_rules),
   t as (select count(*) filter (where x.review = 'stadfest')::int ok, count(*) filter (where x.review = 'bidur')::int bid from public.tournaments x, r where x.player_id = pid and x.start_date >= r.season_start),
   m as (select coalesce(sum(x.goals) filter (where x.review = 'stadfest'), 0)::int g, coalesce(sum(x.assists) filter (where x.review = 'stadfest'), 0)::int a,
-      count(*) filter (where x.review = 'stadfest' and x.clean_sheet)::int c, coalesce(sum(x.minutes) filter (where x.review = 'stadfest'), 0)::int mi,
+      count(*) filter (where x.review = 'stadfest' and x.clean_sheet)::int c,
       count(*) filter (where x.review = 'bidur')::int bid from public.matches x, r where x.player_id = pid and x.date >= r.season_start),
-  s as (select t.ok * r.tournament + m.g * r.goal + m.a * r.assist + m.c * r.clean_sheet + m.mi / r.minutes_per_point p from t, m, r)
-  select t.ok, m.g, m.a, m.c, m.mi, s.p, least(s.p, r.max_points), t.bid + m.bid from t, m, r, s where public.can_see(pid) $$;
+  s as (select public.count_points(t.ok, m.g, m.a, m.c) p from t, m)
+  select t.ok, m.g, m.a, m.c, s.p, least(s.p, r.max_points), t.bid + m.bid from t, m, r, s where public.can_see(pid) $$;
 
 /* Sama regla og í appinu (Level.cardFrom): 35 + 10 x einkunn + 4 x framför frá fyrstu einkunn,
    á bilinu 40 til 99. Spjaldið = meðaltal þjálfara + staðfest stig, mest 99.
@@ -656,44 +678,48 @@ language sql stable security definer set search_path = '' as $$
   select public.player_card(x) from unnest(pids) x where public.can_see(x) $$;
 
 /* Það sem bíður þjálfara, með tölum. Leikir í móti sem bíður eru taldir með mótinu.
-   points er áætlun (mínútur safnast yfir tímabilið og hámark er á stigum).
+   season: staðfest staða iðkandans núna (match_points). points: hve mörg stig spjaldið hækkar
+   ef þetta er staðfest núna (oftast 0, því stig fást fyrir fjölda, og hámarkið gildir).
+   Appið reiknar sama út frá season (Level.itemEffect) og sýnir hve langt er í næsta stig.
    match_ids: leikirnir sem fylgja mótinu, svo review_item taki aðeins þá sem þjálfarinn sá. */
 create function public.review_queue() returns table (kind text, id uuid, player_id uuid, player text, group_id uuid,
-  title text, detail text, date date, result text, goals int, assists int, minutes int, clean_sheet boolean,
-  score_us int, score_them int, games int, points int, photos text[], audience text, created_at timestamptz, match_ids uuid[])
+  title text, detail text, date date, result text, goals int, assists int, clean_sheet boolean, clean_sheets int,
+  score_us int, score_them int, games int, points int, season jsonb, photos text[], audience text, created_at timestamptz, match_ids uuid[])
 language sql stable security definer set search_path = '' as $$
   with r as (select * from public.point_rules)
   select q.* from (
     select 'leikur'::text, m.id, m.player_id, p.name, p.group_id,
       coalesce(nullif(m.opponent, ''), m.event),
-      concat_ws(', ', case when m.opponent <> '' then m.event end, case when m.minutes > 0 then m.minutes || ' mínútur' end),
+      case when m.opponent <> '' then m.event else '' end,
       m.date, m.result,
-      coalesce(m.goals, 0)::int, coalesce(m.assists, 0)::int, coalesce(m.minutes, 0)::int, m.clean_sheet,
+      coalesce(m.goals, 0)::int, coalesce(m.assists, 0)::int, m.clean_sheet, m.clean_sheet::int,
       m.score_us::int, m.score_them::int, 1,
-      (coalesce(m.goals, 0) * r.goal + coalesce(m.assists, 0) * r.assist + case when m.clean_sheet then r.clean_sheet else 0 end
-        + coalesce(m.minutes, 0) / r.minutes_per_point)::int,
-      null::text[], null::text, m.created_at, null::uuid[]
-    from public.matches m join public.players p on p.id = m.player_id, r
+      case when m.date < r.season_start then 0 else
+        least(public.count_points(b.tournaments, b.goals + coalesce(m.goals, 0), b.assists + coalesce(m.assists, 0), b.clean_sheets + m.clean_sheet::int), r.max_points) - b.points end,
+      to_jsonb(b), null::text[], null::text, m.created_at, null::uuid[]
+    from public.matches m join public.players p on p.id = m.player_id cross join r
+      cross join lateral (select * from public.match_points(m.player_id)) b
     where m.review = 'bidur'
       and not exists (select 1 from public.tournaments t where t.id = m.tournament_id and t.review = 'bidur')
     union all
     select 'mot', t.id, t.player_id, p.name, p.group_id, t.name,
-      concat_ws(', ', case when s.n = 1 then '1 leikur' when s.n > 1 then s.n || ' leikir' end,
-        case when s.mi > 0 then s.mi || ' mínútur' end, nullif(t.place, '')),
+      concat_ws(', ', case when s.n = 1 then '1 leikur' when s.n > 1 then s.n || ' leikir' end, nullif(t.place, '')),
       t.start_date, null,
-      s.g, s.a, s.mi, s.c > 0, null, null, s.n,
-      (r.tournament + s.g * r.goal + s.a * r.assist + s.c * r.clean_sheet + s.mi / r.minutes_per_point)::int,
-      null, null, t.created_at, s.ids
-    from public.tournaments t join public.players p on p.id = t.player_id, r,
+      s.g, s.a, s.c > 0, s.c, null, null, s.n,
+      case when t.start_date < r.season_start then 0 else
+        least(public.count_points(b.tournaments + 1, b.goals + s.g, b.assists + s.a, b.clean_sheets + s.c), r.max_points) - b.points end,
+      to_jsonb(b), null, null, t.created_at, s.ids
+    from public.tournaments t join public.players p on p.id = t.player_id cross join r,
       lateral (select count(*)::int n, coalesce(sum(x.goals), 0)::int g, coalesce(sum(x.assists), 0)::int a,
-                      coalesce(sum(x.minutes), 0)::int mi, count(*) filter (where x.clean_sheet)::int c,
+                      count(*) filter (where x.clean_sheet)::int c,
                       coalesce(array_agg(x.id order by x.date, x.created_at), '{}') ids
-               from public.matches x where x.tournament_id = t.id and x.review = 'bidur') s
+               from public.matches x where x.tournament_id = t.id and x.review = 'bidur') s,
+      lateral (select * from public.match_points(t.player_id)) b
     where t.review = 'bidur'
     union all
     select 'faersla', f.id, f.player_id, f.author_label, f.group_id, f.body, f.audience,
       (f.created_at at time zone 'Atlantic/Reykjavik')::date, null,
-      null, null, null, null, null, null, null, null, f.photos, f.audience, f.created_at, null::uuid[]
+      null, null, null, null, null, null, null, null, null, f.photos, f.audience, f.created_at, null::uuid[]
     from public.feed_posts f where f.status = 'bidur' and f.ready
   ) q where public.is_staff() order by q.created_at $$;
 
@@ -724,7 +750,7 @@ do $$ declare f record; begin
   for f in select p.oid::regprocedure sig, p.prorettype = 'trigger'::regtype trg from pg_proc p where p.pronamespace = 'public'::regnamespace
     and p.proname in ('my_email','is_staff','is_parent','is_active_parent','can_see','in_group','sees_sport','social_allowed','can_see_post','can_see_post_id',
       'can_see_feed_object','owns_open_post','media_locked','can_see_folder','can_upload_folder','old_photo','my_players','staff_players','feed_list','set_reaction',
-      'match_points','player_card','player_cards','review_queue','review_item',
+      'count_points','match_points','player_card','player_cards','review_queue','review_item',
       't_players','t_goals','t_entries','t_consent','t_consent_after','t_result','t_videos','t_posts','t_reports','t_drills') loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
     if not f.trg then execute format('grant execute on function %s to authenticated', f.sig); end if;
