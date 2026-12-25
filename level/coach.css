@@ -289,8 +289,15 @@ body.coach::after { display: none; }
 /* ---------- Æfingar ---------- */
 .coach .c-dlist { display: grid; gap: 4px; padding: 8px; background: #15181b; min-width: 0; }
 .coach .c-drill { display: flex; align-items: center; gap: 16px; padding: 10px; }
-.coach .c-thumb { flex: none; display: flex; align-items: flex-end; width: 150px; height: 86px; background: #30363c 50% 40% / cover no-repeat; filter: grayscale(1); text-decoration: none; }
-.coach .c-play { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; background: #fff; color: #0a0b0c; }
+.coach .c-thumb { position: relative; flex: none; display: flex; align-items: flex-end; width: 150px; height: 86px; background: #30363c; filter: grayscale(1); text-decoration: none; }
+.coach .c-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.coach .c-dl { display: grid; gap: 4px; min-width: 0; }
+.coach .c-dfil { display: grid; gap: 8px; padding: 2px 2px 8px; min-width: 0; }
+.coach .c-dfil-b { display: flex; flex-wrap: wrap; gap: 6px; }
+.coach .c-dfil-b .b2 { flex: 1 1 auto; min-height: 48px; padding: 0 12px; font-size: 15px; }
+.coach .c-dmore { padding: 12px 10px 8px; text-align: center; }
+.coach .c-dmore p { margin: 0 0 10px; }
+.coach .c-play { position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; background: #fff; color: #0a0b0c; }
 .coach .c-dtxt { flex: 1; min-width: 0; line-height: 1.3; }
 .coach .c-dtxt b { display: block; font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
 .coach .c-dtxt span { font-size: 15px; font-weight: 700; color: #c9cdd2; }
@@ -351,7 +358,7 @@ body.coach::after { display: none; }
 .coach .c-feed .fd-pic img, .coach .c-feed .post-pic, .coach .c-feed .post-pic img, .coach .c-feed .fd-add { border-radius: 0; }
 
 /* ---------- Mjórri tölvuskjáir og spjaldtölvur á breidd ---------- */
-@media (min-width: 800px) and (max-width: 1239px) {
+@media (min-width: 700px) and (max-width: 1239px) {
   .coach .c-main { padding: 32px 28px 48px; }
   .coach .c-prow { flex-wrap: wrap; }
   .coach .c-att { width: 100%; }
@@ -367,15 +374,18 @@ body.coach::after { display: none; }
   .coach .c-two.c-narrow { grid-template-columns: minmax(0, 1fr) 300px; }
   .coach .c-cards { grid-template-columns: minmax(0, 1fr); }
   .coach .c-thumb { width: 120px; height: 70px; }
-  .coach .toast { left: calc(232px + 28px); }
 }
+@media (min-width: 1000px), (min-width: 800px) and (max-height: 500px) { .coach .toast { left: calc(232px + 28px); } }
 
 /* ---------- Sími ---------- */
-@media (max-width: 799px) {
+@media (max-width: 699.98px) {
   .coach .p { padding: 22px 20px; }
+}
+/* Stikan neðst: sími og iPad upprétt (sömu mörk og í foreldrasýn, level.css) */
+@media (max-width: 799.98px), (max-width: 999.98px) and (min-height: 500.02px) {
   html:has(body.coach) { background: #050606; }
   body.coach { background: #050606; }
-  .coach .c-app { flex-direction: column; max-width: 430px; margin: 0 auto; background: #0a0b0c; }
+  .coach .c-app { flex-direction: column; max-width: 1000px; margin: 0 auto; background: #0a0b0c; }
   .coach .c-side { display: none; }
   .coach .c-top { display: flex; }
   .coach .c-demo { margin-bottom: 16px; }
@@ -387,15 +397,18 @@ body.coach::after { display: none; }
     background: transparent; color: #dfe4e8; font-size: 13px; font-weight: 800; }
   .coach .c-tab[aria-current="page"] { background: #dfe4e8; color: #0a0b0c; }
   .coach .c-tab .c-badge { position: absolute; top: 6px; right: calc(50% - 26px); min-width: 20px; font-size: 12px; padding: 1px 3px; }
-  .coach .c-h1 { font-size: 40px; }
-  .coach .c-head { margin-bottom: 20px; }
-  .coach .toast { left: 16px; right: 16px; bottom: calc(100px + env(safe-area-inset-bottom, 0px)); max-width: none; }
+  .coach .toast { left: 16px; right: 16px; bottom: calc(100px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: none; }
   .coach.c-nonav .toast { left: 16px; right: 16px; transform: none; bottom: 24px; }
-  .coach .c-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; flex: none; }
   /* Fyrir ofan flipastikuna neðst (um 82 px auk öryggissvæðis) */
   .coach .c-fb-prev { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-height: 28vh; padding: 12px 14px; }
   .coach .c-fb-prev .c-fb-txt { font-size: 16px; }
   .coach.c-nonav .c-fb-prev { bottom: 12px; }
+  .coach .c-signout-m { display: flex; }
+}
+@media (max-width: 699.98px) {
+  .coach .c-h1 { font-size: 40px; }
+  .coach .c-head { margin-bottom: 20px; }
+  .coach .c-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; flex: none; }
   .coach .c-group { min-width: 0; }
   .coach .c-groups .c-group:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .coach .c-daterow h1 { font-size: 24px; }
@@ -420,7 +433,6 @@ body.coach::after { display: none; }
   .coach .c-pinfo .c-pmail, .coach .c-pinfo .c-pok.c-desk { display: none; }
   .coach .c-cards > .c-editp { grid-column: 1 / -1; }
   .coach .c-pcard .c-stbox { justify-content: center; }
-  .coach .c-signout-m { display: flex; }
 }
 @media (max-width: 380px) {
   .coach .c-tab { font-size: 12px; }
@@ -550,12 +562,13 @@ body.coach .toast.err { border-color: #ffff00; }
     -webkit-backdrop-filter: blur(12px) saturate(160%); backdrop-filter: blur(12px) saturate(160%); }
   body.coach .c-demo { background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)), rgba(21,24,27,.55);
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-  body.coach .c-fb-prev { background: var(--cg-sheen), rgba(8,10,12,.74);
+  /* Nær heil: hnapparnir undir mega ekki sjást í gegnum textann (blur virkar ekki inni í matinu, sem er sjálft gler) */
+  body.coach .c-fb-prev { background: var(--cg-sheen), rgba(8,10,12,.97);
     -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%); }
   body.coach .toast, body.coach .toast.err { background: var(--cg-sheen), rgba(10,12,15,.74);
     -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%); }
   /* Sími: ekkert blur á spjöldum, aðeins á stiku, forskoðun og tilkynningu (hér að ofan, 12px) */
-  @media (max-width: 799px) {
+  @media (max-width: 699.98px) {
     body.coach .p, body.coach .c-plist, body.coach .c-dlist, body.coach .c-sum {
       background: var(--cg-rim), var(--cg-sheen), rgba(17,20,25,.62); -webkit-backdrop-filter: none; backdrop-filter: none; }
     body.coach .c-q, body.coach .c-v, body.coach .c-pcard, body.coach .c-cardm, body.coach .c-feed .glass {
@@ -566,7 +579,7 @@ body.coach .toast.err { border-color: #ffff00; }
 }
 
 /* Sími: html og body fá ekki eigin lit, bakgrunnslögin sjást alla leið */
-@media (max-width: 799px) {
+@media (max-width: 699.98px) {
   html:has(body.coach) { background: #050606; }
   body.coach { background: transparent; }
   body.coach .c-app { background: transparent; }
@@ -738,12 +751,11 @@ body.coach, .coach .c-app { min-height: 100dvh; }
   background: rgba(10,11,12,.86); }
 /* Hausinn (sími og innskráning) byrjar fyrir neðan hakið */
 .coach .c-top { padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
-@media (min-width: 800px) {
-  .coach:not(.c-nonav) .c-top { padding-top: 14px; }
+@media (min-width: 1000px), (min-width: 800px) and (max-height: 500px) {
   .coach .c-main { padding-right: max(44px, calc(12px + env(safe-area-inset-right, 0px))); padding-bottom: max(56px, calc(24px + env(safe-area-inset-bottom, 0px))); }
   .coach.c-nonav .c-top { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 }
-@media (min-width: 800px) and (max-width: 1239px) {
+@media (min-width: 1000px) and (max-width: 1239px) {
   .coach .c-main { padding-right: max(28px, calc(12px + env(safe-area-inset-right, 0px))); }
 }
 /* Lágur skjár (sími á hlið): þéttari valmynd svo allir flipar sjáist */
@@ -755,26 +767,278 @@ body.coach, .coach .c-app { min-height: 100dvh; }
   .coach .c-main { padding-top: 24px; }
 }
 /* Símaútlit: dálkurinn fer aldrei undir hakið */
-@media (max-width: 799px) {
+@media (max-width: 799.98px), (max-width: 999.98px) and (min-height: 500.02px) {
   .coach .c-app { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); box-sizing: content-box; }
 }
 /* Tölvuútlit á spjaldtölvu: efnið byrjar fyrir neðan stöðustikuna */
-@media (min-width: 800px) { .coach:not(.c-nonav) .c-main-wrap { padding-top: env(safe-area-inset-top, 0px); } }
+@media (min-width: 1000px), (min-width: 800px) and (max-height: 500px) { .coach:not(.c-nonav) .c-main-wrap { padding-top: env(safe-area-inset-top, 0px); } }
 /* Mjótt tölvuútlit (sími á hlið, um 800 til 1000 px): tveir dálkar urðu of þröngir, hér fer allt í einn dálk */
-@media (min-width: 800px) and (max-width: 1000px) {
+@media (min-width: 800px) and (max-width: 999.98px) and (max-height: 500px) {
   .coach .c-two, .coach .c-two.c-narrow, .coach .c-mgrid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .coach .c-two + .c-two { margin-top: 12px; }
 }
 /* Lágur skjár: forskoðun skilaboða fljóta ekki yfir einkunnahnöppunum, hún stendur á sínum stað */
-@media (max-height: 600px) and (min-width: 800px) {
+@media (min-width: 800px) and (max-height: 600px) {
   .coach .c-fb-prev { position: static; max-height: none; }
 }
 /* Innkoman skilur ekki eftir transform, svo myndasýn Veggjarins (position: fixed) fyllir skjáinn */
 .coach .inn { animation-fill-mode: backwards; }
 
 /* Gula Level merkið í horninu */
-.coach .c-word { display: block; width: auto; height: 24px; }
-.coach .c-top .c-word { height: 19px; margin-right: auto; }
+.coach .c-word { display: block; width: auto; height: 32px; }
+.coach .c-top .c-word { height: 26px; margin-right: auto; }
 .coach .c-side-logo { display: flex; align-items: center; }
 /* Level merkið fyrir miðju í hliðarvalmyndinni */
 .coach .c-side-logo { justify-content: center; padding-left: 0; padding-right: 0; }
+
+/* ---------- Level (valfrjáls greidd viðbót) ---------- */
+/* Gula merkið við nafnið: Level = greitt, Prufa = prufumánuður */
+.coach .c-lv, .coach .c-pname .c-lv, .coach .c-cardm-head .c-pname .c-lv { display: inline-block; vertical-align: 3px; margin-left: 8px; padding: 2px 7px; background: #ffff00;
+  color: #0a0b0c; font-size: 12px; font-weight: 800; line-height: 1.3; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.coach .c-lv.trial, .coach .c-pname .c-lv.trial, .coach .c-cardm-head .c-pname .c-lv.trial { background: transparent; color: #ffff00; box-shadow: inset 0 0 0 2px #ffff00; }
+.coach .c-h3 .c-lv { vertical-align: 2px; }
+.coach .c-nolv { flex: none; font-size: 14px; font-weight: 700; color: #b9bec4; }
+.coach .c-nolv-p p { margin: 0; font-size: 16px; color: #dfe4e8; }
+.coach .c-nolv-p p + p { margin-top: 10px; font-size: 15px; }
+.coach .c-tile.nolv { background: #23282d; }
+/* Yfirlit efst í Iðkendum */
+.coach .c-lvsum { margin-bottom: 16px; box-shadow: inset 4px 0 0 #ffff00; }
+.coach .c-lvsum .c-h2 { font-size: 20px; }
+.coach .c-lvnums { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 10px; font-size: 16px; color: #c9cdd2; }
+.coach .c-lvnums b { margin-right: 6px; font-size: 26px; font-weight: 800; color: #ffffff; }
+.coach .c-lvexp { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.coach .c-lvjump { display: grid; width: 100%; min-height: 48px; padding: 10px 14px; border: 0; border-radius: 0; background: #23282d; color: #ffffff; text-align: left; font: inherit; cursor: pointer; }
+.coach .c-lvjump:hover { background: #30363c; }
+.coach .c-lvjump b { font-size: 16px; font-weight: 800; }
+.coach .c-lvjump span { font-size: 14px; color: #c9cdd2; }
+/* Stillingar í spjaldi barns */
+.coach .c-lvstate { margin: 0; font-size: 15px; color: #dfe4e8; }
+.coach .c-lvbox { margin-top: 20px; padding: 2px 14px 14px; border: 1px solid #3a4148; }
+.coach .c-lvbox .c-h3 { margin-top: 12px; }
+.coach .c-lvctl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.coach .c-lvctl .b2 { flex: 1 1 auto; min-height: 48px; padding: 0 10px; font-size: 15px; white-space: nowrap; }
+.coach .c-lvctl .c-lvdate { flex-basis: 100%; }
+@media (max-width: 699.98px) {
+  .coach .c-lvnums { gap: 6px 18px; font-size: 15px; }
+  .coach .c-lvnums b { font-size: 22px; }
+  .coach .c-lvexp { grid-template-columns: 1fr; }
+}
+
+/* ---------- Spjöld til að afhenda ---------- */
+.coach .c-aw { margin-bottom: 16px; }
+.coach .c-aw-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.coach .c-aw-h .c-h2 { font-size: 20px; }
+.coach .c-aw-x { margin: 6px 0 0; font-size: 15px; color: #c9cdd2; }
+.coach .c-aw ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.coach .c-awr { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 14px; background: #23282d; }
+.coach .c-awt { flex: none; display: grid; place-items: center; width: 48px; height: 56px; background: var(--metal); color: #0f1011; font-size: 22px; font-weight: 800;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.coach .c-awi { flex: 1 1 200px; min-width: 0; display: grid; gap: 2px; }
+.coach .c-awi b { font-size: 17px; font-weight: 800; color: #ffffff; overflow-wrap: anywhere; }
+.coach .c-awi span { font-size: 15px; color: #c9cdd2; }
+.coach .c-awb { display: flex; flex-wrap: wrap; gap: 6px; }
+.coach .c-awb .b2, .coach .c-aw-h .b2, .coach .c-aw-more { min-height: 48px; padding: 0 16px; font-size: 15px; }
+.coach .c-aw-more { margin-top: 12px; }
+@media (max-width: 699.98px) {
+  .coach .c-awi { flex-basis: 180px; }
+  .coach .c-awb { flex: 1 1 100%; }
+  .coach .c-awb .b2 { flex: 1 1 0; }
+  .coach .c-aw-h .b2 { flex: 1 1 100%; }
+}
+
+/* ==========================================================================
+   Prentuð spjöld (cardprint.js): 63 x 88 mm á A4. Öll mál spjaldsins eru í mm og filter er aldrei notað,
+   svo prentarinn fái skarpar línur og letur.
+   ========================================================================== */
+body.pc-open { overflow: hidden; }
+.pcp { position: fixed; inset: 0; z-index: 90; overflow: auto; background: #0a0b0c; color: #ffffff; }
+.pcp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; padding: calc(18px + env(safe-area-inset-top, 0px)) 16px 18px; background: #15181b; }
+.pcp-t { flex: 1 1 300px; min-width: 0; }
+.pcp-t h2 { outline: none; overflow-wrap: anywhere; }
+.pcp-t p { margin: 6px 0 0; font-size: 15px; color: #c9cdd2; }
+.pcp-o, .pcp-b { display: flex; flex-wrap: wrap; gap: 6px; }
+.pcp-s { display: grid; justify-content: center; gap: 20px; padding: 20px 16px 60px; }
+.pc-sheet { position: relative; zoom: var(--pc-z, 1); width: 210mm; height: 297mm; overflow: hidden; background: #ffffff; color: #000000; }
+.pc, .pc-in { position: absolute; }
+.pc { overflow: hidden; background: var(--rim); font-family: "Manrope", sans-serif; }
+/* Skurðlínur: svört merki með blæðingu, annars hárfín grá lína utan við spjaldið svo brúnin sjáist þar sem málmurinn er hvítur */
+.pc-lines { position: absolute; left: 0; top: 0; width: 210mm; height: 297mm; pointer-events: none; }
+.pc-lines path { fill: none; stroke: #8b949e; stroke-width: .1; }
+.pc-lines.cut path { stroke: #000000; stroke-width: .2; }
+.pc-face { position: absolute; inset: 2.2mm; overflow: hidden; color: #0f1011; background: var(--sheen), var(--metal);
+  clip-path: polygon(0 0, calc(100% - 8mm) 0, 100% 8mm, 100% 100%, 8mm 100%, 0 calc(100% - 8mm)); }
+.pc-engrave { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pc-engrave path { fill: none; stroke: #0f1011; stroke-opacity: .18; stroke-width: .8; }
+.pc-ovr { position: absolute; left: 3.4mm; top: 4.6mm; font-size: 17mm; line-height: .8; letter-spacing: -.05em; }
+.pc-pos { position: absolute; left: 4.6mm; top: 20.4mm; margin: 0; display: grid; gap: .6mm; font-size: 3.6mm; line-height: 1; font-weight: 800; }
+.pc-radar { position: absolute; left: 7.6mm; top: 15.4mm; width: 48mm; height: 44.8mm; }
+.pc-guide { fill: none; stroke: #0f1011; stroke-opacity: .5; stroke-width: .9; }
+.pc-val { fill: #0d0e0f; stroke: #0d0e0f; stroke-width: 3; stroke-linejoin: round; }
+.pc:has(.pc-photo) .pc-val { opacity: .35; }
+.pc-photo { position: absolute; right: 3.4mm; bottom: 25.2mm; width: 36mm; height: 44mm; object-fit: cover; object-position: center 20%;
+  clip-path: polygon(0 0, calc(100% - 6mm) 0, 100% 6mm, 100% 100%, 6mm 100%, 0 calc(100% - 6mm)); }
+.pc-photo.cut { right: 1.5mm; bottom: 23.5mm; width: 48mm; height: 49mm; object-fit: contain; object-position: center bottom; clip-path: none; }
+.pc-s { position: absolute; right: 9mm; top: 3mm; width: 8mm; height: 8mm; }
+.pc-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 23.5mm; padding: 2.4mm 3mm 2.6mm 6.4mm; display: flex; flex-direction: column; justify-content: space-between; background: #0d0e0f; }
+.pc-name { display: block; color: #ffffff; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; }
+.pc-tier { display: block; margin-top: .8mm; font-size: 2.8mm; line-height: 1.2; font-weight: 800; color: var(--tint); }
+.pc-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); text-align: center; font-size: 2.2mm; line-height: 1.2; font-weight: 700; color: var(--tint); }
+.pc-stats b { display: block; font-size: 4mm; line-height: 1.05; font-weight: 800; color: #ffffff; }
+.pc-bk { background: #0d0e0f; color: #ffffff; }
+.pc-bk .pc-engrave path { stroke: var(--tint); stroke-opacity: .2; }
+.pc-bs { position: absolute; left: 50%; top: 16mm; width: 26mm; height: 26mm; margin-left: -13mm; }
+.pc-word { position: absolute; left: 50%; top: 46mm; width: 28mm; height: auto; margin-left: -14mm; }
+.pc-bt { position: absolute; left: 0; right: 0; bottom: 8mm; display: grid; gap: .6mm; text-align: center; font-size: 2.7mm; line-height: 1.3; font-weight: 600; }
+.pc-bt b { font-size: 3.8mm; font-weight: 800; color: var(--tint); }
+.pc-check { position: absolute; left: 80mm; top: 289.9mm; width: 50mm; margin: 0; font: 600 2.4mm/1.2 "Manrope", sans-serif; color: #444444; white-space: nowrap; }
+.pc-lines .pc-50 { stroke: #000000; stroke-width: .3; }
+@media (max-width: 699.98px) {
+  .pcp-o, .pcp-b { flex: 1 1 100%; }
+  .pcp-o .b2 { flex: 1 1 auto; font-size: 15px; padding: 0 12px; }
+  .pcp-b .b1, .pcp-b .b2 { flex: 1 1 0; }
+}
+@media print {
+  html:has(body.pc-open), body.pc-open { overflow: visible !important; height: auto !important; }
+  body.pc-open { min-height: 0 !important; padding: 0 !important; margin: 0 !important; }
+  body.pc-open > *:not(.pcp), .pcp-bar { display: none !important; }
+  .pcp { position: static; overflow: visible; background: #ffffff; }
+  .pcp-s { display: block; padding: 0; }
+  .pc-sheet { zoom: 1; height: 296.8mm; break-after: page; break-inside: avoid; }
+  .pc-sheet:last-child { break-after: auto; }
+  .pc-sheet, .pc-sheet * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+
+/* ---------- Áskorun mánaðarins (Staðfesta) ---------- */
+.coach .c-ch { padding: 20px; }
+.coach .c-ch .c-panel-head { flex-wrap: wrap; gap: 10px; }
+.coach .c-ch .c-help { margin: 8px 0 0; }
+.coach .c-ch-b { margin-top: 16px; padding-top: 16px; border-top: 1px solid #30363c; }
+.coach .c-ch-t { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 20px; }
+.coach .c-ch-t > div:first-child { min-width: 0; }
+.coach .c-ch-t p { margin: 0; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+.coach .c-ch-t h3 { margin: 2px 0 6px; font-size: 24px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.coach .c-ch-a { display: flex; flex: none; flex-wrap: wrap; gap: 6px; }
+.coach .c-ch-a .b1, .coach .c-ch-a .b2 { min-height: 48px; padding: 0 16px; font-size: 15px; }
+.coach .c-ch-l { display: grid; gap: 0; margin: 12px 0 0; padding: 0; list-style: none; }
+.coach .c-ch-e { padding: 12px 0; border-top: 1px solid #23282d; }
+.coach .c-ch-r { display: flex; align-items: center; gap: 14px; }
+.coach .c-ch-n { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
+.coach .c-ch-n b { font-size: 19px; font-weight: 800; overflow-wrap: anywhere; }
+.coach .c-tag2 { padding: 3px 9px; background: #30363c; color: #ffffff; font-size: 13px; font-weight: 800; }
+.coach .c-tag2.on { background: #dfe4e8; color: #0a0b0c; }
+.coach .c-ch-w { font-size: 15px; font-weight: 700; color: #c9cdd2; }
+.coach .c-ch-m { margin: 8px 0 0; font-size: 15px; font-weight: 700; }
+.coach .c-ch .c-vslot:not(:empty) { margin-top: 12px; }
+.coach .c-ch-more { margin-top: 4px; }
+.coach .c-feed .win video { max-height: 420px; }
+.coach .c-ch-f .c-lbl { margin-top: 14px; }
+.coach .c-ch-f .c-lbl:first-child { margin-top: 0; }
+.coach .c-ch-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
+.coach .c-ch-ideas .b2 { min-height: 48px; font-size: 15px; }
+.coach .c-ch-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 16px; }
+.coach .c-ch-2 > div { min-width: 0; }
+.coach .c-ch-2 .c-lbl:first-child { margin-top: 14px; }
+.coach .c-ch-2 .c-lbl + .inp, .coach .c-ch-f > .c-lbl + .inp { margin-top: 6px; }
+.coach .c-ch-2 select.inp { padding-right: 44px; appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, #dfe4e8 50%), linear-gradient(-45deg, transparent 50%, #dfe4e8 50%);
+  background-position: right 22px center, right 16px center; background-size: 6px 6px; background-repeat: no-repeat; text-overflow: ellipsis; }
+@media (max-width: 699.98px) {
+  .coach .c-ch { padding: 16px; }
+  .coach .c-ch-t { flex-direction: column; }
+  .coach .c-ch-r { flex-wrap: wrap; }
+  .coach .c-ch-r .c-ch-a { flex: 1 1 100%; }
+  .coach .c-ch-r .c-ch-a > * { flex: 1 1 0; }
+}
+
+/* ---------- Mánaðarskýrslur (Iðkendur) ---------- */
+.coach .c-mr { margin-bottom: 16px; }
+/* Iðkendur: spjöld, skýrslur og Level í einni línu hvert */
+.coach .c-adm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.coach .c-adm .b2 { display: grid; justify-content: start; justify-items: start; align-content: center; gap: 2px; min-height: 64px; padding: 10px 16px; text-align: left; line-height: 1.25; }
+.coach .c-adm b, .coach .c-adm span { min-width: 0; overflow-wrap: anywhere; }
+.coach .c-adm b { font-size: 16px; font-weight: 800; }
+.coach .c-adm span { font-size: 14px; font-weight: 600; opacity: .85; }
+@media (max-width: 699.98px) {
+  .coach .c-adm { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 12px; }
+  .coach .c-adm .b2 { min-height: 56px; }
+}
+.coach .c-mr-m { margin: 0; }
+.coach .c-mr-m .inp { min-height: 48px; padding-top: 0; padding-bottom: 0; font-size: 16px; font-weight: 700; }
+.coach .c-mr-b { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.coach .c-mr ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.coach .c-mrr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; width: 100%; min-height: 56px; padding: 9px 14px; border: 0; border-radius: 0; background: #23282d; color: #ffffff; text-align: left; font: inherit; cursor: pointer; }
+.coach .c-mrr:hover { background: #30363c; }
+.coach .c-mrr b { font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
+.coach .c-mrr span { font-size: 14px; color: #c9cdd2; }
+.coach .c-mrr span:last-child { grid-column: 2; grid-row: 1 / 3; align-self: center; font-weight: 700; color: #ffffff; }
+@media (max-width: 699.98px) {
+  .coach .c-mr-m { flex: 1 1 100%; }
+  .coach .c-mr-b > * { flex: 1 1 100%; }
+}
+
+/* ---------- iPad ---------- */
+@media (min-width: 700px) and (max-width: 999.98px) and (min-height: 500.02px) {
+  .coach .c-top { padding-left: 28px; padding-right: 28px; }
+  .coach .c-top .c-word { height: 30px; }
+  .coach .c-main { padding: 0 28px 40px; }
+  .coach .c-tabbar { padding-left: 28px; padding-right: 28px; gap: 6px; }
+  .coach .c-tab { font-size: 15px; }
+}
+/* Hóparnir þrír í einni línu */
+@media (min-width: 700px) and (max-width: 1239px) {
+  .coach .c-groups { flex-wrap: nowrap; }
+  .coach .c-group { flex: 1 1 0; min-width: 0; }
+  .coach .c-mbar { gap: 16px; }
+  .coach .c-mbar .c-groups { max-width: none; }
+  .coach .c-mbar .c-datenav { flex: 1 1 280px; width: auto; }
+  .coach .c-mbar .c-daterow h1 { font-size: 22px; }
+}
+/* Heitið í hliðarstikunni ýtir hnappinum ekki út fyrir hana */
+.coach .c-side-foot .nv { padding-right: 4px; gap: 12px; font-size: 16px; }
+.coach .c-side-foot .nv span { min-width: 0; }
+/* Ábending sem sást áður aðeins þegar músin var yfir reitnum */
+.coach .c-lbl-strong small { display: block; margin: 2px 0 0; font-size: 14px; font-weight: 600; color: #b9bec4; }
+/* Tveir dálkar: matið fylgir með þegar skrunað er niður langan hóp, og Vista er alltaf neðst í því.
+   Matið skrunar sjálft ef það er hærra en skjárinn (svipað og tveggja dálka öpp á iPad). */
+@media screen and (min-width: 700px) and (min-height: 600.02px) {
+  .coach .c-mgrid > .c-col:last-child { position: sticky; top: calc(12px + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; gap: 10px;
+    max-height: calc(100vh - 24px - env(safe-area-inset-top, 0px)); max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); }
+  .coach .c-mgrid .c-rate { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .coach .c-mgrid .c-save { flex: none; }
+  .coach .c-mgrid .c-fb-prev { bottom: 0; max-height: 24vh; }
+  /* Iðkendur og Æfingar: spjald iðkandans og formið fylgja líka með, annars opnast þau langt fyrir ofan það sem ýtt var á */
+  .coach .c-two.c-narrow > .c-cards + .p, .coach .c-two > .c-dlist + .p { position: sticky; top: calc(12px + env(safe-area-inset-top, 0px)); overflow-y: auto;
+    max-height: calc(100vh - 24px - env(safe-area-inset-top, 0px)); max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); }
+}
+@media screen and (min-width: 700px) and (max-width: 999.98px) and (min-height: 600.02px) {
+  .coach .c-mgrid > .c-col:last-child, .coach .c-two.c-narrow > .c-cards + .p, .coach .c-two > .c-dlist + .p { max-height: calc(100vh - 118px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 118px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+}
+/* Split View (hálfur iPad) */
+@media (min-width: 480px) and (max-width: 699.98px) {
+  .coach .c-main { padding-left: 24px; padding-right: 24px; }
+  .coach .c-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .coach .c-groups .c-group:last-child:nth-child(odd) { grid-column: auto; }
+}
+
+/* Beiðnir um aðgang, efst undir Staðfesta */
+.coach .c-ch-2 > div:only-child { max-width: 560px; }
+.coach .c-lnk-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 15px; font-weight: 600; color: #c9cdd2; }
+.coach .c-lnk-t b { flex: 1 1 100%; font-size: 20px; font-weight: 800; color: #fff; overflow-wrap: anywhere; }
+.coach .c-lnk-e { margin: 4px 0 0; font-size: 16px; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+.coach .c-lnk-m { margin: 10px 0 0; padding: 10px 14px; border-left: 3px solid #6d757d; font-size: 16px; color: #dfe4e8; overflow-wrap: anywhere; }
+.coach .c-lnk-a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.coach .c-lnk-a .b1 { flex: 2 1 200px; min-height: 56px; min-width: 0; }
+.coach .c-lnk-a .b1 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coach .c-lnk-a .b2 { flex: 1 1 130px; min-height: 56px; }
+/* Boð til foreldra, undir iðkanda */
+.coach .c-inv textarea.inp { margin-top: 12px; font-size: 16px; line-height: 1.45; resize: none; }
+.coach .c-inv > .b2 { width: 100%; min-height: 52px; margin-top: 8px; }
+.coach .c-inv-to { display: grid; gap: 6px; margin-top: 12px; }
+.coach .c-inv-to .b2 { min-height: 48px; justify-content: flex-start; font-size: 15px; overflow-wrap: anywhere; }
+/* iPad upprétt: dálkurinn er mjór, svo hnapparnir fara undir nafnið */
+@media (min-width: 700px) and (max-width: 999.98px) {
+  .coach .c-queue .c-ch-r { flex-wrap: wrap; }
+  .coach .c-queue .c-ch-r .c-ch-a { flex: 1 1 100%; }
+  .coach .c-queue .c-ch-r .c-ch-a > * { flex: 1 1 0; }
+  .coach .c-lnk-a .b1 { flex-basis: 100%; }
+}

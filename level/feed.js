@@ -5,7 +5,7 @@
   "use strict";
   var L = window.Level, esc = L.esc;
   var SPORT = { fotbolti: "Fótbolti", handbolti: "Handbolti" };
-  var F = { posts: null, pics: [], filter: "allt", busy: false, lb: null, urls: {}, draft: "", aud: null, ok: false };
+  var F = { posts: null, wins: [], winEl: {}, pics: [], filter: "allt", busy: false, lb: null, urls: {}, draft: "", aud: null, ok: false };
 
   function aud(p) { return String(p.audience || "").replace(/^(fotbolti|handbolti),/, function (m, s) { return SPORT[s] + ","; }); }
   function when(iso) { return L.dayLabel(iso.slice(0, 10)); }
@@ -28,7 +28,9 @@
   }
   function load() {
     F.root.innerHTML = '<p class="loading">Hleð...</p>';
-    return F.ctx.api.listFeed().then(function (rows) { F.posts = rows; draw(); })
+    // Tilþrif mánaðarins mega ekki stöðva Vegginn ef þau nást ekki
+    var wins = F.ctx.api.challengeWall ? F.ctx.api.challengeWall().catch(function () { return []; }) : Promise.resolve([]);
+    return Promise.all([F.ctx.api.listFeed(), wins]).then(function (r) { F.posts = r[0]; F.wins = r[1] || []; F.winEl = {}; draw(); })
       .catch(function () { F.root.innerHTML = '<section class="glass empty"><p>Ekki tókst að sækja Vegginn. Reyndu aftur.</p><p><button type="button" class="tool" data-frefresh="1">Reyna aftur</button></p></section>'; });
   }
 
@@ -97,6 +99,28 @@
     return html + (acts.length ? '<div class="item-actions">' + acts.join("") + '</div>' : '') + '</article>';
   }
 
+  /* Tilþrif mánaðarins: gagnagrunnurinn skilar aðeins klippum sem þjálfari valdi og foreldri leyfði hér.
+     Kortið er búið til einu sinni og fært til við endurteikningu, svo klippa í spilun byrji ekki upp á nýtt. */
+  function winCard(w) {
+    if (F.winEl[w.id]) return F.winEl[w.id];
+    var el = document.createElement("article"); el.className = "glass item win";
+    el.innerHTML = '<p class="win-k">Tilþrif mánaðarins, ' + esc(L.monthName(w.month)) + '</p><h3 class="dsp">' + esc(w.name) + '</h3>' +
+      '<p class="win-t">Áskorunin: ' + esc(w.title) + '</p><video controls playsinline preload="metadata" aria-label="Klippa: ' + esc(w.name) + ', ' + esc(w.title) + '"></video>';
+    var v = el.querySelector("video"), got = 0;
+    function fetchUrl() {
+      got = Date.now();
+      F.ctx.api.videoUrl(w).then(function (u) { if (u) v.src = u + "#t=0.1"; }).catch(function () {});
+    }
+    // Slóðin rennur út eftir 10 mínútur: sækja nýja, mest einu sinni á mínútu. Sé leyfið farið fæst engin.
+    v.addEventListener("error", function () { if (Date.now() - got > 60000) fetchUrl(); });
+    fetchUrl();
+    return (F.winEl[w.id] = el);
+  }
+  function putWins() {
+    var box = F.root.querySelector(".wins"); if (!box) return;
+    F.wins.forEach(function (w) { box.appendChild(winCard(w)); });
+  }
+
   function lightbox() {
     var p = (F.posts || []).filter(function (x) { return x.id === F.lb.pid; })[0]; if (!p || !p.photos.length) { F.lb = null; return ""; }
     var i = Math.min(F.lb.i, p.photos.length - 1), n = p.photos.length;
@@ -118,11 +142,15 @@
         return '<button type="button" data-ffilter="' + x[0] + '" aria-pressed="' + (F.filter === x[0]) + '">' + esc(x[1]) + '</button>';
       }).join("") + '</div><button type="button" class="tool" data-frefresh="1">Uppfæra</button></div>';
     html += composer();
-    html += '<div class="list feed-list">' + (list.length ? list.map(card).join("")
+    var showWins = F.wins.length && (F.filter === "allt" || F.filter === "hopur");
+    html += '<div class="list feed-list">' + (showWins ? '<div class="wins"></div>' : '') + (list.length ? list.map(card).join("")
       : '<section class="glass empty"><p>' + (F.filter === "bidur" ? 'Engar færslur bíða samþykkis.' : F.filter === "tilkynnt" ? 'Engar tilkynningar.' : 'Ekkert á Veggnum ennþá. Vertu fyrst til að deila!') + '</p></section>') + '</div>';
     html += '<p class="sub feed-rules">Veggurinn er aðeins fyrir fjölskyldur barna í Snerpu. Engin ummæli eða skilaboð, bara gleði. Sérðu eitthvað sem á ekki heima hér? Ýttu á Tilkynna.</p>';
     if (F.lb) html += lightbox();
+    var on = Object.keys(F.winEl).map(function (k) { return F.winEl[k].querySelector("video"); }).filter(function (v) { return !v.paused; });
     F.root.innerHTML = html;
+    putWins();
+    on.forEach(function (v) { if (document.body.contains(v)) { var r = v.play(); if (r) r.catch(function () {}); } });
     document.body.classList.toggle("lb-open", !!F.lb);
     paint();
   }
@@ -242,5 +270,5 @@
     else if (e.key === "ArrowLeft") { F.lb.i = (F.lb.i - 1 + n) % n; draw(); }
   });
 
-  L.Feed = { mount: mount, reset: function () { F.posts = null; F.filter = "allt"; clearDraft(); } };
+  L.Feed = { mount: mount, reset: function () { F.posts = null; F.wins = []; F.winEl = {}; F.filter = "allt"; clearDraft(); } };
 })();

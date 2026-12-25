@@ -21,7 +21,15 @@
    tímum, tölur í markmiðum og leikjum, nafn þjálfara á æfingum, þjálfari má
    fjarlægja efni foreldra, ítarlegri biðröð þjálfara og afturköllun svara.
    Viðbætur fyrir fyrstu raungögn: höfundur einkunna, upphafs- og lokadagur iðkenda og ástæða brottfalls,
-   hlutverk eiganda, áhersluþáttur æfingar, mánaðarskýrslur, aukaþjálfun (addons, addon_capacity) og myndbandsrýni.
+   hlutverk eiganda, áhersluþáttur æfingar, mánaðarskýrslur, aukaþjálfun (addons, addon_capacity), myndbandsrýni og
+   prentuð spjöld fyrir silfur og gull (card_awards) og áskorun mánaðarins (challenges, challenge_entries).
+   Mánaðarskýrslur (monthly_reports) eru búnar til og læstar með build_reports() og lock_reports(). Sjálfvirk keyrsla
+   fyrsta hvers mánaðar er í manadarskyrsla-cron.sql, sem er keyrð sérstaklega og aðeins ef þið viljið hana.
+   Level er valfrjáls greidd viðbót: players.level_until og has_level(). Mæting er skráð hjá öllum,
+   en foreldri skráir leiki, mót, markmið, myndbönd, beiðnir, prófíl og færslur á Vegginn aðeins ef barnið er með Level.
+   Uppsetning prófílsins í fyrsta skipti: player_profiles.onboard_step og onboarded_at, markmiðið fer í gegnum pick_first_goal().
+   Foreldri með staðfest netfang sem er ekki skráð á neitt barn sendir beiðni (link_requests) sem aðeins þjálfari afgreiðir.
+   Netföng þjálfara (rated_by, created_by, reviewed_by og fleiri) eru ekki lesanleg í appinu, my_rows() segir hvaða línur eru manns eigin.
    ============================================================ */
 begin;
 
@@ -61,7 +69,16 @@ create table public.players (
      hle = hlé, veit_ekki. Aðeins þjálfarar sjá þetta (foreldrar lesa ekki players beint). */
   joined_on date not null default current_date,
   left_at date,
-  left_reason text check (left_reason in ('timi','onnur_ithrott','flutti','verd','ahugi','hle','veit_ekki'))
+  left_reason text check (left_reason in ('timi','onnur_ithrott','flutti','verd','ahugi','hle','veit_ekki')),
+  /* Level er valfrjáls viðbót sem foreldrar greiða fyrir í Abler. level_until = síðasti dagurinn sem Level gildir
+     (tómt = ekkert Level). level_plan: prufa = frír prufumánuður, greitt = greitt í Abler (tómt ef ekkert Level).
+     level_trial_used: prufumánuðurinn hefur verið notaður (einn á barn). Foreldrar sjá þetta í my_players(),
+     aðeins þjálfarar breyta (kveikjan t_players).
+     level_from: hvenær Level byrjaði (stimplað af t_players). Mánaðarskýrsla er aðeins gerð fyrir mánuði þar sem Level gilti. */
+  level_from date,
+  level_until date,
+  level_plan text check (level_plan in ('prufa','greitt')),
+  level_trial_used boolean not null default false
 );
 create index on public.players (group_id);
 create index on public.players using gin (parent_emails);
@@ -89,6 +106,10 @@ create table public.ratings (
   month date not null check (extract(day from month) = 1),
   skill text not null, value smallint not null check (value between 1 and 5),
   rated_by text not null default '', /* netfang þjálfarans sem gaf eða breytti einkunninni síðast (stimplað af t_ratings) */
+  created_at timestamptz not null default now(), /* fyrst skráð. Heimaæfingar vikunnar breytast ekki þótt einkunn komi í miðri viku. */
+  /* Leiðrétt einkunn: hvenær, og gildið sem var fyrir vikuna. Heimaæfingar vikunnar nota gamla gildið fram á næsta mánudag (t_ratings stimplar). */
+  updated_at timestamptz,
+  prev_value smallint check (prev_value between 1 and 5),
   primary key (player_id, month, skill)
 );
 
@@ -121,7 +142,8 @@ create table public.notes (
 );
 create index on public.notes (player_id);
 
-/* Markmið: target er talan sem stefnt er að (til dæmis 50 sinnum á lofti), má vera tómt */
+/* Markmið: target er talan sem stefnt er að (til dæmis 50 sinnum á lofti), má vera tómt.
+   done_at: hvenær markmiðið náðist (kveikjan t_goals stimplar), svo mánaðarskýrslan viti í hvaða mánuði það var. */
 create table public.goals (
   id uuid primary key default gen_random_uuid(),
   player_id uuid not null references public.players(id) on delete cascade,
@@ -129,7 +151,7 @@ create table public.goals (
   done boolean not null default false, by_parent boolean not null default false,
   created_by text not null default '', target_date date,
   target int check (target between 1 and 100000),
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(), done_at timestamptz
 );
 create index on public.goals (player_id);
 
@@ -146,12 +168,18 @@ create table public.goal_entries (
 create index on public.goal_entries (player_id);
 create index on public.goal_entries (goal_id);
 
-/* photo_path: jpg eða png (klippt mynd með gegnsæjum bakgrunni fyrir spjaldið) */
+/* photo_path: jpg eða png (klippt mynd með gegnsæjum bakgrunni fyrir spjaldið).
+   Uppsetningin í fyrsta skipti: onboard_step er skrefið sem haldið er áfram á (0 = ekki byrjað, 8 = spjaldið sýnt) og lækkar aldrei.
+   onboarded_at er stimplað þegar uppsetningunni lýkur (t_profiles). first_goal er markmiðið sem uppsetningin bjó til (pick_first_goal),
+   svo annað val skipti því út í stað þess að bæta öðru við. Tómt ef valið var markmið sem var þegar til. */
 create table public.player_profiles (
   player_id uuid primary key references public.players(id) on delete cascade,
   club text check (length(club) <= 80), position text check (length(position) <= 40),
   shirt_number smallint check (shirt_number between 0 and 99),
   dream text check (length(dream) <= 200), photo_path text,
+  onboard_step smallint not null default 0 check (onboard_step between 0 and 8),
+  onboarded_at timestamptz,
+  first_goal uuid references public.goals(id) on delete set null,
   check (photo_path is null or photo_path like player_id::text || '/%')
 );
 
@@ -181,7 +209,7 @@ create table public.tournaments (
 );
 create index on public.tournaments (player_id);
 
-/* score_us og score_them: staðan sem tölur (3 og 2). result heldur textanum ("3-2 sigur").
+/* score_us og score_them: staðan sem tölur (3 og 2). result heldur textanum ("3:2 sigur").
    minutes er ekki lengur skráð né sýnt og gefur engin stig. Dálkurinn heldur eldri gögnum. */
 create table public.matches (
   id uuid primary key default gen_random_uuid(),
@@ -211,7 +239,7 @@ create table public.videos (
   tournament_id uuid references public.tournaments(id) on delete set null,
   kind text not null default 'video' check (kind in ('video','mynd')),
   path text not null unique, title text not null default '' check (length(title) <= 120),
-  context text not null default 'aefing' check (context in ('aefing','mot')),
+  context text not null default 'aefing' check (context in ('aefing','mot','askorun')),
   social_ok boolean not null default false,
   status text not null default 'ny' check (status in ('ny','skodad','birt','fjarlaegja','fjarlaegt')),
   coach_comment text not null default '' check (length(coach_comment) <= 500),
@@ -287,8 +315,9 @@ create table public.point_rules (
 );
 insert into public.point_rules default values;
 
-/* Mánaðarskýrsla: ein lína á iðkanda og mánuð. data heldur samantekt mánaðarins (spjald, færni, mæting, hrós,
-   markmið) svo seinni breytingar skrifi ekki söguna upp á nýtt. status: drog = í vinnslu, fryst = læst.
+/* Mánaðarskýrsla: ein lína á iðkanda og mánuð. data heldur samantekt mánaðarins (mæting, færni, leikir, markmið,
+   heimaæfingar og orð þjálfara, sjá report_data) svo seinni breytingar skrifi ekki söguna upp á nýtt.
+   status: drog = í vinnslu, aðeins þjálfarar sjá hana. fryst = læst og foreldrar barnsins geta lesið hana.
    Sama tafla nýtist í mánaðaryfirlit, mánaðarpóst og tímabilsbókina. Fryst skýrsla breytist ekki nema
    þjálfari setji hana fyrst aftur í drög (kveikjan t_monthly). */
 create table public.monthly_reports (
@@ -330,6 +359,71 @@ create table public.addon_capacity (
 );
 insert into public.addon_capacity default values;
 
+/* Prentuð spjöld: ein lína þegar barn nær silfri í fyrsta sinn og ein þegar það nær gulli í fyrsta sinn.
+   Þjálfarinn prentar spjaldið og afhendir það. Línan er sögulegur áfangi: hún hverfur ekki þótt spjaldið
+   lækki síðar eða nýtt tímabil byrji. sync_cards() skráir línurnar eftir player_card(), enginn setur þær inn beint.
+   card = spjaldið daginn sem áfanganum var náð, { ovr, stats }, svo prentaða spjaldið passi alltaf við áfangann.
+   handed_at tómt = bíður afhendingar. handed_by (netfang) er aðeins í Table Editor, handed_name er nafn þjálfarans. */
+create table public.card_awards (
+  id uuid primary key default gen_random_uuid(),
+  player_id uuid not null references public.players(id) on delete cascade,
+  tier text not null check (tier in ('silfur','gull')),
+  reached_on date not null default (now() at time zone 'Atlantic/Reykjavik')::date,
+  card jsonb not null default '{}' check (jsonb_typeof(card) = 'object'),
+  handed_at timestamptz, handed_by text not null default '', handed_name text not null default '',
+  unique (player_id, tier)
+);
+
+/* Áskorun mánaðarins: ein á mánuði fyrir alla (group_id tómt) eða ein fyrir hvern hóp. Aðeins þjálfari býr til.
+   Barn með áskorun í eigin hópi fer eftir henni, annars eftir þeirri almennu (Level.challengeFor í level.js). */
+create table public.challenges (
+  id uuid primary key default gen_random_uuid(),
+  month date not null check (extract(day from month) = 1),
+  group_id uuid references public.groups(id) on delete cascade,
+  title text not null check (length(trim(title)) between 1 and 80),
+  body text not null default '' check (length(body) <= 300),
+  drill_id uuid references public.drills(id) on delete set null,
+  created_by text not null default '', created_at timestamptz not null default now(),
+  unique nulls not distinct (month, group_id)
+);
+/* Klippa barns í áskorun: tengir barnið við línu í videos, svo upphleðslan, geymslan og yfirferðin eru þær sömu.
+   Ein klippa á barn. Fjölskyldan skiptir um klippu með því að eyða henni og senda nýja (línan hér fylgir með).
+   review: bidur, stadfest eða hafnad (review_item). chosen_at: valin Tilþrif mánaðarins (choose_winner), mest ein í hverri áskorun.
+   wall_ok: foreldri leyfir að ÞESSI klippa sjáist á Veggnum ef hún er valin. Gildir aðeins með almenna leyfinu (consents)
+   og slokknar þegar það er dregið til baka. Samfélagsmiðlar eru óháðir þessu: þar gildir áfram videos.social_ok. */
+create table public.challenge_entries (
+  id uuid primary key default gen_random_uuid(),
+  challenge_id uuid not null references public.challenges(id) on delete restrict,
+  player_id uuid not null references public.players(id) on delete cascade,
+  video_id uuid not null unique references public.videos(id) on delete cascade,
+  wall_ok boolean not null default false,
+  review text not null default 'bidur' check (review in ('bidur','stadfest','hafnad')),
+  reviewed_by text, reviewed_at timestamptz,
+  chosen_by text, chosen_at timestamptz,
+  created_by text not null default '', created_at timestamptz not null default now(),
+  unique (challenge_id, player_id),
+  check (chosen_at is null or review = 'stadfest')
+);
+create index on public.challenge_entries (player_id);
+create unique index on public.challenge_entries (challenge_id) where chosen_at is not null;
+
+/* Beiðni um tengingu: foreldri er innskráð með staðfest netfang sem er ekki skráð á neitt barn og biður um að vera tengt.
+   Netfangið er stimplað úr innskráningunni. Ein opin beiðni á netfang og mest þrjár á sólarhring (t_link_requests).
+   Svarið er alltaf það sama, hvort sem barnið er til í kerfinu eða ekki. Aðeins þjálfari tengir (answer_link_request).
+   status: bidur, tengt eða hafnad. handled_by (netfang þjálfara) er aðeins í Table Editor. */
+create table public.link_requests (
+  id uuid primary key default gen_random_uuid(),
+  email text not null default '' check (length(email) <= 254),
+  child_name text not null check (length(trim(child_name)) between 1 and 80),
+  group_id uuid references public.groups(id) on delete set null, /* tómt: foreldrið veit ekki hópinn */
+  message text not null default '' check (length(message) <= 300),
+  status text not null default 'bidur' check (status in ('bidur','tengt','hafnad')),
+  handled_by text not null default '', handled_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index on public.link_requests (email, created_at desc);
+create unique index link_requests_ein_opin on public.link_requests (email) where status = 'bidur';
+
 /* ===== Hver er að spyrja =====
    Netfangið gildir aðeins ef það er staðfest: Google, eða kóði/lykilorð á netfang sem
    hefur verið staðfest. Netfangið er sótt úr auðkenninu sjálfu (auth.identities) og
@@ -361,12 +455,23 @@ as $$ select public.is_parent(pid) and exists (select 1 from public.players p wh
 create function public.can_see(pid uuid) returns boolean language sql stable security definer set search_path = ''
 as $$ select public.is_staff() or public.is_parent(pid) $$;
 
+/* Level: barnið er með Level í dag (greitt eða prufumánuður). Aðeins þeir sem sjá barnið fá svar.
+   Mæting og annað sem þjálfari skráir er óháð þessu; þetta ræður hvað foreldri má skrá. */
+create function public.has_level(pid uuid) returns boolean language sql stable security definer set search_path = ''
+as $$ select public.can_see(pid) and exists (select 1 from public.players p where p.id = pid and p.level_until >= current_date) $$;
+
+/* Sama fyrir möppu í skráageymslu (mappa = id iðkanda) */
+create function public.has_level_folder(f text) returns boolean language sql stable security definer set search_path = ''
+as $$ select coalesce((select public.has_level(p.id) from public.players p where p.id::text = f), false) $$;
+
 create function public.in_group(gid uuid) returns boolean language sql stable security definer set search_path = ''
 as $$ select public.is_staff() or (public.my_email() <> '' and exists (select 1 from public.players p where p.group_id = gid and public.my_email() = any (p.parent_emails))) $$;
 
+/* Æfingamyndböndin eru hluti af Level: foreldri sér þau aðeins ef það á virkt barn með Level í íþróttinni.
+   Spjaldið og eldri skráningar barnsins eru hins vegar áfram læsileg eftir að Level rennur út, það er með vilja. */
 create function public.sees_sport(sp text) returns boolean language sql stable security definer set search_path = ''
 as $$ select public.is_staff() or (public.my_email() <> '' and exists (select 1 from public.players p join public.groups g on g.id = p.group_id
-  where p.active and g.sport = sp and public.my_email() = any (p.parent_emails))) $$;
+  where p.active and p.level_until >= current_date and g.sport = sp and public.my_email() = any (p.parent_emails))) $$;
 
 /* Aðeins þeir sem sjá barnið fá svar; aðrir fá alltaf false */
 create function public.social_allowed(pid uuid) returns boolean language sql stable security definer set search_path = ''
@@ -388,8 +493,10 @@ as $$ select exists (select 1 from public.feed_posts p where p.id::text = split_
   and public.my_email() <> ''
   and (p.author_email = public.my_email() or public.is_staff() or (public.can_see_post(p) and obj = any (p.photos)))) $$;
 
+/* Opin færsla eigin höfundar. Færsla foreldris (player_id) aðeins meðan barnið er með Level. */
 create function public.owns_open_post(pid text) returns boolean language sql stable security definer set search_path = ''
-as $$ select exists (select 1 from public.feed_posts p where p.id::text = pid and p.author_email = public.my_email() and public.my_email() <> '' and not p.ready) $$;
+as $$ select exists (select 1 from public.feed_posts p where p.id::text = pid and p.author_email = public.my_email() and public.my_email() <> '' and not p.ready
+  and (p.player_id is null or public.has_level(p.player_id))) $$;
 
 create function public.media_locked(p text) returns boolean language sql stable security definer set search_path = ''
 as $$ select exists (select 1 from public.videos v where v.path = p and v.status in ('birt','fjarlaegja')) $$;
@@ -409,6 +516,15 @@ create function public.old_photo(obj text) returns boolean language sql stable s
 as $$ select public.can_upload_folder(split_part(obj, '/', 1))
   and not exists (select 1 from public.player_profiles r where r.player_id::text = split_part(obj, '/', 1) and r.photo_path = obj) $$;
 
+/* Fyrsti dagur þessa mánaðar á Íslandi */
+create function public.this_month() returns date language sql stable set search_path = ''
+as $$ select date_trunc('month', now() at time zone 'Atlantic/Reykjavik')::date $$;
+
+/* Áskorun: foreldri sér þær sem eru byrjaðar og eiga við hóp barnsins. Þjálfari sér allar. */
+create function public.sees_challenge(gid uuid, m date) returns boolean language sql stable security definer set search_path = ''
+as $$ select public.is_staff() or (m <= public.this_month() and public.my_email() <> ''
+  and exists (select 1 from public.players p where public.my_email() = any (p.parent_emails) and (gid is null or p.group_id = gid))) $$;
+
 /* ===== Kveikjur: gagnagrunnurinn stimplar og ver, ekki vafrinn ===== */
 create function public.t_players() returns trigger language plpgsql set search_path = '' as $$
 begin
@@ -424,6 +540,25 @@ begin
   elsif old.active then
     new.left_at := coalesce(new.left_at, current_date);
   end if;
+  /* Level: aðeins þjálfari breytir í appinu (eigandi getur líka breytt í Table Editor, þar gildir þetta ekki).
+     Án dags er ekkert Level og engin tegund. Prufumánuður merkir að prufan sé notuð og það gengur ekki til baka í appinu. */
+  if current_user in ('anon', 'authenticated') and not public.is_staff()
+     and (tg_op = 'INSERT' or (new.level_from, new.level_until, new.level_plan, new.level_trial_used) is distinct from (old.level_from, old.level_until, old.level_plan, old.level_trial_used))
+     and (tg_op = 'UPDATE' or new.level_from is not null or new.level_until is not null or new.level_plan is not null or new.level_trial_used) then
+    raise exception 'Aðeins þjálfari breytir Level' using errcode = '42501';
+  end if;
+  if new.level_until is null then new.level_plan := null;
+  elsif new.level_plan is null then new.level_plan := 'greitt'; end if;
+  if new.level_plan = 'prufa' then new.level_trial_used := true; end if;
+  if tg_op = 'UPDATE' and old.level_trial_used and current_user in ('anon', 'authenticated') then new.level_trial_used := true; end if;
+  /* Upphaf Level: dagurinn í dag þegar Level byrjar. Framlenging og hlé sem nær ekki yfir heilan mánuð breyta engu,
+     svo skýrsla síðasta mánaðar haldist. Þjálfari má setja annan dag. */
+  if new.level_until is null then new.level_from := null;
+  elsif tg_op = 'INSERT' then new.level_from := coalesce(new.level_from, current_date);
+  elsif new.level_from is not distinct from old.level_from and new.level_until is distinct from old.level_until
+    and (old.level_from is null or old.level_until is null or old.level_until < greatest(old.level_from, (public.this_month() - interval '1 month')::date)) then
+    new.level_from := current_date;
+  end if;
   return new;
 end $$;
 create trigger t before insert or update on public.players for each row execute function public.t_players();
@@ -437,6 +572,8 @@ begin
      or (not public.is_staff() and (new.body, new.target_date, new.target) is distinct from (old.body, old.target_date, old.target)) then
     raise exception 'Aðeins má merkja markmið náð' using errcode = '42501';
   end if;
+  /* Dagurinn sem markmiðið náðist er alltaf stimplaður hér, aldrei úr vafranum */
+  new.done_at := case when not new.done then null when tg_op = 'UPDATE' and old.done then old.done_at else now() end;
   return new;
 end $$;
 create trigger t before insert or update on public.goals for each row execute function public.t_goals();
@@ -451,14 +588,43 @@ begin
 end $$;
 create trigger t before insert on public.goal_entries for each row execute function public.t_entries();
 
+/* Prófíll: first_goal er aðeins sett af pick_first_goal(). Skrefið í uppsetningunni lækkar aldrei og
+   dagurinn sem henni lauk er stimplaður hér, aldrei úr vafranum, og stendur eftir það. */
+create function public.t_profiles() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if tg_op = 'INSERT' then
+    if current_user in ('anon', 'authenticated') then new.first_goal := null; end if;
+    if new.onboarded_at is not null then new.onboarded_at := now(); end if;
+  else
+    if current_user in ('anon', 'authenticated') then
+      new.first_goal := old.first_goal;
+      new.onboard_step := greatest(new.onboard_step, old.onboard_step);
+      if new.onboarded_at is null then new.onboarded_at := old.onboarded_at; end if;
+    end if;
+    if new.onboarded_at is not null then new.onboarded_at := coalesce(old.onboarded_at, now()); end if;
+  end if;
+  return new;
+end $$;
+create trigger t before insert or update on public.player_profiles for each row execute function public.t_profiles();
+
+/* Sama svar frá sama netfangi tvisvar í röð (til dæmis ef ýtt er tvisvar eða netið dettur út) verður aðeins ein lína */
 create function public.t_consent() returns trigger language plpgsql set search_path = '' as $$
-begin new.by_email := public.my_email(); new.created_at := clock_timestamp(); return new; end $$;
+declare c record;
+begin
+  new.by_email := public.my_email(); new.created_at := clock_timestamp();
+  perform pg_advisory_xact_lock(hashtextextended('leyfi:' || new.player_id::text, 0));
+  select x.granted, x.by_email into c from public.consents x where x.player_id = new.player_id and x.kind = new.kind order by x.created_at desc limit 1;
+  if found and c.granted = new.granted and c.by_email = new.by_email then return null; end if;
+  return new;
+end $$;
 create trigger t before insert on public.consents for each row execute function public.t_consent();
 
 create function public.t_consent_after() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if not new.granted then
     update public.videos set status = 'fjarlaegja' where player_id = new.player_id and status = 'birt';
+    /* Tilþrif mánaðarins fara strax af Veggnum og koma ekki sjálfkrafa aftur þótt leyfið sé gefið síðar */
+    update public.challenge_entries set wall_ok = false where player_id = new.player_id and wall_ok;
   end if;
   return null;
 end $$;
@@ -578,9 +744,24 @@ begin
 end $$;
 create trigger t before insert on public.drills for each row execute function public.t_drills();
 
-/* Einkunn: sá sem gaf eða breytti henni síðast er stimplaður, eins og höfundur æfingar í t_drills */
+/* Einkunn: sá sem gaf eða breytti henni síðast er stimplaður, eins og höfundur æfingar í t_drills. created_at er alltaf fyrsta skráning.
+   Ef einkunn er leiðrétt geymist gildið sem var fyrir mánudag (prev_value), líka þótt hún sé leiðrétt oftar í sömu viku. */
 create function public.t_ratings() returns trigger language plpgsql set search_path = '' as $$
-begin new.rated_by := public.my_email(); return new; end $$;
+begin
+  new.rated_by := public.my_email();
+  if tg_op = 'INSERT' then
+    new.created_at := now(); new.updated_at := null; new.prev_value := null;
+    return new;
+  end if;
+  new.created_at := old.created_at; new.updated_at := old.updated_at; new.prev_value := old.prev_value;
+  if new.value is distinct from old.value then
+    if old.updated_at is null or (old.updated_at at time zone 'Atlantic/Reykjavik') < date_trunc('week', now() at time zone 'Atlantic/Reykjavik') then
+      new.prev_value := old.value;
+    end if;
+    new.updated_at := now();
+  end if;
+  return new;
+end $$;
 create trigger t before insert or update on public.ratings for each row execute function public.t_ratings();
 
 /* Mánaðarskýrsla: iðkandi og mánuður breytast ekki, og fryst skýrsla er læst þar til hún er sett aftur í drög */
@@ -614,14 +795,104 @@ begin
 end $$;
 create trigger t before insert or update on public.addons for each row execute function public.t_addons();
 
+/* Prentað spjald: aðeins afhendingin breytist. Dagur, netfang og nafn þjálfara eru stimpluð hér, aldrei úr vafranum.
+   Ef tveir þjálfarar merkja sama spjaldið heldur fyrri skráningin sér. Tómt handed_at afturkallar. */
+create function public.t_cards() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if (new.id, new.player_id, new.tier, new.reached_on, new.card) is distinct from (old.id, old.player_id, old.tier, old.reached_on, old.card) then
+    raise exception 'Þessu má ekki breyta' using errcode = '42501';
+  end if;
+  if new.handed_at is null then
+    new.handed_by := ''; new.handed_name := '';
+  elsif old.handed_at is null then
+    new.handed_at := now(); new.handed_by := public.my_email();
+    new.handed_name := coalesce((select nullif(s.name, '') from public.staff s where s.email = new.handed_by), 'Þjálfari');
+  else
+    new.handed_at := old.handed_at; new.handed_by := old.handed_by; new.handed_name := old.handed_name;
+  end if;
+  return new;
+end $$;
+create trigger t before update on public.card_awards for each row execute function public.t_cards();
+
+/* Áskorun: höfundur stimplaður, mánuður og hópur breytast ekki eftir á */
+create function public.t_challenges() returns trigger language plpgsql set search_path = '' as $$
+begin
+  new.title := trim(new.title); new.body := trim(new.body);
+  if tg_op = 'INSERT' then
+    new.created_by := public.my_email(); new.created_at := now();
+  elsif (new.id, new.month, new.group_id, new.created_by, new.created_at) is distinct from (old.id, old.month, old.group_id, old.created_by, old.created_at) then
+    raise exception 'Þessu má ekki breyta' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+create trigger t before insert or update on public.challenges for each row execute function public.t_challenges();
+
+/* Klippa í áskorun: enginn samþykkir eða velur um leið og hann sendir. Klippan verður að vera myndband sama barns,
+   áskorunin fyrir hóp barnsins og mánuðurinn enn í gangi (þjálfari má bæta við síðar).
+   Aðeins foreldri kveikir á wall_ok, og aðeins með almennu leyfi og Level. Hver sem er af þeim sem sjá barnið má slökkva. */
+create function public.t_challenge_entries() returns trigger language plpgsql security definer set search_path = '' as $$
+declare c public.challenges;
+begin
+  if tg_op = 'INSERT' then
+    new.created_by := public.my_email(); new.created_at := now();
+    new.review := 'bidur'; new.reviewed_by := null; new.reviewed_at := null; new.chosen_by := null; new.chosen_at := null;
+    select * into c from public.challenges x where x.id = new.challenge_id;
+    if not found or not exists (select 1 from public.players p where p.id = new.player_id and (c.group_id is null or p.group_id = c.group_id)) then
+      raise exception 'Áskorunin er ekki fyrir þennan hóp' using errcode = '42501';
+    end if;
+    if c.month <> public.this_month() and not public.is_staff() then
+      raise exception 'Skilafresturinn er liðinn' using errcode = '22023';
+    end if;
+    if not exists (select 1 from public.videos v where v.id = new.video_id and v.player_id = new.player_id and v.kind = 'video') then
+      raise exception 'Klippan tilheyrir öðrum iðkanda' using errcode = '42501';
+    end if;
+    if not (public.is_parent(new.player_id) and public.social_allowed(new.player_id)) then new.wall_ok := false; end if;
+    return new;
+  end if;
+  if (new.id, new.challenge_id, new.player_id, new.video_id, new.created_by, new.created_at)
+     is distinct from (old.id, old.challenge_id, old.player_id, old.video_id, old.created_by, old.created_at) then
+    raise exception 'Þessu má ekki breyta' using errcode = '42501';
+  end if;
+  if new.wall_ok and not old.wall_ok and not (public.is_parent(new.player_id) and public.has_level(new.player_id) and public.social_allowed(new.player_id)) then
+    raise exception 'Leyfi foreldris vantar' using errcode = '42501';
+  end if;
+  if (new.review, new.chosen_at) is distinct from (old.review, old.chosen_at) and not public.is_staff() then
+    raise exception 'Aðeins þjálfari breytir þessu' using errcode = '42501';
+  end if;
+  if new.review is distinct from old.review then
+    if new.review = 'bidur' then new.reviewed_by := null; new.reviewed_at := null;
+    else new.reviewed_by := public.my_email(); new.reviewed_at := now(); end if;
+    if new.review <> 'stadfest' then new.chosen_at := null; end if;
+  end if;
+  if new.chosen_at is null then new.chosen_by := null;
+  elsif old.chosen_at is null then new.chosen_at := now(); new.chosen_by := public.my_email(); end if;
+  return new;
+end $$;
+create trigger t before insert or update on public.challenge_entries for each row execute function public.t_challenge_entries();
+
 create function public.t_reports() returns trigger language plpgsql set search_path = '' as $$
 begin new.email := public.my_email(); new.created_at := now(); return new; end $$;
 create trigger t before insert on public.feed_reports for each row execute function public.t_reports();
 
+/* Beiðni um tengingu: netfang, staða og tími koma héðan, aldrei úr vafranum. Mest þrjár á sólarhring frá sama netfangi. */
+create function public.t_link_requests() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  new.email := public.my_email();
+  if new.email = '' then raise exception 'Netfangið er ekki staðfest' using errcode = '42501'; end if;
+  perform pg_advisory_xact_lock(hashtextextended('beidni:' || new.email, 0));
+  if (select count(*) from public.link_requests r where r.email = new.email and r.created_at > now() - interval '24 hours') >= 3 then
+    raise exception 'Of margar beiðnir í dag' using errcode = '54000';
+  end if;
+  new.child_name := trim(new.child_name); new.message := trim(new.message);
+  new.status := 'bidur'; new.handled_by := ''; new.handled_at := null; new.created_at := now();
+  return new;
+end $$;
+create trigger t before insert on public.link_requests for each row execute function public.t_link_requests();
+
 /* ===== Aðgangsreglur ===== */
 do $$ declare t text; begin
   foreach t in array array['staff','groups','players','sessions','attendance','ratings','assessments','notes','goals','goal_entries','player_profiles','consents','tournaments','matches','videos','feed_posts','feed_reactions','feed_reports','point_rules','drills','drill_done',
-    'monthly_reports','addons','addon_capacity'] loop
+    'monthly_reports','addons','addon_capacity','card_awards','challenges','challenge_entries','link_requests'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
   end loop;
@@ -649,8 +920,12 @@ create policy breyta on public.sessions for update to authenticated using (publi
 
 do $$ declare t text; begin
   foreach t in array array['attendance','ratings','assessments','notes','monthly_reports'] loop
-    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
-    execute format('create policy les on public.%I for select to authenticated using (public.can_see(player_id))', t);
+    /* Einkunnir: netfang þjálfarans (rated_by) er ekki lesanlegt */
+    execute format('grant select%s, insert, update, delete on public.%I to authenticated',
+      case when t = 'ratings' then ' (player_id, month, skill, value, created_at, updated_at, prev_value)' else '' end, t);
+    /* Mánaðarskýrsla í drögum sést aðeins þjálfurum, foreldri les aðeins læstar skýrslur síns barns */
+    execute format('create policy les on public.%I for select to authenticated using (%s)', t,
+      case when t = 'monthly_reports' then 'public.is_staff() or (status = ''fryst'' and public.is_parent(player_id))' else 'public.can_see(player_id)' end);
     execute format('create policy skra on public.%I for insert to authenticated with check (public.is_staff())', t);
     execute format('create policy breyta on public.%I for update to authenticated using (public.is_staff()) with check (public.is_staff())', t);
     execute format('create policy eyda on public.%I for delete to authenticated using (public.is_staff())', t);
@@ -658,50 +933,62 @@ do $$ declare t text; begin
 end $$;
 
 /* Markmið: foreldri setur eigin markmið og merkir hvaða markmið barnsins sem er náð
-   (kveikjan t_goals leyfir foreldri ekki að breyta neinu öðru). Hver eyðir sínu. */
-grant select, insert, update, delete on public.goals to authenticated;
+   (kveikjan t_goals leyfir foreldri ekki að breyta neinu öðru), aðeins ef barnið er með Level. Hver eyðir sínu.
+   Netfang höfundar (created_by) er ekki lesanlegt, my_rows() segir hvaða markmið eru manns eigin. */
+grant select (id, player_id, body, done, by_parent, target_date, target, created_at, done_at), insert, update, delete on public.goals to authenticated;
 create policy les on public.goals for select to authenticated using (public.can_see(player_id));
-create policy skra on public.goals for insert to authenticated with check (public.is_staff() or (by_parent and public.is_active_parent(player_id)));
-create policy breyta on public.goals for update to authenticated using (public.is_staff() or public.is_parent(player_id))
-  with check (public.is_staff() or public.is_parent(player_id));
+create policy skra on public.goals for insert to authenticated with check (public.is_staff() or (by_parent and public.is_active_parent(player_id) and public.has_level(player_id)));
+create policy breyta on public.goals for update to authenticated using (public.is_staff() or (public.is_parent(player_id) and public.has_level(player_id)))
+  with check (public.is_staff() or (public.is_parent(player_id) and public.has_level(player_id)));
 create policy eyda on public.goals for delete to authenticated using (created_by = public.my_email() and public.can_see(player_id));
 
-grant select, insert, delete on public.goal_entries to authenticated;
+grant select (id, goal_id, player_id, body, value, entry_date, created_at), insert, delete on public.goal_entries to authenticated;
 create policy les on public.goal_entries for select to authenticated using (public.can_see(player_id));
-create policy skra on public.goal_entries for insert to authenticated with check (public.can_see(player_id));
+/* Dagbókin er opin þótt barnið sé hætt í hóp (is_parent, ekki is_active_parent), svo lengi sem Level gildir. Appið segir það líka. */
+create policy skra on public.goal_entries for insert to authenticated with check (public.is_staff() or (public.is_parent(player_id) and public.has_level(player_id)));
 create policy eyda on public.goal_entries for delete to authenticated using (created_by = public.my_email() and public.can_see(player_id));
 
+/* Prófíll er hluti af Level: foreldri breytir aðeins ef barnið er með Level. Leyfin (consents) eru óháð Level. */
 grant select, insert, update on public.player_profiles to authenticated;
 create policy les on public.player_profiles for select to authenticated using (public.can_see(player_id));
-create policy skra on public.player_profiles for insert to authenticated with check (public.can_see(player_id));
-create policy breyta on public.player_profiles for update to authenticated using (public.can_see(player_id)) with check (public.can_see(player_id));
+create policy skra on public.player_profiles for insert to authenticated with check (public.is_staff() or (public.is_parent(player_id) and public.has_level(player_id)));
+create policy breyta on public.player_profiles for update to authenticated using (public.is_staff() or (public.is_parent(player_id) and public.has_level(player_id)))
+  with check (public.is_staff() or (public.is_parent(player_id) and public.has_level(player_id)));
 
 grant select, insert on public.consents to authenticated;
 create policy les on public.consents for select to authenticated using (public.can_see(player_id));
 create policy skra on public.consents for insert to authenticated with check (public.is_parent(player_id));
 
-/* Leikir og mót: engin update heimild. Aðeins review_item() breytir stöðu (þjálfari). */
+/* Leikir og mót: engin update heimild. Aðeins review_item() breytir stöðu (þjálfari).
+   Foreldri skráir aðeins ef barnið er með Level. Hver eyðir sínu, líka eftir að Level rennur út.
+   Netföng (created_by, reviewed_by) eru ekki lesanleg. */
 do $$ declare t text; begin
   foreach t in array array['matches','tournaments'] loop
-    execute format('grant select, insert, delete on public.%I to authenticated', t);
+    execute format('grant select (%s), insert, delete on public.%I to authenticated', case when t = 'matches'
+      then 'id, player_id, tournament_id, date, event, opponent, result, score_us, score_them, goals, assists, minutes, clean_sheet, note, review, reviewed_at, created_at'
+      else 'id, player_id, name, place, start_date, end_date, placement, note, review, reviewed_at, created_at' end, t);
     execute format('create policy les on public.%I for select to authenticated using (public.can_see(player_id))', t);
-    execute format('create policy skra on public.%I for insert to authenticated with check (public.is_staff() or public.is_active_parent(player_id))', t);
+    execute format('create policy skra on public.%I for insert to authenticated with check (public.is_staff() or (public.is_active_parent(player_id) and public.has_level(player_id)))', t);
     execute format('create policy eyda on public.%I for delete to authenticated using (created_by = public.my_email() and public.can_see(player_id))', t);
   end loop;
 end $$;
 
-/* Myndbönd: foreldri og þjálfari hlaða upp, hver eyðir sínu; þjálfari má fjarlægja efni sem er ekki birt */
-grant select, insert, update, delete on public.videos to authenticated;
+/* Myndbönd: foreldri (aðeins með Level) og þjálfari hlaða upp, hver eyðir sínu; þjálfari má fjarlægja efni sem er ekki birt.
+   Breyta er óháð Level, svo foreldri geti alltaf dregið leyfi til birtingar til baka. uploaded_by er ekki lesanlegt. */
+grant select (id, player_id, tournament_id, kind, path, title, context, social_ok, status, coach_comment, created_at, review_marks, review_next, reviewed_at),
+  insert, update, delete on public.videos to authenticated;
 create policy les on public.videos for select to authenticated using (public.can_see(player_id));
-create policy skra on public.videos for insert to authenticated with check (public.is_staff() or public.is_active_parent(player_id));
+create policy skra on public.videos for insert to authenticated with check (public.is_staff() or (public.is_active_parent(player_id) and public.has_level(player_id)));
 create policy breyta on public.videos for update to authenticated using (public.can_see(player_id)) with check (public.can_see(player_id));
 create policy eyda on public.videos for delete to authenticated using (status not in ('birt','fjarlaegja')
   and (public.is_staff() or (uploaded_by = public.my_email() and public.can_see(player_id))));
 
-grant select, insert, update, delete on public.feed_posts to authenticated;
+/* Veggurinn er hluti af Level: foreldri skrifar aðeins ef barnið er með Level. approved_by (netfang þjálfara) er ekki lesanlegt. */
+grant select (id, group_id, player_id, body, photos, status, ready, author_email, author_label, audience, from_staff, created_at),
+  insert, update, delete on public.feed_posts to authenticated;
 create policy les on public.feed_posts for select to authenticated using (author_email = public.my_email() or public.is_staff());
 create policy skra on public.feed_posts for insert to authenticated
-  with check ((public.is_staff() and player_id is null) or (public.is_active_parent(player_id) and (group_id is null or public.in_group(group_id))));
+  with check ((public.is_staff() and player_id is null) or (public.is_active_parent(player_id) and public.has_level(player_id) and (group_id is null or public.in_group(group_id))));
 create policy breyta on public.feed_posts for update to authenticated using (author_email = public.my_email() or public.is_staff());
 create policy eyda on public.feed_posts for delete to authenticated using (author_email = public.my_email() or public.is_staff());
 
@@ -720,24 +1007,130 @@ create policy breyta on public.drills for update to authenticated using (public.
 create policy eyda on public.drills for delete to authenticated using (public.is_staff());
 grant select, insert, delete on public.drill_done to authenticated;
 create policy les on public.drill_done for select to authenticated using (public.can_see(player_id));
-create policy skra on public.drill_done for insert to authenticated with check (public.is_active_parent(player_id)
+create policy skra on public.drill_done for insert to authenticated with check (public.is_active_parent(player_id) and public.has_level(player_id)
   and exists (select 1 from public.drills d where d.id = drill_id));
 create policy eyda on public.drill_done for delete to authenticated using (public.is_parent(player_id));
 
 /* Aukaþjálfun: þjálfari sér og breytir öllu. Foreldri sér línur eigin barna og sendir aðeins beiðni
-   (status beidni) fyrir eigið virkt barn, en breytir hvorki né eyðir. */
-grant select, insert, update, delete on public.addons to authenticated;
+   (status beidni) fyrir eigið virkt barn með Level, en breytir hvorki né eyðir. */
+grant select (id, player_id, product, status, period, note, created_at), insert, update, delete on public.addons to authenticated;
 create policy les on public.addons for select to authenticated using (public.can_see(player_id));
-create policy skra on public.addons for insert to authenticated with check (public.is_staff() or (status = 'beidni' and public.is_active_parent(player_id)));
+create policy skra on public.addons for insert to authenticated with check (public.is_staff() or (status = 'beidni' and public.is_active_parent(player_id) and public.has_level(player_id)));
 create policy breyta on public.addons for update to authenticated using (public.is_staff()) with check (public.is_staff());
 create policy eyda on public.addons for delete to authenticated using (public.is_staff());
 
+/* Prentuð spjöld: foreldri sér aðeins línur eigin barna og breytir engu. Þjálfari merkir afhent og getur tekið
+   óafhent spjald af listanum (til dæmis ef einkunn var röng). Engin insert heimild: aðeins sync_cards() skráir.
+   handed_by (netfang þjálfarans) er ekki lesanlegt, aðeins nafnið. */
+grant select (id, player_id, tier, reached_on, card, handed_at, handed_name), update (handed_at), delete on public.card_awards to authenticated;
+create policy les on public.card_awards for select to authenticated using (public.can_see(player_id));
+create policy breyta on public.card_awards for update to authenticated using (public.is_staff()) with check (public.is_staff());
+create policy eyda on public.card_awards for delete to authenticated using (public.is_staff() and handed_at is null);
+
+/* Áskorun mánaðarins: þjálfari býr til, breytir og eyðir (ekki ef klippur hafa borist, þá stoppar tengingin það).
+   Netfang höfundar er ekki lesanlegt. */
+grant select (id, month, group_id, title, body, drill_id, created_at), insert (id, month, group_id, title, body, drill_id),
+  update (title, body, drill_id), delete on public.challenges to authenticated;
+/* Foreldri les líka áskorun sem barnið á klippu í, þótt það hafi skipt um hóp */
+create policy les on public.challenges for select to authenticated using (public.sees_challenge(group_id, month)
+  or exists (select 1 from public.challenge_entries e where e.challenge_id = challenges.id and public.can_see(e.player_id)));
+create policy skra on public.challenges for insert to authenticated with check (public.is_staff());
+create policy breyta on public.challenges for update to authenticated using (public.is_staff()) with check (public.is_staff());
+create policy eyda on public.challenges for delete to authenticated using (public.is_staff());
+
+/* Klippur í áskorun: aðeins fjölskylda barnsins og þjálfarar sjá línuna, líka eftir að klippan er samþykkt og valin.
+   Aðrar fjölskyldur fá aðeins það sem challenge_wall() skilar. Beint má aðeins breyta wall_ok:
+   review_item() samþykkir og choose_winner() velur. Breyta er óháð Level svo alltaf megi draga leyfið til baka. */
+grant select (id, challenge_id, player_id, video_id, wall_ok, review, reviewed_at, chosen_at, created_at),
+  insert (id, challenge_id, player_id, video_id, wall_ok), update (wall_ok) on public.challenge_entries to authenticated;
+create policy les on public.challenge_entries for select to authenticated using (public.can_see(player_id));
+create policy skra on public.challenge_entries for insert to authenticated with check (public.is_staff() or (public.is_active_parent(player_id) and public.has_level(player_id)));
+create policy breyta on public.challenge_entries for update to authenticated using (public.can_see(player_id)) with check (public.can_see(player_id));
+
+/* Beiðni um tengingu: sendandinn sér aðeins sínar eigin og þjálfarar sjá allar. Enginn breytir beint, aðeins answer_link_request(). */
+grant select (id, email, child_name, group_id, message, status, created_at), insert (child_name, group_id, message) on public.link_requests to authenticated;
+create policy les on public.link_requests for select to authenticated using (public.is_staff() or (email <> '' and email = public.my_email()));
+create policy skra on public.link_requests for insert to authenticated with check (email <> '' and email = public.my_email());
+
 /* ===== Föll sem appið kallar á ===== */
-/* Aðeins eigin börn, líka fyrir þjálfara (þjálfari sér aðra iðkendur með staff_players) */
-create function public.my_players() returns table (id uuid, group_id uuid, name text, active boolean)
+/* Línurnar sem innskráður notandi skráði sjálfur hjá þessum börnum (markmið, dagbók, leikir, mót og myndbönd).
+   Appið sýnir Eyða aðeins við þær. Þetta kemur í stað netfanga, svo foreldri sjái ekki netfang þjálfara. */
+create function public.my_rows(pids uuid[]) returns setof uuid
 language sql stable security definer set search_path = '' as $$
-  select p.id, p.group_id, p.name, p.active from public.players p
+  select x.id from (
+    select g.id, g.player_id, g.created_by who from public.goals g where g.player_id = any (pids)
+    union all select e.id, e.player_id, e.created_by from public.goal_entries e where e.player_id = any (pids)
+    union all select m.id, m.player_id, m.created_by from public.matches m where m.player_id = any (pids)
+    union all select t.id, t.player_id, t.created_by from public.tournaments t where t.player_id = any (pids)
+    union all select v.id, v.player_id, v.uploaded_by from public.videos v where v.player_id = any (pids)
+  ) x where public.my_email() <> '' and x.who = public.my_email() and public.can_see(x.player_id) $$;
+
+/* Fyrsta markmiðið í uppsetningunni. Má kalla á oftar en einu sinni: sama markmið tvöfaldast ekki, og nýtt val
+   kemur í stað þess fyrra ef ekkert hefur verið skrifað við það. Aðeins markmið sem uppsetningin bjó til og innskráður
+   notandi á sjálfur er fjarlægt: markmið frá þjálfara, hinu foreldrinu eða úr Markmið stendur alltaf. Skilar id markmiðsins. */
+create function public.pick_first_goal(pid uuid, txt text, num int default null) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare old uuid; hit uuid; b text := trim(coalesce(txt, ''));
+begin
+  if not (public.is_staff() or (public.is_active_parent(pid) and public.has_level(pid))) then
+    raise exception 'Enginn aðgangur' using errcode = '42501';
+  end if;
+  insert into public.player_profiles (player_id) values (pid) on conflict (player_id) do nothing;
+  select r.first_goal into old from public.player_profiles r where r.player_id = pid for update;
+  select g.id into hit from public.goals g where g.player_id = pid and not g.done and lower(trim(g.body)) = lower(b) order by g.created_at, g.id limit 1;
+  if hit is null then
+    insert into public.goals (player_id, body, target, by_parent) values (pid, b, num, public.is_parent(pid)) returning id into hit;
+    update public.player_profiles set first_goal = hit where player_id = pid;
+  elsif old is distinct from hit then
+    update public.player_profiles set first_goal = null where player_id = pid;
+  end if;
+  if old is distinct from hit then
+    delete from public.goals g where g.id = old and g.player_id = pid and not g.done and g.created_by = public.my_email()
+      and not exists (select 1 from public.goal_entries e where e.goal_id = g.id);
+  end if;
+  return hit;
+end $$;
+
+/* Hóparnir í beiðni um tengingu. Foreldri sem er ekki tengt við barn les ekki groups beint. Nöfn hópanna eru opin á vef Snerpu. */
+create function public.request_groups() returns table (id uuid, sport text, name text)
+language sql stable security definer set search_path = '' as $$
+  select g.id, g.sport, g.name from public.groups g where public.my_email() <> '' order by g.sort, g.name $$;
+
+/* Þjálfari svarar beiðni um tengingu. what: 'tengja' (pid: iðkandinn), 'nytt' (nm og gid: nýr iðkandi) eða 'hafna'.
+   Skilar id iðkandans, eða tómu ef beiðninni var hafnað. Afgreiddar beiðnir eldri en 90 daga eru hreinsaðar um leið. */
+create function public.answer_link_request(item uuid, what text, pid uuid default null, nm text default null, gid uuid default null) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare r public.link_requests; o uuid;
+begin
+  if not public.is_staff() then raise exception 'Aðeins þjálfari tengir' using errcode = '42501'; end if;
+  select * into r from public.link_requests x where x.id = item and x.status = 'bidur' for update;
+  if not found then raise exception 'Fannst ekki' using errcode = 'P0002'; end if;
+  if what = 'tengja' then
+    update public.players p set parent_emails = case when r.email = any (p.parent_emails) then p.parent_emails else array_append(p.parent_emails, r.email) end
+      where p.id = pid returning p.id into o;
+    if o is null then raise exception 'Iðkandinn fannst ekki' using errcode = '22023'; end if;
+  elsif what = 'nytt' then
+    if coalesce(gid, r.group_id) is null then raise exception 'Hópinn vantar' using errcode = '22023'; end if;
+    insert into public.players (group_id, name, parent_emails) values (coalesce(gid, r.group_id), coalesce(nullif(trim(nm), ''), r.child_name), array[r.email]) returning id into o;
+  elsif what is distinct from 'hafna' then raise exception 'Óþekkt svar' using errcode = '22023'; end if;
+  update public.link_requests set status = case when o is null then 'hafnad' else 'tengt' end, handled_by = public.my_email(), handled_at = now() where id = item;
+  delete from public.link_requests x where x.status <> 'bidur' and x.handled_at < now() - interval '90 days';
+  return o;
+end $$;
+
+/* Aðeins eigin börn, líka fyrir þjálfara (þjálfari sér aðra iðkendur með staff_players).
+   Level dálkarnir fylgja, svo appið sýni tilboðið ef barnið er ekki með Level og prufumánuðinn ef hann er í gangi. */
+create function public.my_players() returns table (id uuid, group_id uuid, name text, active boolean, level_until date, level_plan text, level_trial_used boolean)
+language sql stable security definer set search_path = '' as $$
+  select p.id, p.group_id, p.name, p.active, p.level_until, p.level_plan, p.level_trial_used from public.players p
   where public.is_parent(p.id) order by p.active desc, p.name $$;
+
+/* Öll mæting eins barns, líka úr eldri hópum. Foreldri les ekki sessions hóps sem barnið er farið úr,
+   svo dagsetningarnar koma hér. Aðeins þeir sem sjá barnið fá svar. */
+create function public.player_attendance(pid uuid) returns table (session_id uuid, date date, present boolean)
+language sql stable security definer set search_path = '' as $$
+  select a.session_id, s.date, a.present from public.attendance a join public.sessions s on s.id = a.session_id
+  where a.player_id = pid and public.can_see(pid) order by s.date, a.session_id $$;
 
 create function public.staff_players(gid uuid) returns setof public.players
 language sql stable security definer set search_path = '' as $$
@@ -764,6 +1157,44 @@ begin
   else insert into public.feed_reactions values (pid, public.my_email(), emo) on conflict (post_id, email) do update set emoji = excluded.emoji; end if;
 end $$;
 
+/* Tilþrif mánaðarins á Veggnum. Þetta er EINA leiðin sem klippa barns fer til annarra fjölskyldna, og allt þarf að gilda núna:
+   þjálfari samþykkti og valdi klippuna, foreldri leyfði hana á Veggnum (wall_ok), nýjasta almenna leyfið er já,
+   barnið er enn í hópi og með Level, og klippan ekki á leið af miðlum. Annars kemur ekkert, hvorki nafn né klippa.
+   Aðeins fornafn. Lesandinn er þjálfari, foreldri barnsins eða foreldri virks barns með Level í hópnum sem áskorunin var fyrir.
+   Klippan er á Veggnum í mánuði áskorunarinnar og þeim næsta á eftir. */
+create function public.challenge_wall() returns table (id uuid, month date, title text, name text, audience text, path text, chosen_at timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select e.id, c.month, c.title, split_part(p.name, ' ', 1), coalesce(g.sport || ', ' || g.name, 'Öll Snerpa'), v.path, e.chosen_at
+  from public.challenge_entries e join public.challenges c on c.id = e.challenge_id
+    join public.players p on p.id = e.player_id join public.videos v on v.id = e.video_id
+    left join public.groups g on g.id = c.group_id
+  where public.my_email() <> '' and e.chosen_at is not null and e.review = 'stadfest' and e.wall_ok
+    and p.active and p.level_until >= current_date and v.status not in ('fjarlaegja','fjarlaegt')
+    and coalesce((select k.granted from public.consents k where k.player_id = e.player_id order by k.created_at desc limit 1), false)
+    and c.month between (public.this_month() - interval '1 month')::date and public.this_month()
+    and (public.can_see(e.player_id) or exists (select 1 from public.players x
+      where x.active and x.level_until >= current_date and public.my_email() = any (x.parent_emails) and (c.group_id is null or x.group_id = c.group_id)))
+  order by c.month desc, e.chosen_at desc $$;
+
+/* Skráin sjálf: sama regla, svo slóðin fæst aðeins á meðan klippan er á Veggnum */
+create function public.on_challenge_wall(obj text) returns boolean language sql stable security definer set search_path = ''
+as $$ select exists (select 1 from public.challenge_wall() w where w.path = obj) $$;
+
+/* Velja Tilþrif mánaðarins (ok = true) eða taka valið til baka (false). Ein klippa í hverri áskorun: sú fyrri víkur.
+   Klippan verður að vera samþykkt. Barnið má velja þótt leyfi vanti, þá fer ekkert á Vegginn. */
+create function public.choose_winner(item uuid, ok boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+declare cid uuid; r text;
+begin
+  if not public.is_staff() then raise exception 'Aðeins þjálfari velur' using errcode = '42501'; end if;
+  select e.challenge_id, e.review into cid, r from public.challenge_entries e where e.id = item;
+  if cid is null then raise exception 'Fannst ekki' using errcode = 'P0002'; end if;
+  if ok and r <> 'stadfest' then raise exception 'Fyrst þarf að samþykkja klippuna' using errcode = '22023'; end if;
+  perform 1 from public.challenges c where c.id = cid for update; /* tveir þjálfarar í einu: annar bíður */
+  update public.challenge_entries set chosen_at = null where challenge_id = cid and chosen_at is not null and (id <> item or not coalesce(ok, false));
+  if ok then update public.challenge_entries set chosen_at = now() where id = item and chosen_at is null; end if;
+end $$;
+
 /* ===== Stigin og spjaldið ===== */
 /* Stig úr fjölda (sama og Level.rawPoints): 1 stig fyrir hver heil tournaments_per_point mót,
    goals_per_point mörk, assists_per_point stoðsendingar og clean_sheets_per_point leiki haldið hreinu.
@@ -784,19 +1215,27 @@ language sql stable security definer set search_path = '' as $$
   s as (select public.count_points(t.ok, m.g, m.a, m.c) p from t, m)
   select t.ok, m.g, m.a, m.c, s.p, least(s.p, r.max_points), t.bid + m.bid from t, m, r, s where public.can_see(pid) $$;
 
-/* Sama regla og í appinu (Level.cardFrom): 35 + 10 x einkunn + 4 x framför frá fyrstu einkunn,
-   á bilinu 40 til 99. Spjaldið = meðaltal þjálfara + staðfest stig, mest 99.
-   Brons undir 65, Silfur 65 til 74, Gull 75 og hærra. */
+/* Sama regla og í appinu (Level.cardFrom), fyrir hverja færni sem fékk einkunn síðasta mánuð:
+   grunnur = 35 + 10 x meðaltal síðustu 3 einkunna + 4 x framför frá fyrstu einkunn (aldrei neikvæð),
+   þak = 54 + 3 x mánuðir frá fyrstu einkunn í færninni (fyrsti mánuður = 1, hlé teljast með), mest 99,
+   tala = grunnurinn á bilinu 40 til þaks, námunduð. Þakið er 57 fyrsta mánuðinn og 90 eftir 12 mánuði,
+   svo enginn nær háum tölum fyrr en eftir um ár. stats: { færni: { v, up, cap } }.
+   Spjaldið = meðaltal þjálfara + staðfest stig, mest 99. Brons undir 65, Silfur 65 til 74, Gull 75 og hærra. */
 create function public.player_card(pid uuid) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare st jsonb; coach int; pts int; raw int; bid int; mx int; total int; begin
   if not public.can_see(pid) then raise exception 'Enginn aðgangur' using errcode = '42501'; end if;
   with last as (select max(month) m from public.ratings where player_id = pid),
-  cur as (select x.skill, x.value, (select f.value from public.ratings f where f.player_id = pid and f.skill = x.skill order by f.month limit 1) first,
+  cur as (select x.skill, x.value, fst.value first, fst.month first_m, last.m,
+      (select avg(t.value) from (select f.value from public.ratings f where f.player_id = pid and f.skill = x.skill order by f.month desc limit 3) t) avg3,
       (select f.value from public.ratings f where f.player_id = pid and f.skill = x.skill and f.month = (select max(month) from public.ratings where player_id = pid and month < last.m)) prev
-    from public.ratings x, last where x.player_id = pid and x.month = last.m),
-  v as (select skill, least(99, greatest(40, 35 + 10 * value + 4 * greatest(0, value - first))) n, coalesce(value > prev, false) up from cur)
-  select jsonb_object_agg(skill, jsonb_build_object('v', n, 'up', up)), floor(avg(n) + 0.5)::int into st, coach from v;
+    from public.ratings x cross join last
+    cross join lateral (select f.value, f.month from public.ratings f where f.player_id = pid and f.skill = x.skill order by f.month limit 1) fst
+    where x.player_id = pid and x.month = last.m),
+  c as (select skill, value, prev, 35 + 10 * avg3 + 4 * greatest(0, value - first) base,
+      least(99, 54 + 3 * ((extract(year from m)::int - extract(year from first_m)::int) * 12 + extract(month from m)::int - extract(month from first_m)::int + 1)) cap from cur),
+  v as (select skill, round(least(cap, greatest(40, base)))::int n, cap, coalesce(value > prev, false) up from c)
+  select jsonb_object_agg(skill, jsonb_build_object('v', n, 'up', up, 'cap', cap)), floor(avg(n) + 0.5)::int into st, coach from v;
   select x.points, x.raw_points, x.pending into pts, raw, bid from public.match_points(pid) x;
   select r.max_points into mx from public.point_rules r;
   total := case when coach is null then null else least(99, coach + pts) end;
@@ -810,6 +1249,41 @@ end $$;
 create function public.player_cards(pids uuid[]) returns setof jsonb
 language sql stable security definer set search_path = '' as $$
   select public.player_card(x) from unnest(pids) x where public.can_see(x) $$;
+
+/* Skráir áfangana silfur og gull (card_awards) hjá börnum með Level. Sama regla og player_card(): tier ræður.
+   Aðeins þegar allir sex þættirnir hafa einkunn í síðasta mánuði, annars gæti hálfskráður mánuður gefið spjald.
+   Barn sem fer beint í gull fær bæði spjöldin. Lína sem er til er aldrei snert, svo lækkun breytir engu.
+   Keyrt sjálfkrafa þegar einkunn er vistuð eða leikur eða mót staðfest, og þegar þjálfari opnar listann
+   (nær þá líka þeim sem hækka af öðrum ástæðum, til dæmis nýjum stigareglum). */
+create function public.sync_cards(pids uuid[] default null) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_staff() then raise exception 'Aðeins þjálfari' using errcode = '42501'; end if;
+  insert into public.card_awards (player_id, tier, card)
+  select p.id, t.tier, jsonb_build_object('ovr', k.c -> 'ovr', 'stats', k.c -> 'stats')
+  from public.players p cross join lateral (select public.player_card(p.id) c) k
+    join (values ('silfur', 1), ('gull', 2)) t(tier, n) on t.n <= case k.c ->> 'tier' when 'gull' then 2 when 'silfur' then 1 else 0 end
+  where p.active and p.level_until >= current_date and (pids is null or p.id = any (pids))
+    and (select count(*) from jsonb_object_keys(k.c -> 'stats')) >= 6
+  on conflict (player_id, tier) do nothing;
+end $$;
+
+/* Kveikjurnar: aðeins þegar þjálfari er innskráður. Breyting í Table Editor kemur inn þegar listinn er opnaður. */
+create function public.t_card_ratings() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if public.is_staff() then perform public.sync_cards(coalesce((select array_agg(distinct x.player_id) from nyjar x), '{}')); end if;
+  return null;
+end $$;
+create trigger t_spjald_ny after insert on public.ratings referencing new table as nyjar for each statement execute function public.t_card_ratings();
+create trigger t_spjald_br after update on public.ratings referencing new table as nyjar for each statement execute function public.t_card_ratings();
+
+create function public.t_card_results() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if public.is_staff() then perform public.sync_cards(array[new.player_id]); end if;
+  return null;
+end $$;
+create trigger t_spjald after update of review on public.matches for each row when (new.review = 'stadfest') execute function public.t_card_results();
+create trigger t_spjald after update of review on public.tournaments for each row when (new.review = 'stadfest') execute function public.t_card_results();
 
 /* Það sem bíður þjálfara, með tölum. Leikir í móti sem bíður eru taldir með mótinu.
    season: staðfest staða iðkandans núna (match_points). points: hve mörg stig spjaldið hækkar
@@ -890,20 +1364,129 @@ begin
     update public.addons set status = case when ok is null then 'beidni' when ok then 'virk' else 'hafnad' end
       where id = item and status in ('beidni','virk','hafnad');
     get diagnostics n = row_count;
+  elsif kind = 'tilthrif' then
+    /* Klippa í áskorun mánaðarins: hafnað eða aftur í bið tekur líka valið af. Myndbandið sjálft telst skoðað. */
+    update public.challenge_entries set review = v where id = item; get diagnostics n = row_count;
+    if ok is not null then
+      update public.videos set status = 'skodad' where status = 'ny' and id = (select e.video_id from public.challenge_entries e where e.id = item);
+    end if;
   else raise exception 'Óþekkt tegund' using errcode = '22023'; end if;
   if n = 0 then raise exception 'Fannst ekki' using errcode = 'P0002'; end if;
 end $$;
 
-/* Föll eru lokuð nema fyrir innskráða; kveikjur keyrir enginn beint */
+/* ===== Mánaðarskýrslur =====
+   build_reports(m) býr til eða uppfærir drög, lock_reports(m) læsir þeim svo foreldrar geti lesið þær. Aðeins þjálfari.
+   monthly_report_job() gerir hvort tveggja fyrir síðasta mánuð í einu og er aðeins fyrir tímasetta keyrslu.
+   Læst skýrsla er aldrei snert, svo það má keyra þetta eins oft og þarf. */
+
+/* Innra fall (enginn kallar beint): það sem gerðist hjá einu barni í einum mánuði. Skilar null ef ekkert er skráð.
+   Spyr ekki hver er innskráður, því tímasetta keyrslan er ekki með neinn notanda.
+   Aðeins staðfestir leikir og mót. Færni: einkunn mánaðarins og síðasta einkunn þar á undan (prev). */
+create function public.report_data(pid uuid, m date) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare nxt date := (m + interval '1 month')::date; o jsonb; hit boolean;
+begin
+  select jsonb_build_object('v', 1, 'name', p.name, 'group', g.name, 'sport', g.sport,
+    'attendance', (select jsonb_build_object('present', count(*) filter (where a.present), 'total', count(*))
+      from public.attendance a join public.sessions s on s.id = a.session_id where a.player_id = pid and s.date >= m and s.date < nxt),
+    'skills', (select coalesce(jsonb_agg(jsonb_build_object('skill', r.skill, 'value', r.value, 'prev',
+        (select b.value from public.ratings b where b.player_id = pid and b.skill = r.skill and b.month < m order by b.month desc limit 1)) order by r.skill), '[]')
+      from public.ratings r where r.player_id = pid and r.month = m),
+    'matches', (select coalesce(jsonb_agg(jsonb_build_object('date', x.date, 'event', x.event, 'opponent', x.opponent, 'result', x.result,
+        'score_us', x.score_us, 'score_them', x.score_them, 'goals', coalesce(x.goals, 0), 'assists', coalesce(x.assists, 0), 'clean_sheet', x.clean_sheet)
+        order by x.date, x.created_at, x.id), '[]')
+      from public.matches x where x.player_id = pid and x.review = 'stadfest' and x.date >= m and x.date < nxt),
+    'tournaments', (select coalesce(jsonb_agg(jsonb_build_object('name', t.name, 'place', t.place, 'start_date', t.start_date, 'end_date', t.end_date,
+        'placement', t.placement) order by t.start_date, t.id), '[]')
+      from public.tournaments t where t.player_id = pid and t.review = 'stadfest' and t.start_date >= m and t.start_date < nxt),
+    /* Markmið sem voru til í mánuðinum: þau sem náðust þá og þau sem voru enn opin. best = besta talan til og með mánuðinum. */
+    'goals', (select coalesce(jsonb_agg(jsonb_build_object('body', k.body, 'done', k.done_at is not null and (k.done_at at time zone 'Atlantic/Reykjavik')::date < nxt,
+        'target', k.target,
+        'best', (select max(e.value) from public.goal_entries e where e.goal_id = k.id and e.entry_date < nxt),
+        'entries', (select count(*) from public.goal_entries e where e.goal_id = k.id and e.entry_date >= m and e.entry_date < nxt)) order by k.created_at, k.id), '[]')
+      from public.goals k where k.player_id = pid and (k.created_at at time zone 'Atlantic/Reykjavik')::date < nxt
+        and case when k.done then (k.done_at at time zone 'Atlantic/Reykjavik')::date >= m else true end),
+    'drills', (select count(*) from public.drill_done d where d.player_id = pid
+      and (d.created_at at time zone 'Atlantic/Reykjavik')::date >= m and (d.created_at at time zone 'Atlantic/Reykjavik')::date < nxt),
+    'cards', (select coalesce(jsonb_agg(c.tier order by c.reached_on, c.tier desc), '[]') from public.card_awards c
+      where c.player_id = pid and c.reached_on >= m and c.reached_on < nxt),
+    'notes', (select coalesce(jsonb_agg(jsonb_build_object('date', n.d, 'author', n.author, 'body', n.body) order by n.d, n.created_at, n.id), '[]')
+      from (select q.*, coalesce(q.session_date, (q.created_at at time zone 'Atlantic/Reykjavik')::date) d from public.notes q where q.player_id = pid) n
+      where n.d >= m and n.d < nxt),
+    'assessment', (select jsonb_build_object('strengths', a.strengths, 'next_steps', a.next_steps, 'author', a.author)
+      from public.assessments a where a.player_id = pid and a.month = m and trim(a.strengths || a.next_steps) <> ''))
+  into o from public.players p join public.groups g on g.id = p.group_id where p.id = pid;
+  /* Opin markmið ein og sér duga ekki í skýrslu: eitthvað þarf að hafa gerst í mánuðinum */
+  hit := (o #>> '{attendance,total}')::int > 0 or (o ->> 'drills')::int > 0 or jsonb_typeof(o -> 'assessment') = 'object'
+    or exists (select 1 from unnest(array['skills','matches','tournaments','cards','notes']) k where jsonb_array_length(o -> k) > 0)
+    or exists (select 1 from jsonb_array_elements(o -> 'goals') x where (x ->> 'done')::boolean or (x ->> 'entries')::int > 0);
+  return case when hit then o end;
+end $$;
+
+/* Innra fall: drög fyrir öll börn sem voru með Level í mánuðinum og voru ekki hætt áður. Level byrjaði fyrir lok mánaðarins
+   (level_from) og gilti fram í hann (level_until), svo skýrsla verður ekki til fyrir mánuði áður en barnið fékk Level.
+   Drög eru skrifuð upp á nýtt, læstar skýrslur aldrei. Skilar { made, empty, locked }: gerðar, ekkert skráð, læstar fyrir. */
+create function public.make_reports(m date) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare p record; o jsonb; made int := 0; nothing int := 0; locked int := 0;
+begin
+  if m is null or extract(day from m) <> 1 or m >= public.this_month() then
+    raise exception 'Aðeins er hægt að gera skýrslu fyrir mánuð sem er búinn' using errcode = '22023';
+  end if;
+  for p in select x.id from public.players x where x.level_from < (m + interval '1 month')::date and x.level_until >= greatest(m, x.level_from) and (x.active or x.left_at >= m) order by x.id loop
+    if exists (select 1 from public.monthly_reports r where r.player_id = p.id and r.month = m and r.status = 'fryst') then
+      locked := locked + 1; continue;
+    end if;
+    o := public.report_data(p.id, m);
+    if o is null then
+      delete from public.monthly_reports r where r.player_id = p.id and r.month = m and r.status = 'drog';
+      nothing := nothing + 1; continue;
+    end if;
+    insert into public.monthly_reports as r (player_id, month, data) values (p.id, m, o)
+      on conflict (player_id, month) do update set data = excluded.data where r.status = 'drog';
+    made := made + 1;
+  end loop;
+  return jsonb_build_object('made', made, 'empty', nothing, 'locked', locked);
+end $$;
+
+/* Þjálfari: búa til drög. Án mánaðar er það síðasti mánuður. */
+create function public.build_reports(m date default null) returns jsonb language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_staff() then raise exception 'Aðeins þjálfari býr til skýrslur' using errcode = '42501'; end if;
+  return public.make_reports(coalesce(m, (public.this_month() - interval '1 month')::date));
+end $$;
+
+/* Þjálfari: læsa öllum drögum mánaðarins. Skilar fjölda skýrslna sem læstust núna. */
+create function public.lock_reports(m date default null) returns int language plpgsql security definer set search_path = '' as $$
+declare n int; d date := coalesce(m, (public.this_month() - interval '1 month')::date);
+begin
+  if not public.is_staff() then raise exception 'Aðeins þjálfari læsir skýrslum' using errcode = '42501'; end if;
+  update public.monthly_reports set status = 'fryst' where month = d and status = 'drog';
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+/* Tímasett keyrsla: býr til og læsir síðasta mánuði. Enginn innskráður getur kallað á þetta fall,
+   aðeins gagnagrunnurinn sjálfur (pg_cron keyrir sem postgres, sjá manadarskyrsla-cron.sql). */
+create function public.monthly_report_job() returns jsonb language plpgsql security definer set search_path = '' as $$
+declare d date := (public.this_month() - interval '1 month')::date; o jsonb;
+begin
+  o := public.make_reports(d);
+  update public.monthly_reports set status = 'fryst' where month = d and status = 'drog';
+  return o;
+end $$;
+
+/* Föll eru lokuð nema fyrir innskráða; kveikjur keyrir enginn beint og innri föll skýrslnanna ekki heldur */
 do $$ declare f record; begin
-  for f in select p.oid::regprocedure sig, p.prorettype = 'trigger'::regtype trg from pg_proc p where p.pronamespace = 'public'::regnamespace
-    and p.proname in ('my_email','is_staff','is_owner','is_parent','is_active_parent','can_see','in_group','sees_sport','social_allowed','can_see_post','can_see_post_id',
-      'can_see_feed_object','owns_open_post','media_locked','can_see_folder','can_upload_folder','old_photo','my_players','staff_players','feed_list','set_reaction',
-      'count_points','match_points','player_card','player_cards','review_queue','review_item',
+  for f in select p.oid::regprocedure sig, p.prorettype = 'trigger'::regtype or p.proname in ('report_data','make_reports','monthly_report_job') lokad from pg_proc p where p.pronamespace = 'public'::regnamespace
+    and p.proname in ('my_email','is_staff','is_owner','is_parent','is_active_parent','can_see','has_level','has_level_folder','in_group','sees_sport','social_allowed','can_see_post','can_see_post_id',
+      'can_see_feed_object','owns_open_post','media_locked','can_see_folder','can_upload_folder','old_photo','my_players','player_attendance','staff_players','feed_list','set_reaction',
+      'count_points','match_points','player_card','player_cards','sync_cards','review_queue','review_item',
+      'my_rows','pick_first_goal','request_groups','answer_link_request',
+      'this_month','sees_challenge','challenge_wall','on_challenge_wall','choose_winner',
+      'report_data','make_reports','build_reports','lock_reports','monthly_report_job',
       't_players','t_goals','t_entries','t_consent','t_consent_after','t_result','t_videos','t_posts','t_reports','t_drills',
-      't_ratings','t_monthly','t_addons') loop
+      't_ratings','t_monthly','t_addons','t_cards','t_card_ratings','t_card_results','t_challenges','t_challenge_entries','t_profiles','t_link_requests') loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
-    if not f.trg then execute format('grant execute on function %s to authenticated', f.sig); end if;
+    if not f.lokad then execute format('grant execute on function %s to authenticated', f.sig); end if;
   end loop;
 end $$;
 
@@ -917,10 +1500,17 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 
 create policy "level les idkanda" on storage.objects for select to authenticated using (bucket_id in ('level-videos','level-photos')
   and public.can_see_folder((storage.foldername(objects.name))[1]));
+/* Tilþrif mánaðarins: aðrar fjölskyldur opna aðeins klippuna sem er á Veggnum núna */
+create policy "level les tilthrif" on storage.objects for select to authenticated using (bucket_id = 'level-videos' and public.on_challenge_wall(name));
+/* Myndbönd, myndir úr mótum (level-videos) og mynd á spjaldið (level-photos): foreldri aðeins ef barnið er með Level.
+   Aldrei á slóð sem er þegar skráð í videos, annars mætti skipta um skrá eftir að þjálfari hefur samþykkt hana. */
 create policy "level hleda idkanda" on storage.objects for insert to authenticated with check (
   public.can_upload_folder((storage.foldername(objects.name))[1])
-  and ((bucket_id = 'level-videos' and lower(storage.extension(name)) in ('mp4','mov','webm','m4v','jpg'))
-    or (bucket_id = 'level-photos' and lower(storage.extension(name)) in ('jpg','jpeg','png'))));
+  and not exists (select 1 from public.videos v where v.path = objects.name)
+  and ((bucket_id = 'level-videos' and lower(storage.extension(name)) in ('mp4','mov','webm','m4v','jpg')
+      and (public.is_staff() or public.has_level_folder((storage.foldername(objects.name))[1])))
+    or (bucket_id = 'level-photos' and lower(storage.extension(name)) in ('jpg','jpeg','png')
+      and (public.is_staff() or public.has_level_folder((storage.foldername(objects.name))[1])))));
 create policy "level eyda idkanda" on storage.objects for delete to authenticated using (bucket_id in ('level-videos','level-photos')
   and (owner_id = (select auth.uid())::text or public.is_staff() or (bucket_id = 'level-photos' and public.old_photo(name)))
   and not public.media_locked(name));

@@ -9,11 +9,11 @@
 <link rel="icon" type="image/svg+xml" href="/assets/img/level/level-merki-silfur.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/img/level/level-app-takn.png">
-<link rel="manifest" href="/level/manifest.webmanifest">
+<link rel="manifest" href="/level/thjalfari.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Level">
+<meta name="apple-mobile-web-app-title" content="Level þjálfari">
 <meta name="application-name" content="Level">
 <link rel="preload" href="/assets/fonts/level/archivo-latin-standard-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/level/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -24,7 +24,7 @@
 <div class="c-app">
   <aside class="c-side">
     <div class="c-side-logo">
-      <img class="c-word" src="/assets/img/level-wordmark-yellow.png" alt="Snerpa Level" width="619" height="120">
+      <img class="c-word" src="/assets/img/lvl-wordmark-yellow.png" alt="Snerpa Level" width="705" height="241">
     </div>
     <nav aria-label="Aðalvalmynd">
       <button type="button" class="nv" data-nav="maeting" aria-current="page"><svg class="i" width="24" height="24" viewBox="0 0 24 24" stroke-width="2.3" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg><span>Mæting</span></button>
@@ -41,7 +41,7 @@
   </aside>
   <div class="c-main-wrap">
     <header class="c-top">
-      <img class="c-word" src="/assets/img/level-wordmark-yellow.png" alt="Snerpa Level" width="619" height="120">
+      <img class="c-word" src="/assets/img/lvl-wordmark-yellow.png" alt="Snerpa Level" width="705" height="241">
       <span class="c-top-who" data-who></span>
     </header>
     <p class="c-demo" id="demo" hidden>Prufuútgáfa með tilbúnum gögnum</p>
@@ -61,13 +61,15 @@
 <script src="/level/config.js"></script>
 <script src="/level/level.js"></script>
 <script src="/level/feed.js"></script>
+<script src="/level/cardprint.js"></script>
+<script src="/level/report.js"></script>
 <script>
 (function () {
   "use strict";
   var L = window.Level, esc = L.esc;
   var app = document.getElementById("app");
   var body = document.body;
-  var mq = window.matchMedia("(min-width: 800px)");
+  var mq = window.matchMedia("(min-width: 700px)");
   function wide() { return mq.matches; }
   function nonav(on) { body.classList.toggle("c-nonav", !!on); }
   function msgPanel(title, text, extra) {
@@ -83,7 +85,7 @@
     heim: "M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6", out: "M14 5H5v14h9M10 12h10M16 8l4 4-4 4", left: "M15 5l-7 7 7 7", right: "M9 5l7 7-7 7", pencil: "M4 20l1-5L16 4l4 4L9 19z",
     trophy: "M7 4h10v5a5 5 0 0 1-10 0z M7 6H4c0 3 1 4 3 4 M17 6h3c0 3-1 4-3 4 M12 14v4 M8 20h8", assist: "M4 17c4-8 9-9 15-9M14 4l5 4-5 4",
     minus: "M5 12h14", plus: "M12 5v14M5 12h14", trash: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13",
-    alert: "M12 4l9 16H3z M12 10v4.5 M12 17.2v.1", dot: "M12 8.5a3.5 3.5 0 1 0 .01 0z"
+    alert: "M12 4l9 16H3z M12 10v4.5 M12 17.2v.1", dot: "M12 8.5a3.5 3.5 0 1 0 .01 0z", print: "M7 9V4h10v5 M7 17H4v-7h16v7h-3 M7 14h10v6H7z", undo: "M9 6L4 11l5 5 M4 11h10a5 5 0 0 1 0 10h-3"
   };
   function ic(n, s, w) { return '<svg class="i" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" stroke-width="' + w + '" aria-hidden="true"><path d="' + P[n] + '"/></svg>'; }
   function playIc(s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>'; }
@@ -101,10 +103,15 @@
     notes: {}, ratingsPrev: {}, attMonth: {}, words: {},
     d: null, sel: null, open: null, busy: false,
     rv: null, badgeN: 0, answered: {}, qbusy: {}, expand: {}, vcomments: {}, rules: null, rulesPatch: {}, rulesEdited: false, rulesTimer: null,
-    drills: null, dsport: null, dform: { url: "", title: "", skill: null }, dbusy: false,
-    cards: null, pcons: [], psel: null, hist: {}, edit: {}, add: { name: "", emails: "" }, feedStale: false
+    drills: null, dmax: 20, dfil: "", dq: "", dsport: null, dform: { url: "", title: "", skill: null }, dbusy: false,
+    cards: null, pcons: [], psel: null, hist: {}, edit: {}, add: { name: "", emails: "" }, feedStale: false, lvDate: {}, lvGo: null,
+    aw: null, awErr: false, awCards: {}, awJust: {}, awMore: false, awBusy: false,
+    lnk: {}, inv: {}, // beiðnir um aðgang (val við hverja) og boð til foreldra (valið netfang)
+    ch: { form: null, from: "", drills: null, busy: false, more: {}, top: {} },
+    adm: null, // hvaða yfirlit er opið efst á Iðkendum: aw (spjöld), mr (skýrslur) eða lv (Level)
+    mr: { month: null, list: null, err: false, busy: false, more: false }
   };
-  var TODAY = api.mode === "demo" ? "2027-03-07" : L.todayIS();
+  var TODAY = L.todayIS();
   if (api.mode === "demo") document.getElementById("demo").hidden = false;
 
   function group() { return S.groups.filter(function (g) { return g.id === S.gid; })[0]; }
@@ -127,9 +134,13 @@
   function goalDirty(pid) { return !!(S.d.goal[pid] && S.d.goal[pid].trim()); }
   function dirty() {
     if (!S.d) return false;
-    if (focusChanged() || has(S.d.att) || wordsChanged() || has(S.d.tags || {})) return true;
-    if (Object.keys(S.d.ratings).some(ratingDirty) || Object.keys(S.d.asm || {}).some(asmDirty) || Object.keys(S.d.goal).some(goalDirty)) return true;
-    return (S.players || []).some(function (p) { return noteChanged(p.id); });
+    if (focusChanged() || has(S.d.att)) return true;
+    // Drög fyrir börn án Level eru ekki vistuð (þar er aðeins mæting), svo þau teljast ekki með
+    var tg = S.d.tags || {};
+    if (Object.keys(tg).some(function (k) { return lvId(k) && tg[k] !== undefined; })) return true;
+    if (Object.keys(S.d.note).some(function (k) { return lvId(k) && (S.d.note[k] || "") !== origWords(k); })) return true;
+    if (Object.keys(S.d.ratings).filter(lvId).some(ratingDirty) || Object.keys(S.d.asm || {}).filter(lvId).some(asmDirty) || Object.keys(S.d.goal).filter(lvId).some(goalDirty)) return true;
+    return (S.players || []).some(function (p) { return hasLv(p) && noteChanged(p.id); });
   }
   function asmOf(pid) {
     var o = S.asmOrig[pid] || {}, d = (S.d.asm || {})[pid] || {};
@@ -157,8 +168,28 @@
   function everyoneIds() { return S.everyone.map(function (p) { return p.id; }); }
   function nameOf(pid) { var p = S.everyone.filter(function (x) { return x.id === pid; })[0] || S.allPlayers.filter(function (x) { return x.id === pid; })[0]; return p ? p.name : ""; }
   function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+  /* ----- Level (valfrjáls greidd viðbót) -----
+     Einkunnir, spjald og skilaboð til foreldra eiga aðeins við börn með Level. Mæting er skráð hjá öllum.
+     Level miðast við daginn í dag (eins og has_level() í gagnagrunninum), ekki valda æfingu. */
+  var LV_TODAY = L.todayIS();
+  function lvOf(p) { return L.levelOf(p, LV_TODAY); }
+  function hasLv(p) { return !!p && lvOf(p).on; }
+  function lvId(pid) { return hasLv(S.allPlayers.filter(function (x) { return x.id === pid; })[0] || S.everyone.filter(function (x) { return x.id === pid; })[0]); }
+  function fullDay(iso) { var d = parseISO(iso); return d.getDate() + ". " + L.MONTHS[d.getMonth()] + " " + d.getFullYear(); }
+  // Lítið gult merki við nafnið: Level (greitt) eða Prufa (prufumánuður)
+  function lvBadge(p) {
+    var l = lvOf(p); if (!l.on) return '';
+    return l.trial ? '<span class="c-lv trial" title="Prufumánuður til ' + esc(dateHead(l.until)) + '">Prufa<span class="sr"> í Level</span></span>'
+      : '<span class="c-lv" title="Level til ' + esc(dateHead(l.until)) + '">Level</span>';
+  }
+  function lvText(p) {
+    var l = lvOf(p);
+    if (l.trial) return "Prufumánuður til " + fullDay(l.until);
+    if (l.on) return "Greitt til " + fullDay(l.until);
+    return "Ekki með Level" + (l.until ? ", rann út " + fullDay(l.until) : "") + (l.used ? ". Prufumánuður notaður" : "");
+  }
   var CODES = { youtube: "Þetta er ekki YouTube slóð.", heiti: "Heitið vantar.", sport: "Veldu íþrótt.", til: "Þessi klippa er þegar komin inn.",
-    horfid: "Þetta er þegar afgreitt.", lokad: "Þú hefur ekki aðgang að þessu.", gildi: "Ekki tókst að vista.", "ekki vistað": "Ekki tókst að vista.", "ekki eytt": "Ekki tókst að eyða." };
+    horfid: "Þetta er þegar afgreitt.", idkandi: "Iðkandinn fannst ekki.", hopur: "Veldu hóp.", lokad: "Þú hefur ekki aðgang að þessu.", gildi: "Ekki tókst að vista.", manudur: "Mánuðurinn er ekki búinn.", "ekki vistað": "Ekki tókst að vista.", "ekki eytt": "Ekki tókst að eyða." };
   function errMsg(e, fallback) { return (e && CODES[e.message]) || fallback; }
   // Skilar { ok: [...], bad: [...] } svo rangt netfang týnist ekki án þess að þjálfarinn viti
   function parseEmails(v) {
@@ -180,16 +211,16 @@
   function badgeCount() {
     if (!S.rv) return S.badgeN;
     var open = S.rv.queue.filter(function (q) { return !S.answered[q.kind + ":" + q.id]; }).length;
-    return open + S.rv.reported.length + S.rv.takedowns.length;
+    return open + S.rv.links.length + S.rv.reported.length + S.rv.takedowns.length + chWaiting(S.rv.entries);
   }
   function setBadge() {
     var n = badgeCount(); S.badgeN = n;
     document.querySelectorAll("[data-badge]").forEach(function (b) { b.textContent = n; b.hidden = !n; });
   }
   function refreshBadge() {
-    return Promise.all([api.reviewQueue(), api.listFeed(), api.listTakedowns(everyoneIds())]).then(function (r) {
+    return Promise.all([api.reviewQueue(), api.listFeed(), api.listTakedowns(everyoneIds()), loadChallenges(), api.listLinkRequests()]).then(function (r) {
       if (S.rv) return;
-      S.badgeN = (r[0] || []).length + (r[1] || []).filter(function (p) { return p.reports > 0; }).length + (r[2] || []).length;
+      S.badgeN = (r[0] || []).length + (r[1] || []).filter(function (p) { return p.reports > 0; }).length + (r[2] || []).length + chWaiting(r[3].entries) + (r[4] || []).length;
       setBadge();
     }).catch(function () {});
   }
@@ -300,8 +331,8 @@
     if (S.busy || !S.ready) return;
     if (S.tab === "stadfesta" && tab !== "stadfesta") flushRules();
     var was = S.tab;
-    S.tab = tab; S.open = null;
-    if (tab === "stadfesta") { S.rv = null; S.answered = {}; S.qbusy = {}; }
+    S.tab = tab; S.open = null; S.awJust = {};
+    if (tab === "stadfesta") { S.rv = null; S.answered = {}; S.qbusy = {}; S.ch.top = {}; }
     if (was === "veggur" && tab !== "veggur") refreshBadge();
     window.scrollTo(0, 0);
     if (!S.d) return; // hleðsla í gangi, showTab kemur þegar hún klárast
@@ -356,7 +387,7 @@
       '<div class="c-ring-mid" aria-hidden="true"><b class="c-num">' + n + '</b><span>af ' + N + '</span></div></div>';
   }
   function focusField() {
-    return '<label class="c-lbl-strong">Áhersla dagsins<textarea class="inp" data-focus="1" rows="2" maxlength="300" placeholder="Fyrsta snerting" title="Allir foreldrar í hópnum sjá">' +
+    return '<label class="c-lbl-strong">Áhersla dagsins<small>Allir foreldrar í hópnum sjá þetta</small><textarea class="inp" data-focus="1" rows="2" maxlength="300" placeholder="Fyrsta snerting">' +
       esc(S.d.focus !== undefined ? S.d.focus : S.focusOrig) + '</textarea></label>';
   }
   /* ----- Staða hvers iðkanda á æfingunni: mæting, skilaboð til foreldra og einkunn mánaðarins ----- */
@@ -373,6 +404,12 @@
   }
   function stateOf(p) {
     var pid = p.id, skills = L.SKILLS[sportOf()], miss = [], unk = false, a = attOf(pid), nch = noteChanged(pid);
+    // Án Level er aðeins mætingin skráð
+    if (!hasLv(p)) {
+      if (S.date <= TODAY && a === null) miss.push("Mæting ekki skráð");
+      var u0 = S.d.att[pid] !== undefined;
+      return { miss: miss, uns: u0, unk: false, done: !miss.length && !u0, lv: false };
+    }
     var uns = S.d.att[pid] !== undefined || nch || ratingDirty(pid) || asmDirty(pid) || goalDirty(pid);
     if (S.date <= TODAY) {
       if (a === null) miss.push("Mæting ekki skráð");
@@ -381,7 +418,7 @@
     }
     var r = ratingsOf(pid), left = skills.filter(function (s) { return !r[s]; }).length, mn = L.monthName(month());
     if (left) miss.push(left === skills.length ? "Vantar einkunn fyrir " + mn : "Vantar " + plural(left, "einkunn", "einkunnir") + " fyrir " + mn);
-    return { miss: miss, uns: uns, unk: unk, done: !miss.length && !uns && !unk };
+    return { miss: miss, uns: uns, unk: unk, done: !miss.length && !uns && !unk, lv: true };
   }
   function chip(kind, icon, text) { return '<span class="c-st ' + kind + '">' + ic(icon, 16, 2.8) + esc(text) + '</span>'; }
   function pillsHtml(st) {
@@ -393,21 +430,29 @@
   function metaCls(st) { return st.done ? ' c-meta-ok' : st.miss.length ? ' c-meta-todo' : ' c-meta-uns'; }
   function metaLbl(p, st) { return 'Meta ' + p.name + ', ' + stText(st); }
   // Yfirlit efst: hve margir eru klárir (vistað og ekkert vantar), einkunn mánaðarins og óvistað
+  // Aðeins börn með Level teljast í "X af Y klár" og "Næsti sem á eftir að klára"
   function sumHtml(states) {
-    var N = S.players.length, done = 0, uns = 0, rated = 0, first = null, skills = L.SKILLS[sportOf()], mn = L.monthName(month());
+    var N = 0, done = 0, uns = 0, rated = 0, first = null, skills = L.SKILLS[sportOf()], mn = L.monthName(month()), off = 0, offMiss = 0;
     S.players.forEach(function (p, i) {
       var st = states[i];
+      if (!st.lv) { off++; if (st.miss.length) offMiss++; if (st.uns) uns++; return; }
+      N++;
       if (st.done) done++;
       if (st.uns) uns++;
       if (!first && st.miss.length) first = p.id;
       if (ratedSaved(p.id, skills)) rated++;
     });
+    var offLine = off ? '<span class="c-sum-line' + (offMiss ? ' todo' : '') + '">' + off + ' án Level, bara mæting.' + (offMiss ? ' Mæting vantar hjá ' + offMiss + '.' : '') + '</span>' : '';
+    if (!N) {
+      return '<div class="c-sum"><span class="c-sum-top"><b>Enginn með Level í hópnum</b></span>' +
+        '<span class="c-sum-line">Skráðu mætingu hjá öllum. Þú breytir Level undir Iðkendur.</span>' + offLine + '</div>';
+    }
     // "Allt klárt" aðeins þegar ekkert er óvistað, líka áhersla dagsins (sama mæling og vistunarhnappurinn)
-    var dt = dirty(), all = done === N && !dt, pct = N ? Math.round(done / N * 100) : 0;
+    var dt = dirty(), all = done === N && !dt && !offMiss, pct = N ? Math.round(done / N * 100) : 0;
     var top = all ? ic("ok", 22, 3) + '<b>Allt klárt fyrir æfinguna</b>' : '<b><span class="c-num">' + done + '</span> af ' + N + ' klár</b>';
     var inner = '<span class="c-sum-top">' + top + (first ? '<span class="c-sum-go">Næsti sem á eftir að klára' + ic("right", 18, 3) + '</span>' : '') + '</span>' +
       '<span class="c-bar' + (all ? ' full' : '') + '" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' +
-      '<span class="c-sum-line' + (rated < N ? ' todo' : '') + '">Einkunn fyrir ' + esc(mn) + ': ' + rated + ' af ' + N + '</span>' +
+      '<span class="c-sum-line' + (rated < N ? ' todo' : '') + '">Einkunn fyrir ' + esc(mn) + ': ' + rated + ' af ' + N + '</span>' + offLine +
       (uns ? '<span class="c-sum-line todo">Óvistað hjá ' + uns + '. Vistaðu til að klára.</span>'
         : dt ? '<span class="c-sum-line todo">Óvistaðar breytingar. Vistaðu til að klára.</span>' : '') +
       (S.notesErr ? '<span class="c-sum-line todo">Ekki tókst að sækja skilaboð til foreldra. Endurhlaðið síðuna.</span>' : '');
@@ -444,7 +489,6 @@
   function origWords(pid) { var o = origNote(pid); return !o ? "" : o.words ? o.words : (o.tags || []).length ? "" : o.body || ""; }
   function tagsOf(pid) { return S.d.tags[pid] !== undefined ? S.d.tags[pid] : origTags(pid); }
   function wordsOf(pid) { return S.d.note[pid] !== undefined ? S.d.note[pid] : origWords(pid); }
-  function wordsChanged() { return Object.keys(S.d.note).some(function (k) { return (S.d.note[k] || "") !== origWords(k); }); }
   function sameTags(a, b) { return a.length === b.length && a.every(function (k) { return b.indexOf(k) >= 0; }); }
   function absent(pid) { return attOf(pid) === false; }
   // Breyting sem þarf að vista: hnappar eða orð breyttust, eða iðkandi sem fékk hrós úr hnöppum var merktur fjarverandi
@@ -489,9 +533,10 @@
       ? '<p class="c-fb-empty c-fb-away">Merkt fjarverandi á þessari æfingu, svo hnapparnir eiga ekki við. Þú getur skrifað eigin orð.</p>'
       : '<p class="c-fb-q" id="fbg-' + pid + '">Gekk vel í dag</p><div role="group" aria-labelledby="fbg-' + pid + '">' + chipsHtml(c.pos, p) + '</div>' +
         '<p class="c-fb-q" id="fbn-' + pid + '">Næst að vinna í <span>(mest ' + L.MAX_NEXT + ')</span></p><div role="group" aria-labelledby="fbn-' + pid + '">' + chipsHtml(c.next, p) + '</div>';
-    // Forskoðunin límist neðst á skjáinn í síma (coach.css), svo hún sést á meðan smellt er á hnappana
-    return '<h3 class="c-h3 c-fb-h">Skilaboð til foreldra</h3>' + chips +
-      '<div class="c-fb-prev" id="fb-prev-' + pid + '" aria-live="polite">' + prevHtml(p) + '</div>' +
+    // Forskoðunin límist neðst (coach.css), svo hún sést á meðan smellt er á hnappana. Hún er í eigin kassa
+    // með hnöppunum svo hún fljóti ekki yfir einkunnirnar fyrir ofan.
+    return '<div class="c-fb"><h3 class="c-h3 c-fb-h">Skilaboð til foreldra</h3>' + chips +
+      '<div class="c-fb-prev" id="fb-prev-' + pid + '" aria-live="polite">' + prevHtml(p) + '</div></div>' +
       (open || absent(p.id) ? '<label class="c-lbl c-gap">Eigin orð (valfrjálst)<textarea class="inp" data-note="' + pid + '" rows="2" maxlength="300" placeholder="Frábær vinstri fótur í dag">' + esc(own) + '</textarea></label>'
         : '<button type="button" class="link" data-words="' + pid + '" aria-expanded="false">Bæta við eigin orðum</button>');
   }
@@ -556,6 +601,11 @@
       '<label class="c-lbl-strong c-gap">Nýtt markmið<input class="inp" type="text" data-goal="' + pid + '" maxlength="300" placeholder="Senda með vinstri fæti" value="' + esc(S.d.goal[p.id] || "") + '"></label>';
     return h;
   }
+  // Barn án Level: engar einkunnir eða skilaboð, aðeins mæting
+  function noLvPanel(p) {
+    return '<div class="c-nolv-p"><p><b>' + esc(p.name) + ' er ekki með Level.</b> Aðeins mæting er skráð, engar einkunnir eða skilaboð til foreldra.</p>' +
+      '<p class="c-muted">' + esc(lvText(p)) + '. Þú breytir Level undir Iðkendur.</p></div>';
+  }
   function saveLabel() { return S.busy ? 'Vista...' : dirty() ? 'Vista æfingu' : 'Allt vistað'; }
   function saveBtn(extra) {
     return '<button type="button" class="b1 c-save" id="save"' + (S.busy ? ' disabled' : '') + (extra || '') + '>' + ic("ok", 22, 2.4) + '<span id="save-lbl">' + saveLabel() + '</span></button>';
@@ -565,11 +615,13 @@
   function renderMaeting() {
     var g = group(), skills = L.SKILLS[g.sport], W = wide(), N = S.players.length;
     var present = S.players.filter(function (p) { return attOf(p.id) === true; }).length;
-    if (!S.players.some(function (p) { return p.id === S.sel; })) S.sel = N ? S.players[0].id : null;
+    if (!S.players.some(function (p) { return p.id === S.sel; })) S.sel = N ? (S.players.filter(hasLv)[0] || S.players[0]).id : null;
     var states = S.players.map(stateOf), stOf = {};
     S.players.forEach(function (p, i) { stOf[p.id] = states[i]; });
     var sum = N ? '<div id="c-sumbox">' + sumHtml(states) + '</div>' : '';
     var none = '<section class="p c-empty"><p>Engir iðkendur í þessum hóp. Bættu þeim við undir Iðkendur.</p></section>';
+    // Matið er með eigin skrun í tveimur dálkum: staðan helst á meðan sami iðkandi er valinn
+    var rb = app.querySelector(".c-rate"), rTop = rb && rb.dataset.pid === S.sel ? rb.scrollTop : 0;
     var h = '<fieldset class="c-lock inn"' + (S.busy ? ' disabled' : '') + '><legend class="sr">Mæting og einkunnir</legend>';
     if (W) {
       h += '<div class="c-mbar">' + groupsHtml() + dateNav() + '</div>';
@@ -579,33 +631,35 @@
         S.players.map(function (p) {
           var on = p.id === S.sel, st = stOf[p.id];
           return '<div class="c-prow' + (on ? ' sel' : '') + (st.done ? ' ok' : '') + '" id="row-' + esc(p.id) + '"><button type="button" class="c-pick" data-sel="' + esc(p.id) + '" aria-pressed="' + on + '" aria-describedby="st-' + esc(p.id) + '">' +
-            '<span class="c-av" aria-hidden="true">' + esc(L.initials(p.name)) + '</span><span class="c-pname"><b>' + esc(p.name) + '</b></span></button>' +
+            '<span class="c-av" aria-hidden="true">' + esc(L.initials(p.name)) + '</span><span class="c-pname"><b>' + esc(p.name) + lvBadge(p) + '</b></span></button>' +
             attGroup(p) + stBox(p, st) + '</div>';
         }).join("") + '</div></div>' +
-        '<div class="c-col"><section class="p c-rate" aria-labelledby="rate-h"><div class="c-panel-head"><h2 class="c-h2" id="rate-h">' + esc(sp.name) + ', ' + esc(L.monthName(month())) + '</h2></div>' +
-        ratePanel(sp, skills, false) + '</section>' + saveBtn() + '</div></div>';
+        '<div class="c-col"><section class="p c-rate" data-pid="' + esc(sp.id) + '" aria-labelledby="rate-h"><div class="c-panel-head"><h2 class="c-h2" id="rate-h">' + esc(sp.name) + ', ' + esc(L.monthName(month())) + '</h2></div>' +
+        (hasLv(sp) ? ratePanel(sp, skills, false) : noLvPanel(sp)) + '</section>' + saveBtn() + '</div></div>';
     } else {
       h += (S.groups.length > 1 ? '<div style="margin-bottom:16px">' + groupsHtml() + '</div>' : '') + '<div class="p c-mtop">' + dateNav() + '<div class="c-ringwrap">' + ring(present, N) + '</div>' + sum + '</div>';
       if (!N) { app.innerHTML = h + none + '</fieldset>'; return; }
       h += '<div class="c-cards-m">' + S.players.map(function (p) {
         var open = S.open === p.id, st = stOf[p.id];
         return '<article class="p c-cardm' + (st.done ? ' ok' : '') + '" id="row-' + esc(p.id) + '"><div class="c-cardm-head"><span class="c-av" aria-hidden="true">' + esc(L.initials(p.name)) + '</span>' +
-          '<span class="c-pname"><b>' + esc(p.name) + '</b></span>' +
-          '<button type="button" class="b2 c-meta' + metaCls(st) + '" id="meta-' + esc(p.id) + '" data-meta="' + esc(p.id) + '" aria-expanded="' + open + '" aria-label="' + esc(metaLbl(p, st)) + '">' + ic("pencil", 22, 2.4) + 'Meta</button></div>' +
-          stBox(p, st) + attGroup(p) + (open ? '<div class="c-cardm-body inn">' + ratePanel(p, skills, true) + '</div>' : '') + '</article>';
+          '<span class="c-pname"><b>' + esc(p.name) + lvBadge(p) + '</b></span>' +
+          (st.lv ? '<button type="button" class="b2 c-meta' + metaCls(st) + '" id="meta-' + esc(p.id) + '" data-meta="' + esc(p.id) + '" aria-expanded="' + open + '" aria-label="' + esc(metaLbl(p, st)) + '">' + ic("pencil", 22, 2.4) + 'Meta</button>'
+            : '<span class="c-nolv">Aðeins mæting</span>') + '</div>' +
+          stBox(p, st) + attGroup(p) + (open && st.lv ? '<div class="c-cardm-body inn">' + ratePanel(p, skills, true) + '</div>' : '') + '</article>';
       }).join("") + '</div><div class="p">' + focusField() + '</div>' + saveBtn(' style="margin-top:12px"');
     }
     app.innerHTML = h + '</fieldset>';
+    if (rTop && (rb = app.querySelector(".c-rate"))) rb.scrollTop = rTop;
   }
 
   /* ----- Staðfesta ----- */
   function loadReview() {
     app.innerHTML = loadingHtml();
     var all = everyoneIds(), gp = S.allPlayers.map(function (p) { return p.id; });
-    return Promise.all([api.reviewQueue(), api.listFeed(), api.listTakedowns(all), api.getPointRules(), api.listVideos(gp), api.listConsents(all), api.listTournaments(gp)])
+    return Promise.all([api.reviewQueue(), api.listFeed(), api.listTakedowns(all), api.getPointRules(), api.listVideos(gp), api.listConsents(all), api.listTournaments(gp), loadChallenges(), api.listLinkRequests()])
       .then(function (r) {
         S.rv = { queue: r[0] || [], reported: (r[1] || []).filter(function (p) { return p.reports > 0; }), takedowns: r[2] || [],
-          videos: (r[4] || []).filter(function (v) { return v.status !== "fjarlaegja"; }), consents: r[5] || [], tournaments: r[6] || [] };
+          videos: (r[4] || []).filter(function (v) { return v.status !== "fjarlaegja"; }), consents: r[5] || [], tournaments: r[6] || [], challenges: r[7].list, entries: r[7].entries, links: r[8] || [] };
         S.rules = r[3]; S.rulesEdited = false;
         setBadge();
         if (S.tab === "stadfesta") render();
@@ -722,7 +776,7 @@
     var cm = S.vcomments[v.id] !== undefined ? S.vcomments[v.id] : (v.coach_comment || "");
     var title = v.title || (pic ? "Mynd" : "Myndband");
     return '<article class="p c-v"><div class="c-v-top"><div><p>' + esc(nameOf(v.player_id)) + ', ' + esc(L.dayLabel(String(v.created_at).slice(0, 10))) + ', ' +
-        (t ? esc(t.name) : (v.context === "mot" ? "mót" : "æfing")) + '</p><h3>' + esc(title) + '</h3></div>' +
+        (t ? esc(t.name) : (v.context === "mot" ? "mót" : v.context === "askorun" ? "áskorun mánaðarins" : "æfing")) + '</p><h3>' + esc(title) + '</h3></div>' +
         '<span class="c-status ' + esc(v.status) + '">' + esc(VSTATUS[v.status] || v.status) + '</span></div>' +
       '<p class="c-consent ' + (ok ? 'yes' : 'no') + '">' + (ok ? 'Má birta á miðlum Snerpu' : 'Má EKKI birta á miðlum') + '</p>' +
       (pic ? '<div class="c-photo"><img data-media="' + esc(v.path) + '" alt="' + esc(title) + '" loading="lazy"></div>' : '<div class="c-vslot" id="vs-' + vid + '"></div>') +
@@ -734,6 +788,242 @@
         (v.status === "fjarlaegja" ? '<button type="button" class="b1" data-vstatus="' + vid + '" data-to="fjarlaegt">Fjarlægt af miðlum</button>' : '') +
       '</div></article>';
   }
+  /* ----- Beiðnir um aðgang -----
+     Foreldri skráði sig inn með netfangi sem er ekki á neinu barni og sendi beiðni.
+     Þjálfari tengir netfangið við iðkanda, stofnar nýjan eða hafnar. Ekkert er valið fyrirfram:
+     sá sem fær tenginguna sér öll gögn barnsins. */
+  function lnkOf(r) { return S.lnk[r.id] || (S.lnk[r.id] = { pid: "", nyr: false, name: r.child_name, gid: r.group_id || "" }); }
+  function firstName(n) { return String(n || "").trim().toLowerCase().split(/\s+/)[0]; }
+  function lnkHtml(list) {
+    if (!list.length) return '';
+    return '<section class="p c-ch c-lnk" aria-labelledby="lnk-h"><h2 class="c-h2" id="lnk-h">Beiðnir um aðgang (' + list.length + ')</h2>' +
+      '<p class="c-help">Netfangið er ekki skráð á neitt barn. Tengdu það aðeins ef þú veist hver á það. Sá sem á netfangið sér þá allt um barnið í appinu.</p>' +
+      '<ul class="c-ch-l">' + list.map(lnkRow).join("") + '</ul></section>';
+  }
+  function lnkRow(r) {
+    var x = lnkOf(r), id = esc(r.id), dis = x.busy ? ' disabled' : '', g = S.groups.filter(function (y) { return y.id === r.group_id; })[0];
+    var near = S.everyone.filter(function (p) { return firstName(p.name) === firstName(r.child_name); }), p = x.pid ? kid(x.pid) : null;
+    function opt(y) { return '<option value="' + esc(y.id) + '"' + (y.id === x.pid ? ' selected' : '') + '>' + esc(y.name + ", " + kidGroup(y.id).name + (y.active ? "" : ", ekki í hóp")) + '</option>'; }
+    var h = '<li class="c-ch-e"><div class="c-lnk-t"><b>' + esc(r.child_name) + '</b><span>' + esc(g ? g.name : "Hópur ekki valinn") + '</span><span>' + esc(cap(rel(String(r.created_at).slice(0, 10)))) + '</span></div>' +
+      '<p class="c-lnk-e">' + esc(r.email) + '</p>' + (r.message ? '<p class="c-lnk-m">' + esc(r.message) + '</p>' : '');
+    if (x.nyr) {
+      h += '<div class="c-ch-2"><div><label class="c-lbl" for="ln-' + id + '">Nafn iðkanda</label><input class="inp" type="text" maxlength="80" autocomplete="off" id="ln-' + id + '" data-lnkname="' + id + '" value="' + esc(x.name) + '"></div>' +
+        '<div><label class="c-lbl" for="lg-' + id + '">Hópur</label><select class="inp" id="lg-' + id + '" data-lnkgid="' + id + '"><option value="">Veldu hóp</option>' +
+          S.groups.map(function (y) { return '<option value="' + esc(y.id) + '"' + (y.id === x.gid ? ' selected' : '') + '>' + esc(y.name) + '</option>'; }).join("") + '</select></div></div>' +
+        '<p class="c-hint">Nýr iðkandi er ekki með Level. Þú merkir það undir Iðkendur.</p>' +
+        '<div class="c-lnk-a"><button type="button" class="b1" data-lnk="nytt" data-id="' + id + '"' + dis + '>' + ic("plus", 20, 2.6) + 'Stofna og tengja</button>' +
+          '<button type="button" class="b2" data-lnk="til-baka" data-id="' + id + '"' + dis + '>Hætta við</button></div>';
+    } else {
+      h += '<div class="c-ch-2"><div><label class="c-lbl" for="lp-' + id + '">Hvaða iðkandi er þetta?</label><select class="inp" id="lp-' + id + '" data-lnkpid="' + id + '"><option value="">Veldu iðkanda</option>' +
+          (near.length ? '<optgroup label="Sama fornafn">' + near.map(opt).join("") + '</optgroup>' : '') +
+          S.groups.map(function (y) {
+            var l = S.everyone.filter(function (q) { return q.group_id === y.id && near.indexOf(q) < 0; }).sort(function (a, b) { return a.name.localeCompare(b.name, "is"); });
+            return l.length ? '<optgroup label="' + esc(y.name) + '">' + l.map(opt).join("") + '</optgroup>' : '';
+          }).join("") + '</select></div></div>' +
+        '<div class="c-lnk-a"><button type="button" class="b1" data-lnk="tengja" data-id="' + id + '"' + (p && !x.busy ? '' : ' disabled') + '>' + ic("ok", 20, 3) + '<span>' + (p ? 'Tengja: ' + esc(p.name) : 'Tengja') + '</span></button>' +
+          '<button type="button" class="b2" data-lnk="nyr" data-id="' + id + '"' + dis + '>' + ic("plus", 20, 2.6) + 'Nýr iðkandi</button>' +
+          '<button type="button" class="b2" data-lnk="hafna" data-id="' + id + '"' + dis + '>' + ic("cross", 20, 3) + 'Hafna</button></div>';
+    }
+    return h + '</li>';
+  }
+  function lnkAct(b, d) {
+    var r = S.rv.links.filter(function (x) { return x.id === d.id; })[0]; if (!r) return;
+    var x = lnkOf(r), what = d.lnk;
+    if (what === "nyr" || what === "til-baka") {
+      x.nyr = what === "nyr"; render();
+      var f = document.getElementById((x.nyr ? "ln-" : "lp-") + r.id); if (f) f.focus({ preventScroll: true });
+      return;
+    }
+    var nm = String(x.name || "").trim();
+    if (what === "nytt" && !nm) { L.toast("Nafn iðkanda vantar.", true); return; }
+    if (what === "nytt" && !x.gid) { L.toast("Veldu hóp.", true); return; }
+    if (what === "tengja" && !x.pid) return;
+    x.busy = true; render();
+    api.answerLinkRequest(r.id, what, what === "tengja" ? { player_id: x.pid } : what === "nytt" ? { name: nm, group_id: x.gid } : {}).then(function () {
+      L.toast(what === "hafna" ? "Beiðninni var hafnað." : (what === "tengja" ? kid(x.pid).name : nm) + ": netfangið er tengt. Foreldri getur opnað Level.");
+      delete S.lnk[r.id];
+      S.rv.links = S.rv.links.filter(function (y) { return y.id !== r.id; });
+      S.cards = null; setBadge();
+      // Iðkendalistinn sóttur aftur, svo nýja netfangið og nýr iðkandi sjáist strax
+      return (what === "hafna" ? Promise.resolve() : loadEveryone().then(fetchPlayersAndGoals).catch(function () {})).then(function () { if (S.tab === "stadfesta") render(); });
+    }).catch(function (e) {
+      x.busy = false;
+      L.toast(errMsg(e, "Ekki tókst að vista svarið."), true);
+      if (e && e.message === "horfid") { S.rv = null; S.answered = {}; loadReview(); } else render();
+    });
+  }
+  /* ----- Áskorun mánaðarins ----- */
+  // Áskoranir þessa mánaðar og þess síðasta, með innsendum klippum. Má ekki stöðva Staðfesta ef þetta næst ekki.
+  function loadChallenges() {
+    var from = L.addMonths(L.thisMonth(), -1);
+    return api.listChallenges().then(function (all) {
+      var list = (all || []).filter(function (c) { return c.month >= from && c.month <= L.thisMonth(); });
+      if (!list.length) return { list: [], entries: [] };
+      return api.listChallengeEntries(null, list.map(function (c) { return c.id; })).then(function (en) { return { list: list, entries: (en || []).filter(function (e) { return e.video; }) }; });
+    }).catch(function () { return { list: null, entries: [] }; });
+  }
+  function chWaiting(entries) { return (entries || []).filter(function (e) { return e.review === "bidur"; }).length; }
+  function chAud(c) {
+    var g = S.groups.filter(function (x) { return x.id === c.group_id; })[0];
+    return g ? L.SPORT_LABEL[g.sport] + ", " + g.name : "Allir hópar";
+  }
+  // Hópar sem eiga ekki áskorun í þessum mánuði. "" = allir hópar.
+  function chFree() {
+    var used = S.rv.challenges.filter(function (c) { return c.month === L.thisMonth(); }).map(function (c) { return c.group_id || ""; });
+    return [["", "Allir hópar"]].concat(S.groups.map(function (g) { return [g.id, L.SPORT_LABEL[g.sport] + ", " + g.name]; })).filter(function (x) { return used.indexOf(x[0]) < 0; });
+  }
+  // Sama regla og challenge_wall() í gagnagrunninum fer eftir
+  function chWallOk(e) { var p = kid(e.player_id); return !!(e.wall_ok && hasLv(p) && p.active && L.socialAllowed(S.rv.consents, e.player_id)); }
+  // Klippur sem bíða, efst í biðröðinni. Þær sem voru afgreiddar í þessari heimsókn eru þar áfram, svo hægt sé að velja eða afturkalla.
+  function chTop() {
+    S.rv.entries.forEach(function (e) { if (e.review === "bidur") S.ch.top[e.id] = true; });
+    return S.rv.entries.filter(function (e) { return S.ch.top[e.id]; });
+  }
+  function chTopHtml(list) {
+    if (!list.length) return '';
+    var many = list.some(function (e) { return e.challenge_id !== list[0].challenge_id; }), n = chWaiting(list);
+    var title = function (e) { return (S.rv.challenges.filter(function (c) { return c.id === e.challenge_id; })[0] || {}).title || ""; };
+    return '<section class="p c-ch" aria-labelledby="cht-h"><h2 class="c-h2" id="cht-h">' + (n ? 'Nýjar klippur í áskorun (' + n + ')' : 'Klippur í áskorun') + '</h2>' +
+      (many ? '' : '<p class="c-help">' + esc(title(list[0])) + '</p>') + '<ul class="c-ch-l">' + list.map(function (e) { return chRow(e, many ? title(e) : ""); }).join("") + '</ul></section>';
+  }
+  function chRow(e, title) {
+    var id = esc(e.id), name = esc(nameOf(e.player_id)), dis = S.ch.busy ? ' disabled' : '', ok = chWallOk(e), won = !!e.chosen_at;
+    var st = won ? "Valin" : e.review === "stadfest" ? "Samþykkt" : e.review === "hafnad" ? "Hafnað" : "Ný";
+    return '<li class="c-ch-e' + (won ? ' won' : '') + '"><div class="c-ch-r"><button type="button" class="sk" data-chplay="' + id + '" aria-label="Spila klippu: ' + name + '">' + playIc(20) + '</button>' +
+      '<div class="c-ch-n"><b>' + name + '</b>' + (title ? '<span class="c-ch-w">' + esc(title) + '</span>' : '') + '<span class="c-tag2' + (won ? ' on' : '') + '">' + st + '</span>' +
+        '<span class="c-ch-w">' + (ok ? 'Má fara á Vegginn' : 'Má ekki fara á Vegginn') + '</span></div>' +
+      '<div class="c-ch-a">' + (e.review === "bidur"
+        ? '<button type="button" class="b1" data-chok="1" data-id="' + id + '"' + dis + '>' + ic("ok", 20, 3) + 'Samþykkja</button><button type="button" class="b2" data-chok="0" data-id="' + id + '"' + dis + '>' + ic("cross", 20, 3) + 'Hafna</button>'
+        : won ? '<button type="button" class="b2" data-chwin="0" data-id="' + id + '"' + dis + '>Taka valið til baka</button>'
+        : (e.review === "stadfest" ? '<button type="button" class="b1" data-chwin="1" data-id="' + id + '"' + dis + '>' + ic("trophy", 20, 2.4) + 'Velja</button>' : '') +
+          '<button type="button" class="b2" data-chok="" data-id="' + id + '"' + dis + '>Afturkalla</button>') + '</div></div>' +
+      (won ? '<p class="c-ch-m">' + (ok ? 'Klippan er á Veggnum sem Tilþrif mánaðarins.' : (hasLv(kid(e.player_id)) ? 'Leyfi foreldris vantar' : 'Level er ekki í gildi') + ', svo hvorki klippan né nafnið birtist á Veggnum. Fjölskyldan sér sjálf að klippan var valin.') + '</p>' : '') +
+      '<div class="c-vslot" id="cs-' + id + '"></div></li>';
+  }
+  function chBlock(c) {
+    var now = c.month === L.thisMonth(), mine = S.rv.entries.filter(function (e) { return e.challenge_id === c.id; });
+    var en = mine.filter(function (e) { return !S.ch.top[e.id]; }), up = mine.length - en.length; // up: klippur sem eru efst í biðröðinni
+    if (!now && !en.length) return '';
+    if (S.ch.form && S.ch.form.id === c.id) return chFormHtml();
+    // Síðasti mánuður er ein lína þar til hann er opnaður
+    var open = now || !!S.ch.more[c.id], fold = now ? '' : '<button type="button" class="b2 c-ch-more" data-chmore="' + esc(c.id) + '" aria-expanded="' + open + '">' + (open ? 'Loka' : esc(cap(L.monthName(c.month)) + ": " + c.title) + ' (' + plural(en.length, "klippa", "klippur") + ')') + '</button>';
+    if (!open) return '<div class="c-ch-b">' + fold + '</div>';
+    return '<div class="c-ch-b"><div class="c-ch-t"><div><p class="c-muted">' + esc(now ? chAud(c) + ", " + L.challengeLeft(c.month).toLowerCase() : cap(L.monthName(c.month)) + ", " + chAud(c).toLowerCase()) + '</p>' +
+        '<h3>' + esc(c.title) + '</h3>' + (now && c.body ? '<p>' + esc(c.body) + '</p>' : '') + '</div>' +
+        (now ? '<div class="c-ch-a"><button type="button" class="b2" data-chedit="' + esc(c.id) + '">Breyta</button>' +
+          (mine.length ? '' : '<button type="button" class="b2" data-chdel="' + esc(c.id) + '">Eyða</button>') + '</div>' : '') + '</div>' +
+      (en.length ? '<ul class="c-ch-l">' + en.map(function (e) { return chRow(e); }).join("") + '</ul>'
+        : '<p class="c-muted">' + (up ? 'Nýjar klippur eru hér fyrir ofan.' : 'Engin klippa komin ennþá.') + '</p>') + fold + '</div>';
+  }
+  function chFormHtml() {
+    var f = S.ch.form, free = chFree(), ds = S.ch.drills, dis = S.ch.busy ? ' disabled' : '', skills = [];
+    (ds || []).forEach(function (x) { if (skills.indexOf(x.skill) < 0) skills.push(x.skill); });
+    return '<div class="c-ch-b c-ch-f">' + (f.id ? '' : '<p class="c-lbl">Tillögur, veldu eina og breyttu að vild</p><div class="c-ch-ideas">' + L.CHALLENGE_IDEAS.map(function (x, i) {
+        return '<button type="button" class="b2" data-chidea="' + i + '" aria-pressed="' + (f.title === x.title) + '">' + esc(x.title) + '</button>';
+      }).join("") + '</div>') +
+      '<label class="c-lbl" for="ch-title">Heiti</label><input class="inp" id="ch-title" data-chf="title" maxlength="80" value="' + esc(f.title) + '">' +
+      '<label class="c-lbl" for="ch-body">Lýsing</label><textarea class="inp" id="ch-body" data-chf="body" rows="3" maxlength="300">' + esc(f.body) + '</textarea>' +
+      '<div class="c-ch-2">' + (f.id ? '' : '<div><label class="c-lbl" for="ch-group">Fyrir</label><select class="inp" id="ch-group" data-chf="group_id">' + free.map(function (x) {
+          return '<option value="' + esc(x[0]) + '"' + (x[0] === f.group_id ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join("") + '</select></div>') +
+        '<div><label class="c-lbl" for="ch-drill">Æfing sem fylgir, má sleppa</label><select class="inp" id="ch-drill" data-chf="drill_id"' + (ds ? '' : ' disabled') + '><option value="">' + (ds ? 'Engin' : 'Sæki æfingar...') + '</option>' +
+          skills.map(function (k) { return '<optgroup label="' + esc(k || "Annað") + '">' + ds.filter(function (x) { return x.skill === k; }).map(function (x) {
+            return '<option value="' + esc(x.id) + '"' + (x.id === f.drill_id ? ' selected' : '') + '>' + esc(x.title) + '</option>'; }).join("") + '</optgroup>'; }).join("") + '</select></div></div>' +
+      '<div class="c-acts"><button type="button" class="b1" data-chsave="1"' + dis + '>' + ic("ok", 22, 3) + (f.id ? 'Vista' : 'Setja í gang') + '</button><button type="button" class="b2" data-chcancel="1"' + dis + '>Hætta við</button></div></div>';
+  }
+  function challengeHtml() {
+    var all = S.rv.challenges, now = L.thisMonth(), f = S.ch.form;
+    if (!all) return '<section class="p c-ch"><h2 class="c-h2">Áskorun mánaðarins</h2><p class="c-help">Ekki tókst að sækja áskorunina. Endurhlaðið síðuna.</p></section>';
+    var cur = all.filter(function (c) { return c.month === now; }), old = all.filter(function (c) { return c.month !== now; }).map(chBlock).join("");
+    return '<section class="p c-ch" aria-labelledby="ch-h"><div class="c-panel-head"><h2 class="c-h2" id="ch-h">Áskorun mánaðarins</h2>' +
+        (!f && chFree().length ? '<button type="button" class="' + (cur.length ? 'b2' : 'b1') + '" data-chnew="1">' + ic("plus", 20, 3) + (cur.length ? 'Áskorun fyrir annan hóp' : 'Ný áskorun') + '</button>' : '') + '</div>' +
+      (cur.length || f ? '' : '<p class="c-help">Engin áskorun er í gangi í þessum mánuði.</p>') +
+      (f && !f.id ? chFormHtml() : '') + cur.map(chBlock).join("") +
+      (S.rv.entries.length ? '<p class="c-help c-ch-h">Klippa sést aðeins hjá fjölskyldunni og þjálfurum þar til þú velur hana og foreldri hefur leyft hana á Veggnum. Ekki velja klippu þar sem önnur börn sjást nema foreldrar þeirra hafi gefið leyfi.</p>' : '') + old + '</section>';
+  }
+  function chDrills() {
+    if (S.ch.drills) return Promise.resolve();
+    return api.listDrills(L.SPORTS[0]).then(function (l) { S.ch.drills = l || []; }).catch(function () { S.ch.drills = []; }).then(function () { chLink(); if (S.ch.form && S.tab === "stadfesta" && S.rv) chRender(); });
+  }
+  // Tengir æfinguna sem á við tillöguna, líka ef valið var áður en æfingarnar komu
+  function chLink() {
+    var f = S.ch.form, hit = f && f.yt && (S.ch.drills || []).filter(function (y) { return y.youtube_id === f.yt; })[0];
+    if (hit) f.drill_id = hit.id;
+    if (f && S.ch.drills) f.yt = "";
+  }
+  function chEntryBy(id) { return S.rv.entries.filter(function (e) { return e.id === id; })[0]; }
+  // Endurteiknar á meðan verið er að skrifa í formið: reiturinn heldur fókus og bendillinn sínum stað
+  function chRender() {
+    var a = document.activeElement, id = a && app.contains(a) ? a.id : "", at = id && a.selectionStart;
+    render();
+    var el = id && document.getElementById(id); if (!el) return;
+    el.focus({ preventScroll: true }); if (typeof at === "number") el.setSelectionRange(at, at);
+  }
+  // Fyrsti hnappurinn sem er til fær fókus eftir endurteikningu, svo lyklaborð og skjálesarar týna ekki stað
+  function chFocus(sels) {
+    for (var i = 0; i < (sels || []).length; i++) { var el = app.querySelector(sels[i]); if (el && !el.disabled) { el.focus({ preventScroll: true }); return; } }
+  }
+  // Sækir aðeins áskoranirnar aftur og teiknar, svo annað á síðunni haldist
+  function chReload(msg, bad, sels) {
+    return loadChallenges().then(function (r) {
+      S.ch.busy = false;
+      if (S.rv) { S.rv.challenges = r.list; S.rv.entries = r.entries; setBadge(); if (S.tab === "stadfesta") { render(); chFocus(sels); } }
+      if (msg) L.toast(msg, bad);
+    });
+  }
+  // sels: hnapparnir sem koma til greina fyrir fókus á eftir, sá fyrsti sem er til fær hann
+  function chDo(pr, msg, dflt, sels) {
+    if (S.ch.busy) return;
+    S.ch.busy = true; render();
+    var texts = { horfid: "Klippan er ekki lengur til.", askoruntil: "Hópurinn á þegar áskorun í þessum mánuði.", klippur: "Klippur eru komnar inn, svo ekki er hægt að eyða áskoruninni.", fyrst: "Fyrst þarf að samþykkja klippuna.", heiti: "Heitið vantar." };
+    pr().then(function () { S.feedStale = true; return chReload(msg, false, sels); }, function (err) { return chReload(texts[err && err.message] || dflt || "Ekki tókst að vista.", true, sels); });
+  }
+  function chHandle(b, d) {
+    if (d.chnew) { S.ch.form = { id: null, title: "", body: "", drill_id: "", group_id: (chFree()[0] || [""])[0] }; S.ch.from = "[data-chnew]"; render(); chFocus(["#ch-title"]); chDrills(); return true; }
+    if (d.chedit) {
+      var c = S.rv.challenges.filter(function (x) { return x.id === d.chedit; })[0]; if (!c) return true;
+      S.ch.form = { id: c.id, title: c.title, body: c.body || "", drill_id: c.drill_id || "", group_id: c.group_id || "" }; S.ch.from = '[data-chedit="' + c.id + '"]'; render(); chFocus(["#ch-title"]); chDrills(); return true;
+    }
+    if (d.chcancel) { S.ch.form = null; render(); chFocus([S.ch.from, "[data-chnew]", "[data-chedit]"]); return true; }
+    if (d.chidea) {
+      var x = L.CHALLENGE_IDEAS[+d.chidea];
+      S.ch.form.title = x.title; S.ch.form.body = x.body; S.ch.form.drill_id = ""; S.ch.form.yt = x.yt; chLink(); render(); return true;
+    }
+    if (d.chsave) {
+      var f = S.ch.form;
+      if (!f.title.trim()) { L.toast("Heitið vantar.", true); return true; }
+      chDo(function () {
+        return api.saveChallenge({ id: f.id, title: f.title, body: f.body, drill_id: f.drill_id || null, group_id: f.group_id || null }).then(function () { S.ch.form = null; });
+      }, f.id ? "Áskorunin er vistuð." : "Áskorunin er komin í gang.", "", [S.ch.from, "[data-chnew]", "[data-chedit]", "[data-chsave]"]);
+      return true;
+    }
+    if (d.chdel) {
+      if (!confirm("Eyða áskoruninni? Það er ekki hægt að afturkalla.")) return true;
+      chDo(function () { return api.deleteChallenge(d.chdel); }, "Áskoruninni eytt.", "Ekki tókst að eyða.", ["[data-chnew]"]); return true;
+    }
+    if (d.chmore) { S.ch.more[d.chmore] = !S.ch.more[d.chmore]; render(); return true; }
+    var row = function (a) { return a + '[data-id="' + d.id + '"]'; };
+    if (d.chok !== undefined) {
+      var to = d.chok === "" ? null : d.chok === "1";
+      chDo(function () { return api.reviewItem("tilthrif", d.id, to); }, to === null ? "Klippan bíður aftur." : to ? "Klippan er samþykkt." : "Klippunni er hafnað.", "",
+        [row(to === null ? '[data-chok="1"]' : to ? '[data-chwin="1"]' : '[data-chok=""]'), row("")]); return true;
+    }
+    if (d.chwin) {
+      var e = chEntryBy(d.id), on = d.chwin === "1"; if (!e) return true;
+      chDo(function () { return api.chooseWinner(d.id, on); }, on ? (chWallOk(e) ? "Valin. Klippan er komin á Vegginn." : hasLv(kid(e.player_id)) ? "Valin. Hún fer ekki á Vegginn án leyfis foreldris." : "Valin. Hún fer ekki á Vegginn, Level er ekki í gildi.") : "Valið er tekið til baka.", "",
+        [row('[data-chwin="' + (on ? 0 : 1) + '"]'), row("")]); return true;
+    }
+    if (d.chplay) {
+      var pe = chEntryBy(d.chplay), slot = document.getElementById("cs-" + d.chplay); if (!pe || !slot) return true;
+      b.disabled = true;
+      api.videoUrl(pe.video).then(function (url) {
+        slot.innerHTML = url ? '<video controls playsinline preload="metadata"></video>' : '<p>Klippan er ekki lengur til.</p>';
+        if (url) { var v = slot.querySelector("video"); v.src = url; var r = v.play(); if (r) r.catch(function () {}); }
+      }).catch(function () { L.toast("Ekki tókst að opna klippuna.", true); }).then(function () { b.disabled = false; });
+      return true;
+    }
+    return false;
+  }
+
   function renderReview() {
     if (!S.rv) return loadReview();
     var td = S.rv.takedowns, items = S.rv.queue.map(function (q) { return { kind: q.kind, id: q.id, q: q }; });
@@ -744,10 +1034,13 @@
         '<p>Foreldri hefur dregið leyfið til baka. Fjarlægðu færsluna af Instagram, Facebook og TikTok og merktu svo "Fjarlægt af miðlum".</p>' +
         '<div class="c-vlist">' + td.map(vItem).join("") + '</div></section>';
     }
-    h += '<div class="c-two"><div class="c-queue">' + (items.length ? items.map(qCard).join("")
-        : '<section class="p c-empty"><h2 class="c-h2">Ekkert bíður þín</h2><p>Þegar foreldrar skrá leiki, mót eða færslur á Vegginn birtast þau hér.</p></section>') + '</div>' +
+    // Það sem bíður kemur fyrst, umsjón með áskoruninni á eftir
+    var top = chTop();
+    h += '<div class="c-two"><div class="c-queue">' + (items.length || top.length || S.rv.links.length ? lnkHtml(S.rv.links) + chTopHtml(top) + items.map(qCard).join("")
+        : '<section class="p c-empty"><h2 class="c-h2">Ekkert bíður þín</h2><p>Þegar foreldrar skrá leiki, mót eða færslur á Vegginn birtast þau hér.</p></section>') + challengeHtml() + '</div>' +
       '<section class="p c-rules" aria-labelledby="rules-h"><div class="c-panel-head"><h2 class="c-h2" id="rules-h">Stigareglur</h2></div>' +
         '<p class="c-help">Hve mörg mót, mörk, stoðsendingar eða leiki haldið hreinu þarf í eitt stig á spjaldið, talið yfir tímabilið. Mínútur gefa ekki stig. Stigin bætast við einkunn þjálfara.</p>' +
+        '<p class="c-help">Færnitölurnar hækka með tímanum. Hámarkið er 57 fyrsta mánuðinn og hækkar um 3 í hverjum mánuði, svo 90 næst ekki fyrr en eftir um ár.</p>' +
         (S.rules ? RULES.map(ruleRow).join("") : '') + '</section></div>';
     var vs = S.rv.videos;
     h += '<div class="c-two"><section aria-labelledby="mm-h"><h2 class="c-h2 c-sec" id="mm-h">Myndir og myndbönd frá foreldrum</h2>' +
@@ -805,7 +1098,7 @@
     api.videoUrl(v).then(function (url) {
       if (!url) { slot.innerHTML = '<p>Myndbandið er ekki lengur til.</p>'; return; }
       slot.innerHTML = '<video controls playsinline preload="metadata"></video>';
-      slot.querySelector("video").src = url;
+      slot.querySelector("video").src = url + "#t=0.1"; // iPad og iPhone sýna annars svartan ramma þar til ýtt er á spilun
     }).catch(function () { L.toast("Ekki tókst að opna myndbandið.", true); }).then(function () { b.disabled = false; });
   }
   // Lokaðar slóðir á myndir sóttar í einu lagi og geymdar í 9 mínútur
@@ -846,24 +1139,33 @@
   // Prufugögnin vísa á smámyndir hönnunarinnar; þær liggja í /assets/img/level/
   function thumbOf(d) {
     if (d.thumb) { var f = String(d.thumb).split("/").pop(); return /^[\w.-]+$/.test(f) ? "/assets/img/level/" + f : ""; }
-    return /^[A-Za-z0-9_-]{11}$/.test(d.youtube_id || "") ? L.ytThumb(d.youtube_id) : "";
+    return /^[A-Za-z0-9_-]{11}$/.test(d.youtube_id || "") ? L.ytThumb(d.youtube_id, true) : "";
+  }
+  // Listinn sem síurnar og leitin skila. 20 í einu og smámyndir sóttar þegar þær sjást: listinn er um 200 klippur.
+  function drillListHtml() {
+    var q = S.dq.trim().toLowerCase(), hit = S.drills.filter(function (d) { return (!S.dfil || d.skill === S.dfil) && (!q || String(d.title).toLowerCase().indexOf(q) >= 0); });
+    if (!hit.length) return '<p class="c-muted" style="margin:12px" role="status">' + (S.drills.length ? 'Engin æfing fannst.' : 'Engar æfingar ennþá. Settu inn fyrstu klippuna ' + (wide() ? 'hér til hliðar' : 'hér fyrir ofan') + '.') + '</p>';
+    return hit.slice(0, S.dmax).map(function (d) {
+      var th = thumbOf(d), inner = (th ? '<img src="' + th + '" alt="" loading="lazy" decoding="async">' : '') + '<span class="c-play">' + playIc(17) + '</span>';
+      var thumb = d.thumb
+        ? '<span class="c-thumb" aria-hidden="true">' + inner + '</span>'
+        : '<a class="c-thumb" href="https://www.youtube.com/watch?v=' + encodeURIComponent(d.youtube_id) + '" target="_blank" rel="noopener" aria-label="Spila ' + esc(d.title) + '">' + inner + '</a>';
+      return '<div class="c-drill">' + thumb + '<span class="c-dtxt"><b>' + esc(d.title) + '</b><span>' + esc(d.skill || "") + '</span></span>' +
+        '<button type="button" class="sk" data-ddel="' + esc(d.id) + '" aria-label="Fjarlægja ' + esc(d.title) + '">' + ic("trash", 24, 2.4) + '</button></div>';
+    }).join("") + '<div class="c-dmore"><p class="c-muted" role="status">' + Math.min(S.dmax, hit.length) + ' af ' + plural(hit.length, "æfingu", "æfingum") + '</p>' +
+      (S.dmax < hit.length ? '<button type="button" class="b2" data-dmore="1">Sýna fleiri</button>' : '') + '</div>';
   }
   function renderDrills() {
     var sp = dsport(), skills = L.DRILL_SKILLS[sp] || [], sps = sports();
     if (skills.indexOf(S.dform.skill) < 0) S.dform.skill = skills[0] || null;
-    var list = S.drills.length ? S.drills.map(function (d) {
-      var th = thumbOf(d), bg = th ? ' style="background-image:url(\'' + th + '\')"' : '', inner = '<span class="c-play">' + playIc(17) + '</span>';
-      var thumb = d.thumb
-        ? '<span class="c-thumb"' + bg + ' aria-hidden="true">' + inner + '</span>'
-        : '<a class="c-thumb"' + bg + ' href="https://www.youtube.com/watch?v=' + encodeURIComponent(d.youtube_id) + '" target="_blank" rel="noopener" aria-label="Spila ' + esc(d.title) + '">' + inner + '</a>';
-      return '<div class="c-drill">' + thumb + '<span class="c-dtxt"><b>' + esc(d.title) + '</b><span>' + esc(d.skill || "") + '</span></span>' +
-        '<button type="button" class="sk" data-ddel="' + esc(d.id) + '" aria-label="Fjarlægja ' + esc(d.title) + '">' + ic("trash", 24, 2.4) + '</button></div>';
-    }).join("") : '<p class="c-muted" style="margin:12px">Engar æfingar ennþá. Settu inn fyrstu klippuna ' + (wide() ? 'hér til hliðar' : 'hér fyrir ofan') + '.</p>';
     var h = '<div class="inn">' + head("Æfingar") +
       (sps.length > 1 ? '<div class="c-sport" role="group" aria-label="Íþrótt">' + sps.map(function (s) {
         return '<button type="button" class="b2" data-dsport="' + esc(s) + '" aria-pressed="' + (s === sp) + '">' + esc(L.SPORT_LABEL[s]) + '</button>';
       }).join("") + '</div>' : '') +
-      '<div class="c-two"><div class="c-dlist">' + list + '</div>' +
+      '<div class="c-two"><div class="c-dlist">' + (S.drills.length ? '<div class="c-dfil"><input class="inp" type="search" data-dq="1" autocomplete="off" aria-label="Leita að æfingu" placeholder="Leita að æfingu" value="' + esc(S.dq) + '">' +
+        '<div class="c-dfil-b" role="group" aria-label="Sía eftir færni">' + [""].concat(skills).map(function (s) {
+          return '<button type="button" class="b2" data-dfil="' + esc(s) + '" aria-pressed="' + (s === S.dfil) + '">' + (s ? esc(s) : 'Allt') + '</button>';
+        }).join("") + '</div></div>' : '') + '<div class="c-dl">' + drillListHtml() + '</div></div>' +
       '<section class="p c-dform" aria-labelledby="df-h"><div class="c-panel-head c-lg"><h2 class="c-h2" id="df-h">Ný æfing</h2></div>' +
         '<label class="c-lbl">Slóð á YouTube<input class="inp" type="url" inputmode="url" autocomplete="off" data-df="url" placeholder="youtube.com/watch?v=" value="' + esc(S.dform.url) + '"></label>' +
         '<label class="c-lbl" style="margin-top:14px">Heiti<input class="inp" type="text" maxlength="120" data-df="title" placeholder="Sveigjur á milli keilna" value="' + esc(S.dform.title) + '"></label>' +
@@ -883,6 +1185,7 @@
     api.addDrill({ sport: dsport(), url: f.url.trim(), title: title.slice(0, 120), skill: f.skill }).then(function (row) {
       S.dbusy = false;
       if (row) S.drills.unshift(row);
+      S.dfil = ""; S.dq = ""; // nýja æfingin sést efst
       S.dform = { url: "", title: "", skill: f.skill };
       L.toast("Birt. Foreldrar sjá þetta núna.");
       render();
@@ -893,11 +1196,116 @@
   function loadCards() {
     app.innerHTML = loadingHtml();
     var ids = S.allPlayers.map(function (p) { return p.id; });
-    return Promise.all([api.playerCards(ids), api.listConsents(ids)]).then(function (r) {
+    return Promise.all([api.playerCards(ids), api.listConsents(ids), loadAwards().then(loadReports)]).then(function (r) {
       S.cards = r[0] || {}; S.pcons = r[1] || [];
       if (S.psel && !S.hist[S.psel]) loadHist(S.psel);
       if (S.tab === "idkendur") render();
     }).catch(function () { app.innerHTML = msgPanel("", "Ekki tókst að sækja gögnin. Endurhlaðið síðuna."); });
+  }
+  /* ----- Spjöld til að afhenda (prentuð spjöld fyrir silfur og gull) -----
+     Listinn nær yfir alla hópa. Næst hann ekki stoppar það ekki restina af flipanum. */
+  function loadAwards() {
+    return api.syncCards().then(function () { return api.listCards(null); }).then(function (list) {
+      S.aw = (list || []).filter(function (a) { return !!kid(a.player_id); }); S.awErr = false;
+      var ids = S.aw.filter(function (a) { return !a.handed_at; }).map(function (a) { return a.player_id; });
+      return api.playerCards(ids.filter(function (x, i) { return ids.indexOf(x) === i; }));
+    }).then(function (c) { S.awCards = c || {}; }).catch(function () { S.awErr = true; });
+  }
+  /* ----- Mánaðarskýrslur -----
+     Fyrst eru búin til drög fyrir öll börn með Level í mánuðinum, svo lesið yfir og læst. Foreldrar sjá aðeins læstar skýrslur.
+     Hægt er að velja síðustu sex mánuði, sjálfgefið er síðasti mánuður. */
+  function mrMonth() { return S.mr.month || L.addMonths(L.thisMonth(), -1); }
+  function loadReports() {
+    var m = mrMonth();
+    return api.listReports(null, m).then(function (list) {
+      if (m !== mrMonth()) return;
+      S.mr.err = false;
+      S.mr.list = (list || []).filter(function (x) { return !!kid(x.player_id); }).sort(function (a, b) {
+        return (kidGroup(a.player_id).sort - kidGroup(b.player_id).sort) || kid(a.player_id).name.localeCompare(kid(b.player_id).name, "is");
+      });
+    }).catch(function () { S.mr.err = true; });
+  }
+  function reportPanel() {
+    var m = mrMonth(), opts = "", list = S.mr.list || [], mn = L.monthName(m), dis = S.mr.busy ? ' disabled' : '';
+    for (var i = 1; i <= 6; i++) { var o = L.addMonths(L.thisMonth(), -i); opts += '<option value="' + o + '"' + (o === m ? ' selected' : '') + '>' + esc(L.Report.monthYear(o)) + '</option>'; }
+    var drafts = list.filter(function (x) { return x.status === "drog"; }).length, locked = list.length - drafts, W = wide();
+    var txt = S.mr.err ? 'Ekki tókst að sækja skýrslurnar. Endurhlaðið síðuna.'
+      : !list.length ? 'Engin skýrsla fyrir ' + mn + '. Skráðu einkunnir og mánaðarmat fyrst og búðu svo til skýrslurnar.'
+      : drafts ? plural(drafts, 'skýrsla', 'skýrslur') + ' í drögum' + (locked ? ', ' + locked + (locked === 1 ? ' læst' : ' læstar') : '') + '. Lestu yfir og læstu svo. Foreldrar sjá ekki drög.'
+      : (locked === 1 ? 'Skýrslan er læst' : 'Allar ' + locked + ' skýrslurnar eru læstar') + ' og foreldrar geta lesið ' + (locked === 1 ? 'hana.' : 'þær.');
+    var max = W ? 12 : 4, show = S.mr.more ? list : list.slice(0, max);
+    return '<section class="p c-mr" aria-labelledby="mr-h"><div class="c-aw-h"><h2 class="c-h2" id="mr-h">Mánaðarskýrslur</h2>' +
+        '<label class="c-mr-m"><span class="sr">Mánuður</span><select class="inp" data-mrmonth="1"' + dis + '>' + opts + '</select></label></div>' +
+      '<p class="c-aw-x" role="status">' + esc(txt) + '</p>' +
+      (S.mr.err ? '' : '<div class="c-mr-b"><button type="button" class="' + (drafts ? 'b2' : 'b1') + '" data-mrbuild="1"' + dis + '>' + (list.length ? 'Uppfæra skýrslur' : 'Búa til skýrslur') + '</button>' +
+        (drafts ? '<button type="button" class="b1" data-mrlock="1"' + dis + '>' + ic("ok", 22, 2.4) + 'Læsa ' + esc(mn) + ' (' + drafts + ')</button>' : '') + '</div>') +
+      (show.length ? '<ul>' + show.map(function (x) {
+        return '<li><button type="button" class="c-mrr" data-mrsee="' + esc(x.id) + '"><b>' + esc(kid(x.player_id).name) + '</b><span>' + esc(kidGroup(x.player_id).name) + '</span><span>' + (x.status === "fryst" ? 'Læst' : 'Drög') + '</span></button></li>';
+      }).join("") + '</ul>' : '') +
+      (list.length > max ? '<button type="button" class="b2 c-aw-more" data-mrmore="1" aria-expanded="' + S.mr.more + '">' + (S.mr.more ? 'Sýna færri' : 'Sýna allar (' + list.length + ')') + '</button>' : '') + '</section>';
+  }
+  // Eftir aðgerð: listinn sóttur aftur og fókus settur á hnappinn ef hann er enn til
+  function mrDone(msg, sel) {
+    return loadReports().then(function () {
+      S.mr.busy = false; if (S.tab !== "idkendur" || !S.cards) return;
+      render(); if (msg) L.toast(msg);
+      var f = sel && app.querySelector(sel); if (f) f.focus({ preventScroll: true });
+    });
+  }
+  function mrFail(e) { S.mr.busy = false; if (S.tab === "idkendur" && S.cards) render(); L.toast(errMsg(e, "Ekki tókst að vista."), true); }
+  function kid(pid) { return S.everyone.filter(function (p) { return p.id === pid; })[0]; }
+  function kidGroup(pid) { var p = kid(pid); return S.groups.filter(function (g) { return p && g.id === p.group_id; })[0] || { name: "", sport: "fotbolti" }; }
+  function awSort(a, b) {
+    var ga = kidGroup(a.player_id), gb = kidGroup(b.player_id);
+    return (ga.sort - gb.sort) || kid(a.player_id).name.localeCompare(kid(b.player_id).name, "is") || (a.tier === "silfur" ? -1 : 1);
+  }
+  // Bíður afhendingar: aðeins virkir iðkendur með Level
+  function awWaiting() { return (S.aw || []).filter(function (a) { var p = kid(a.player_id); return !a.handed_at && p.active && hasLv(p); }).sort(awSort); }
+  function awRow(a) {
+    var p = kid(a.player_id), id = esc(a.id), label = L.CARD_TIERS[a.tier].label, now = S.awCards[a.player_id];
+    var low = !a.handed_at && L.belowAward(a, now), dis = S.awBusy ? ' disabled' : '';
+    return '<li class="c-awr"><span class="c-awt c-num t-' + esc(a.tier) + '" aria-hidden="true">' + esc(a.card && a.card.ovr) + '</span>' +
+      '<div class="c-awi"><b>' + esc(p.name) + '</b><span>' + esc(kidGroup(p.id).name) + ', ' + esc(label.toLowerCase()) + '</span>' +
+        '<span>' + (a.handed_at ? 'Afhent ' + esc(dateHead(a.handed_at.slice(0, 10))) + (a.handed_name ? ', ' + esc(a.handed_name) : '') : 'Náð ' + esc(dateHead(a.reached_on))) + '</span>' +
+        (low ? '<span>Spjaldið er núna ' + esc(now.ovr) + '. Var einkunnin röng? Þá má taka það af listanum.</span>' : '') + '</div>' +
+      '<div class="c-awb"><button type="button" class="b2" data-awprint="' + id + '" aria-label="Prenta ' + esc(label.toLowerCase() + ", " + p.name) + '">' + ic("print", 20, 2.3) + 'Prenta</button>' +
+        '<button type="button" class="b2" data-awset="' + id + '" data-to="' + (a.handed_at ? 0 : 1) + '" aria-label="' + (a.handed_at ? 'Afturkalla afhendingu, ' : 'Merkja afhent, ') + esc(p.name) + '"' + dis + '>' +
+          (a.handed_at ? ic("undo", 20, 2.3) + 'Afturkalla' : ic("ok", 20, 2.6) + 'Afhent') + '</button>' +
+        (low ? '<button type="button" class="b2" data-awrm="' + id + '"' + dis + '>Taka af lista</button>' : '') + '</div></li>';
+  }
+  function awardPanel() {
+    var top = '<section class="p c-aw" aria-labelledby="aw-h"><div class="c-aw-h"><h2 class="c-h2" id="aw-h">Spjöld til að afhenda</h2>';
+    if (S.awErr || !S.aw) return top + '</div><p class="c-aw-x">Ekki tókst að sækja spjöldin. Endurhlaðið síðuna.</p></section>';
+    var wait = awWaiting(), just = S.aw.filter(function (a) { return a.handed_at && S.awJust[a.id]; }), old = S.aw.filter(function (a) { return a.handed_at && !S.awJust[a.id]; }).sort(awSort);
+    var rows = wait.concat(just).sort(awSort);
+    return top + (wait.length > 1 ? '<button type="button" class="b2" data-awprint="allt">' + ic("print", 20, 2.3) + 'Prenta öll (' + wait.length + ')</button>' : '') + '</div>' +
+      '<p class="c-aw-x">' + (wait.length ? 'Barnið fær prentað spjald þegar það nær silfri og gulli í fyrsta sinn.' : 'Engin spjöld bíða núna. Þau birtast hér þegar barn nær silfri eða gulli í fyrsta sinn.') + '</p>' +
+      (rows.length ? '<ul>' + rows.map(awRow).join("") + '</ul>' : '') +
+      (old.length ? '<button type="button" class="b2 c-aw-more" data-awmore="1" aria-expanded="' + S.awMore + '">' + (S.awMore ? 'Fela afhent spjöld' : 'Sýna afhent spjöld (' + old.length + ')') + '</button>' +
+        (S.awMore ? '<ul>' + old.map(awRow).join("") + '</ul>' : '') : '') + '</section>';
+  }
+  // Spjöldin opnuð í forskoðun: tölurnar eru frá deginum sem áfanganum var náð, myndin og prófíllinn eins og þau eru núna
+  function printAwards(list, b) {
+    var ids = list.map(function (a) { return a.player_id; });
+    b.disabled = true;
+    api.listProfiles(ids).then(function (profs) {
+      var pr = {}, miss = 0; (profs || []).forEach(function (x) { pr[x.player_id] = x; });
+      return Promise.all(list.map(function (a) {
+        var x = pr[a.player_id] || {}, c = a.card || {};
+        var o = { tier: a.tier, name: nameOf(a.player_id), sport: kidGroup(a.player_id).sport, position: x.position, number: x.shirt_number,
+          ovr: c.ovr, stats: c.stats, date: fullDay(a.reached_on), photo: "", cut: /\.png$/i.test(x.photo_path || "") };
+        return x.photo_path ? api.photoUrl(x.photo_path).then(function (u) { o.photo = u || ""; return o; }, function () { miss++; return o; }) : o;
+      })).then(function (cards) {
+        b.disabled = false; L.CardPrint.open(cards, b);
+        if (miss) L.toast("Ekki tókst að sækja " + (miss === 1 ? "eina mynd" : miss + " myndir") + ". Merki Snerpu kemur í staðinn.", true);
+      });
+    }).catch(function () { b.disabled = false; L.toast("Ekki tókst að sækja spjöldin.", true); });
+  }
+  function awById(id) { return (S.aw || []).filter(function (a) { return a.id === id; })[0]; }
+  // Einhver annar breytti listanum á meðan: sækja hann aftur
+  function awFail(e) {
+    S.awBusy = false; L.toast(e && e.message === "horfid" ? "Þetta spjald er ekki lengur á listanum." : "Ekki tókst að vista.", true);
+    loadAwards().then(function () { if (S.tab === "idkendur" && S.cards) render(); });
   }
   function loadHist(pid) {
     Promise.all([api.listMatches([pid]), api.listTournaments([pid])]).then(function (r) {
@@ -926,17 +1334,80 @@
     var e = S.edit[p.id] || {}, pid = esc(p.id), pr = S.profiles[p.id] || {};
     var nm = e.name !== undefined ? e.name : p.name, em = e.emails !== undefined ? e.emails : (p.parent_emails || []).join(", ");
     var prof = [pr.club, cap(pr.position), (pr.shirt_number || pr.shirt_number === 0) ? "#" + pr.shirt_number : ""].filter(Boolean).join(", ");
-    return '<section class="p c-addp c-editp inn" aria-labelledby="ep-h"><div class="c-panel-head c-lg"><h2 class="c-h2" id="ep-h">' + esc(p.name) + '</h2></div>' +
+    return '<section class="p c-addp c-editp inn" data-pid="' + pid + '" aria-labelledby="ep-h"><div class="c-panel-head c-lg"><h2 class="c-h2" id="ep-h">' + esc(p.name) + '</h2></div>' +
       '<label class="c-lbl">Nafn<input class="inp" type="text" maxlength="80" data-ename="' + pid + '" value="' + esc(nm) + '"></label>' +
       '<label class="c-lbl">Netföng foreldra<input class="inp" type="text" inputmode="email" autocomplete="off" data-eemails="' + pid + '" placeholder="foreldri@gmail.com" value="' + esc(em) + '">' +
         '<span class="c-hint">Fleiri en eitt? Aðskildu með kommu.</span></label>' +
       ((prof || pr.dream) ? '<p class="c-prof">' + esc(prof) + (pr.dream ? (prof ? '. ' : '') + 'Draumurinn: ' + esc(pr.dream) : '') + '</p>' : '') +
       '<p class="c-prof" style="color:#fff;font-weight:700">' + (L.socialAllowed(S.pcons, p.id) ? 'Má birta' : 'Má ekki birta') + (p.active ? '' : ', ekki í hóp') + '</p>' +
+      lvPanel(p) + invPanel(p) +
       '<h3 class="c-h3">Leikir og mót</h3>' + histHtml(p.id) +
       '<div class="c-btns"><button type="button" class="b1" data-psave="' + pid + '">' + ic("ok", 22, 2.4) + 'Vista</button>' +
         '<div class="c-btns-2"><button type="button" class="b2" data-pactive="' + pid + '" data-to="' + (p.active ? 0 : 1) + '">' + (p.active ? 'Taka úr hóp' : 'Setja aftur í hóp') + '</button>' +
         '<a class="b2" href="/level/?barn=' + encodeURIComponent(p.id) + '">Opna prófíl</a></div>' +
         '<button type="button" class="b2" data-pclose="1">Loka</button></div></section>';
+  }
+  /* Level hjá einu barni: prufumánuður (einu sinni), greitt til dags, eða taka af.
+     Greiðslan sjálf fer fram í Abler; hér er aðeins merkt hvað hefur verið greitt.
+     Í eigin kassa, því hnapparnir vista strax en Vista neðst á aðeins við nafn og netföng.
+     Aldrei fleiri en tveir hnappar: prufumánuður sést aðeins meðan hann er í boði. */
+  function lvPanel(p) {
+    var l = lvOf(p), pid = esc(p.id), dv = S.lvDate[p.id] || (l.on && !l.trial ? l.until : L.seasonEnd(LV_TODAY));
+    return '<div class="c-lvbox"><h3 class="c-h3">Level ' + lvBadge(p) + '</h3><p class="c-lvstate">' + esc(lvText(p)) + '.</p>' +
+      '<div class="c-lvctl">' +
+        '<label class="c-lbl c-lvdate">Greitt til<input class="inp" type="date" data-lvdate="' + pid + '" min="' + esc(LV_TODAY) + '" value="' + esc(dv) + '"></label>' +
+        '<button type="button" class="b2" data-lvset="greitt" data-lvp="' + pid + '">' + ic("ok", 20, 2.6) + 'Merkja greitt</button>' +
+        (l.used || l.on ? '' : '<button type="button" class="b2" data-lvset="prufa" data-lvp="' + pid + '">Prufumánuður</button>') +
+        (l.on ? '<button type="button" class="b2" data-lvset="af" data-lvp="' + pid + '">Taka af Level</button>' : '') +
+      '</div>' +
+      '<p class="c-hint">Breytingar á Level vistast strax.' + (l.used && !l.on ? ' Prufumánuðurinn hefur verið notaður.' : '') + '</p></div>';
+  }
+  // Fjölskyldan hefur ekki klárað prófílinn í appinu (aðeins börn í hóp með Level)
+  function setupLeft(p) { return p.active && hasLv(p) && !L.setupDone(S.profiles[p.id]); }
+  /* Boð til foreldra: texti sem þjálfari afritar og sendir sjálfur. Appið sendir ekkert.
+     Aðeins eitt netfang í hverju boði, svo foreldrar sjái ekki netfang hvor annars. */
+  function invText(p, email) {
+    return p.name + " er með Snerpa Level. Þar sjáið þið spjaldið, einkunnir frá þjálfara, markmið og æfingar til að gera heima.\n\n" +
+      "Svona byrjið þið:\n1. Opnið snerpathjalfun.is/level\n2. Skráið ykkur inn með netfanginu " + email + "\n3. Búið til spjaldið saman. Það tekur nokkrar mínútur.\n\nKveðja, þjálfarar Snerpu";
+  }
+  function invPanel(p) {
+    if (!p.active || !hasLv(p)) return '';
+    var em = p.parent_emails || [], to = em.indexOf(S.inv[p.id]) >= 0 ? S.inv[p.id] : em[0], pid = esc(p.id);
+    return '<div class="c-lvbox c-inv"><h3 class="c-h3">Boð til foreldra</h3>' +
+      '<p class="c-lvstate">' + (setupLeft(p) ? 'Fjölskyldan á eftir að klára prófílinn.' : 'Fjölskyldan er búin með prófílinn.') + '</p>' +
+      (!to ? '<p class="c-hint">Skráðu netfang foreldris fyrst.</p>'
+        : (em.length > 1 ? '<div class="c-inv-to" role="group" aria-label="Boðið er fyrir">' + em.map(function (e) {
+            return '<button type="button" class="b2" data-invto="' + esc(e) + '" data-invp="' + pid + '" aria-pressed="' + (e === to) + '">' + esc(e) + '</button>'; }).join("") + '</div>' : '') +
+          '<textarea class="inp" id="inv-t" rows="8" readonly aria-label="Texti boðsins">' + esc(invText(p, to)) + '</textarea>' +
+          '<button type="button" class="b2" data-invc="1">Afrita texta</button>' +
+          '<p class="c-hint">Þú sendir boðið. Appið sendir ekkert.</p>') + '</div>';
+  }
+  function copyText(t, b) {
+    if (!t) return;
+    function done() { b.textContent = "Afritað"; L.toast("Textinn er afritaður."); setTimeout(function () { if (b.isConnected) b.textContent = "Afrita texta"; }, 2500); }
+    function old() {
+      t.focus({ preventScroll: true }); t.select(); t.setSelectionRange(0, t.value.length);
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      if (ok) { b.focus({ preventScroll: true }); done(); } else L.toast("Textinn er valinn. Afritaðu hann þaðan.", true);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(done, old); else old();
+  }
+  /* Yfirlit fyrir eiganda og þjálfara: hve margir eru með Level, hve margir á prufumánuði og hverjir renna út á næstu 14 dögum.
+     Nær yfir alla hópa (aðeins virka iðkendur). */
+  function lvOverview() {
+    var act = S.everyone.filter(function (p) { return p.active; }), on = act.filter(hasLv);
+    var trial = on.filter(function (p) { return lvOf(p).trial; }).length, soon = L.addDays(LV_TODAY, 14);
+    var exp = on.filter(function (p) { return lvOf(p).until <= soon; }).sort(function (a, b) { return lvOf(a).until < lvOf(b).until ? -1 : 1; });
+    var gname = function (gid) { var g = S.groups.filter(function (x) { return x.id === gid; })[0]; return g ? g.name : ""; };
+    return '<section class="p c-lvsum" aria-labelledby="lvs-h"><h2 class="c-h2" id="lvs-h">Level í öllum hópum</h2>' +
+      '<div class="c-lvnums"><span><b class="c-num">' + on.length + '</b> af ' + act.length + ' með Level</span>' +
+        '<span><b class="c-num">' + trial + '</b> á prufumánuði</span><span><b class="c-num">' + exp.length + '</b> renna út á 14 dögum</span></div>' +
+      (exp.length ? '<ul class="c-lvexp">' + exp.map(function (p) {
+        var l = lvOf(p);
+        return '<li><button type="button" class="c-lvjump" data-lvgo="' + esc(p.id) + '" data-lvg="' + esc(p.group_id) + '"><b>' + esc(p.name) + '</b><span>' + esc(gname(p.group_id)) + '</span>' +
+          '<span>' + (l.trial ? 'Prufa til ' : 'Til ') + esc(dateHead(l.until)) + (l.days === 0 ? ', í dag' : l.days === 1 ? ', á morgun' : ', eftir ' + l.days + ' daga') + '</span></button></li>';
+      }).join("") + '</ul>' : '<p class="c-muted" style="margin:12px 0 0;font-size:15px">Enginn rennur út á næstu 14 dögum.</p>') +
+      '</section>';
   }
   function addPanel(style) {
     return '<section class="p c-addp" aria-labelledby="np-h"' + (style || '') + '><div class="c-panel-head c-lg"><h2 class="c-h2" id="np-h">Nýr iðkandi</h2></div>' +
@@ -945,24 +1416,42 @@
         '<span class="c-hint">Fleiri en eitt? Aðskildu með kommu.</span></label>' +
       '<button type="button" class="b1" data-addp="1" style="width:100%;min-height:56px;margin-top:18px">' + ic("plus", 22, 2.4) + 'Bæta við</button></section>';
   }
+  /* Spjöld, skýrslur og Level yfir alla hópa: ein lína hvert efst á síðunni, svo iðkendurnir sjálfir séu alltaf ofarlega. Eitt opið í einu. */
+  function admHtml() {
+    var m = L.monthName(mrMonth()), list = S.mr.list || [], drafts = list.filter(function (x) { return x.status === "drog"; }).length, wait = awWaiting().length;
+    var act = S.everyone.filter(function (p) { return p.active; }), on = act.filter(hasLv), soon = L.addDays(LV_TODAY, 14), exp = on.filter(function (p) { return lvOf(p).until <= soon; }).length;
+    var rows = [
+      ["aw", "Spjöld til að afhenda", S.awErr || !S.aw ? "Náðist ekki" : wait ? wait + (wait === 1 ? " bíður" : " bíða") : "Ekkert bíður"],
+      ["mr", "Mánaðarskýrslur", S.mr.err ? "Náðist ekki" : cap(m) + ": " + (!list.length ? "ekki tilbúnar" : drafts ? drafts + " í drögum" : "læstar")],
+      ["lv", "Level í öllum hópum", on.length + " með Level" + (exp ? ", " + exp + (exp === 1 ? " rennur út" : " renna út") : "")]
+    ];
+    return '<div class="c-adm">' + rows.map(function (r) {
+      return '<button type="button" class="b2" data-adm="' + r[0] + '" aria-expanded="' + (S.adm === r[0]) + '"><b>' + r[1] + '</b><span>' + esc(r[2]) + '</span></button>';
+    }).join("") + '</div>' + (S.adm === "aw" ? awardPanel() : S.adm === "mr" ? reportPanel() : S.adm === "lv" ? lvOverview() : '');
+  }
   function renderRoster() {
     if (!S.cards) return loadCards();
+    // Valið úr Level yfirlitinu í öðrum hóp: opna barnið þegar hópurinn er kominn
+    if (S.lvGo && S.allPlayers.some(function (p) { return p.id === S.lvGo; })) { S.psel = S.lvGo; if (!S.hist[S.psel]) loadHist(S.psel); }
+    S.lvGo = null;
     var W = wide(), skills = L.SKILLS[sportOf()], mn = L.monthName(month());
     var list = S.allPlayers.slice().sort(function (a, b) { return (b.active - a.active) || a.name.localeCompare(b.name, "is"); });
     if (S.psel && !list.some(function (p) { return p.id === S.psel; })) S.psel = null;
     var cards = list.map(function (p) {
-      var c = S.cards[p.id] || {}, ovr = c.ovr === null || c.ovr === undefined ? null : c.ovr, tier = c.tier || "", off = !p.active, line;
+      var c = S.cards[p.id] || {}, lvOn = hasLv(p), ovr = !lvOn || c.ovr === null || c.ovr === undefined ? null : c.ovr, tier = lvOn ? c.tier || "" : "", off = !p.active, line;
       if (off) line = "Ekki í hóp";
+      else if (!lvOn) line = "Ekki með Level, aðeins mæting";
       else if (ovr === null) line = "Bíður fyrstu einkunnar";
       else if (W) line = profBits(p.id) || (L.CARD_TIERS[tier] ? L.CARD_TIERS[tier].short : "");
       else { var pos = (S.profiles[p.id] || {}).position; line = (L.CARD_TIERS[tier] ? L.CARD_TIERS[tier].short : "") + (pos ? ", " + String(pos).toLowerCase() : ""); }
       // Einkunn mánaðarins (sami mánuður og valin æfing í Mætingu)
-      var rate = off || !S.players.some(function (x) { return x.id === p.id; }) ? '' : ratedSaved(p.id, skills)
+      var rate = off || !lvOn || !S.players.some(function (x) { return x.id === p.id; }) ? '' : ratedSaved(p.id, skills)
         ? chip("ok", "ok", cap(mn) + ": einkunn komin") : chip("todo", "alert", cap(mn) + ": vantar einkunn");
+      var left = setupLeft(p) ? chip("unk", "dot", "Prófíll ókláraður") : '';
       return '<button type="button" class="p c-pcard" data-pcard="' + esc(p.id) + '" aria-expanded="' + (S.psel === p.id) + '">' +
-        '<span class="c-tile ' + esc(off ? "" : tier) + (off ? ' off' : '') + '" aria-hidden="true"><b class="c-num">' + (ovr === null ? '?' : ovr) + '</b></span>' +
-        '<span class="c-pinfo"><b>' + esc(p.name) + '<span class="sr">, spjald ' + (ovr === null ? 'vantar' : ovr) + '</span></b><span class="c-pline">' + esc(line) + '</span>' +
-        (rate ? '<span class="c-stbox">' + rate + '</span>' : '') +
+        '<span class="c-tile ' + esc(off ? "" : tier) + (off ? ' off' : '') + (lvOn ? '' : ' nolv') + '" aria-hidden="true"><b class="c-num">' + (!lvOn ? '' : ovr === null ? '?' : ovr) + '</b></span>' +
+        '<span class="c-pinfo"><b>' + esc(p.name) + lvBadge(p) + (lvOn ? '<span class="sr">, spjald ' + (ovr === null ? 'vantar' : ovr) + '</span>' : '') + '</b><span class="c-pline">' + esc(line) + '</span>' +
+        (rate || left ? '<span class="c-stbox">' + rate + left + '</span>' : '') +
         (W ? '<span class="c-pmail">' + esc((p.parent_emails || []).join(", ") || "Ekkert netfang") + '</span><span class="c-pok">' + (L.socialAllowed(S.pcons, p.id) ? 'Má birta' : 'Má ekki birta') + '</span>' : '') +
         '</span></button>';
     });
@@ -972,12 +1461,15 @@
       cards.splice(at + 1, 0, editPanel(sel));
     }
     var empty = !list.length ? '<section class="p c-empty"><p>Engir iðkendur í þessum hóp ennþá.</p></section>' : '';
-    var h = '<div class="inn">' + head("Iðkendur") + (S.groups.length > 1 ? '<div style="margin-bottom:16px">' + groupsHtml() + '</div>' : '') +
+    var h = '<div class="inn">' + head("Iðkendur") + admHtml() + (S.groups.length > 1 ? '<div style="margin-bottom:16px">' + groupsHtml() + '</div>' : '') +
       '<div class="c-two c-narrow">' + (empty || '<div class="c-cards">' + cards.join("") + '</div>') +
       (W ? (sel ? editPanel(sel) : addPanel()) : '') + '</div>' +
       (W ? '' : addPanel(' style="margin-top:12px"')) +
       '<a class="b2 c-signout-m" href="/">' + ic("heim", 22, 2.3) + 'Aftur á snerpathjalfun.is</a>' + '<button type="button" class="b2 c-signout-m" data-signout="1">' + ic("out", 22, 2.3) + 'Skrá út</button></div>';
+    // Spjald iðkandans er með eigin skrun í tveimur dálkum: staðan helst á meðan sama spjald er opið
+    var ep = app.querySelector(".c-editp"), eTop = ep && ep.dataset.pid === S.psel ? ep.scrollTop : 0;
     app.innerHTML = h;
+    if (eTop && (ep = app.querySelector(".c-editp"))) ep.scrollTop = eTop;
   }
 
   /* ----- Veggurinn ----- */
@@ -1012,6 +1504,7 @@
     }).map(function (pid) { return { player_id: pid, present: S.d.att[pid] }; });
     var skills = L.SKILLS[g.sport], ratingRows = [];
     Object.keys(S.d.ratings).forEach(function (pid) {
+      if (!lvId(pid)) return; // einkunnir aðeins fyrir börn með Level
       var r = S.d.ratings[pid];
       Object.keys(r).forEach(function (sk) { if (skills.indexOf(sk) >= 0) ratingRows.push({ player_id: pid, month: month(), skill: sk, value: r[sk] }); });
     });
@@ -1021,18 +1514,18 @@
     // Fjarverandi iðkandi fær engin tags, aðeins eigin orð.
     var noteRows = [], noteDel = [];
     S.players.forEach(function (p) {
-      var k = p.id; if (!noteChanged(k)) return;
+      var k = p.id; if (!hasLv(p) || !noteChanged(k)) return;
       var o = origNote(k), body = noteBody(p), tags = absent(k) ? [] : L.cleanTags(g.sport, tagsOf(k)), words = String(wordsOf(k) || "").trim().slice(0, 300);
       if (!body) { if (o) noteDel.push(o.id); return; }
       if (o && o.body === body && sameTags(o.tags || [], tags) && origWords(k) === words) return;
       var id = o ? o.id : (S.d.noteId[k] = S.d.noteId[k] || L.newId());
       noteRows.push({ id: id, player_id: k, body: body, author: author, tags: tags, words: words, session_date: S.date });
     });
-    var goalRows = Object.keys(S.d.goal).filter(function (k) { return S.d.goal[k] && S.d.goal[k].trim(); }).map(function (k) {
+    var goalRows = Object.keys(S.d.goal).filter(function (k) { return lvId(k) && S.d.goal[k] && S.d.goal[k].trim(); }).map(function (k) {
       S.d.goalId[k] = S.d.goalId[k] || L.newId();
       return { id: S.d.goalId[k], player_id: k, body: S.d.goal[k].trim().slice(0, 300) };
     });
-    var asmRows = Object.keys(S.d.asm || {}).map(function (pid) {
+    var asmRows = Object.keys(S.d.asm || {}).filter(lvId).map(function (pid) {
       var a = asmOf(pid);
       return { player_id: pid, month: month(), strengths: a.strengths.trim().slice(0, 1000), next_steps: a.next_steps.trim().slice(0, 1000), author: author };
     });
@@ -1146,6 +1639,10 @@
       return;
     }
     /* Staðfesta */
+    if (d.lnk) { if (S.rv) lnkAct(b, d); return; }
+    if (d.invc) { copyText(document.getElementById("inv-t"), b); return; }
+    if (d.invto) { S.inv[d.invp] = d.invto; render(); var iv = app.querySelector('[data-invto="' + d.invto + '"]'); if (iv) iv.focus({ preventScroll: true }); return; }
+    if (S.rv && chHandle(b, d)) return;
     if (d.qok) {
       var k = d.k, id = d.id, ok = d.qok === "1", qk = k + ":" + id;
       var q = S.rv.queue.filter(function (x) { return x.kind === k && x.id === id; })[0]; if (!q) return;
@@ -1232,8 +1729,14 @@
       return;
     }
     /* Æfingar */
-    if (d.dsport) { if (d.dsport !== dsport()) { S.dsport = d.dsport; S.drills = null; S.dform.skill = null; loadDrills(); } return; }
+    if (d.dsport) { if (d.dsport !== dsport()) { S.dsport = d.dsport; S.dfil = ""; S.dq = ""; S.dmax = 20; S.drills = null; S.dform.skill = null; loadDrills(); } return; }
     if (d.dskill) { S.dform.skill = d.dskill; render(); return; }
+    if (d.dfil !== undefined) { S.dfil = d.dfil; S.dmax = 20; render(); return; }
+    if (d.dmore) {
+      var dfrom = S.dmax; S.dmax += 20; render();
+      var dn = app.querySelectorAll(".c-drill .sk")[dfrom]; if (dn) dn.focus({ preventScroll: true });
+      return;
+    }
     if (d.dadd) { addDrill(); return; }
     if (d.ddel) {
       var dr = (S.drills || []).filter(function (x) { return x.id === d.ddel; })[0]; if (!dr) return;
@@ -1253,6 +1756,88 @@
       if (S.psel && !wide()) { var ep = app.querySelector(".c-editp"); if (ep && ep.scrollIntoView) ep.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
       return;
     }
+    if (d.adm) { S.adm = S.adm === d.adm ? null : d.adm; render(); return; }
+    /* Mánaðarskýrslur */
+    if (d.mrmore) { S.mr.more = !S.mr.more; render(); return; }
+    if (d.mrsee) {
+      var mi = (S.mr.list || []).map(function (x) { return x.id; }).indexOf(d.mrsee);
+      L.Report.open(S.mr.list, mi, { from: b, reopen: function (row) { return api.reopenReport(row.id); }, done: function () {
+        if (S.tab !== "idkendur" || !S.cards) return;
+        render(); var mb = app.querySelector('[data-mrsee="' + d.mrsee + '"]'); if (mb) mb.focus({ preventScroll: true });
+      } });
+      return;
+    }
+    if (d.mrbuild) {
+      if (S.mr.busy) return;
+      // Óvistaðar einkunnir eða mánaðarmat færu ekki með í skýrsluna
+      if (dirty()) { L.toast("Vistaðu æfinguna í Mætingu fyrst, annars vantar það í skýrsluna.", true); return; }
+      S.mr.busy = true; render();
+      api.buildReports(mrMonth()).then(function (n) {
+        return mrDone(n.made ? plural(n.made, "skýrsla tilbúin", "skýrslur tilbúnar") + " til yfirlestrar." + (n.empty ? " Ekkert skráð hjá " + n.empty + "." : "")
+          : n.locked ? "Allar skýrslur mánaðarins eru þegar læstar." : "Ekkert er skráð hjá börnum með Level í þessum mánuði.", n.made ? "[data-mrlock]" : "[data-mrbuild]");
+      }).catch(mrFail);
+      return;
+    }
+    if (d.mrlock) {
+      if (S.mr.busy) return;
+      if (!confirm("Læsa skýrslum fyrir " + L.monthName(mrMonth()) + "? Foreldrar geta lesið þær strax og seinni breytingar fara ekki í þær.")) return;
+      S.mr.busy = true; render();
+      api.lockReports(mrMonth()).then(function (n) { return mrDone(plural(n, "skýrsla læst", "skýrslur læstar") + ". Foreldrar geta lesið þær núna.", "[data-mrbuild]"); }).catch(mrFail);
+      return;
+    }
+    /* Spjöld til að afhenda */
+    if (d.awprint) {
+      var pl2 = d.awprint === "allt" ? awWaiting() : [awById(d.awprint)].filter(Boolean);
+      if (pl2.length) printAwards(pl2, b);
+      return;
+    }
+    if (d.awmore) { S.awMore = !S.awMore; render(); return; }
+    if (d.awset) {
+      if (S.awBusy) return;
+      var aw = awById(d.awset), give = d.to === "1"; if (!aw) return;
+      S.awBusy = true; b.disabled = true;
+      api.setCardHanded(aw.id, give).then(function (row) {
+        S.awBusy = false; Object.keys(row).forEach(function (k2) { aw[k2] = row[k2]; }); S.awJust[aw.id] = true;
+        if (S.tab !== "idkendur" || !S.cards) return;
+        render(); L.toast(give ? "Afhent: " + nameOf(aw.player_id) + "." : "Bíður aftur afhendingar: " + nameOf(aw.player_id) + ".");
+        var ab = app.querySelector('[data-awset="' + aw.id + '"]'); if (ab) ab.focus({ preventScroll: true });
+      }).catch(awFail);
+      return;
+    }
+    if (d.awrm) {
+      if (S.awBusy) return;
+      var ar = awById(d.awrm); if (!ar) return;
+      if (!confirm("Taka spjaldið af listanum? " + nameOf(ar.player_id) + " fær það aftur þegar áfanganum er náð.")) return;
+      S.awBusy = true; b.disabled = true;
+      api.removeCard(ar.id).then(function () {
+        S.awBusy = false; S.aw = S.aw.filter(function (x) { return x.id !== ar.id; });
+        if (S.tab === "idkendur" && S.cards) render(); L.toast("Tekið af listanum.");
+      }).catch(awFail);
+      return;
+    }
+    /* Level */
+    if (d.lvset) {
+      var lp = S.allPlayers.filter(function (x) { return x.id === d.lvp; })[0]; if (!lp) return;
+      var lvDateEl = app.querySelector('[data-lvdate="' + d.lvp + '"]');
+      var until = S.lvDate[lp.id] || (lvDateEl ? lvDateEl.value : "");
+      if (d.lvset === "greitt" && (!/^\d{4}-\d{2}-\d{2}$/.test(until) || until < LV_TODAY)) { L.toast("Veldu dag í dag eða seinna.", true); return; }
+      if (d.lvset === "af" && !confirm("Taka Level af " + lp.name + "? Mætingin er áfram skráð.")) return;
+      var patch = L.levelPatch(d.lvset, until, LV_TODAY); if (!patch) return;
+      b.disabled = true;
+      api.updatePlayer(lp.id, patch).then(function () {
+        delete S.lvDate[lp.id];
+        L.toast(d.lvset === "af" ? "Level tekið af " + lp.name + "." : d.lvset === "prufa" ? "Prufumánuður til " + fullDay(patch.level_until) + "." : "Level greitt til " + fullDay(patch.level_until) + ".");
+        S.cards = null; return reloadGroup();
+      }).catch(function () { b.disabled = false; L.toast("Ekki tókst að vista.", true); });
+      return;
+    }
+    // Yfirlitið: opna barn sem rennur út (skipt um hóp ef þarf)
+    if (d.lvgo) {
+      if (d.lvg !== S.gid) { S.lvGo = d.lvgo; switchTo(d.lvg, null); return; }
+      S.psel = d.lvgo; if (!S.hist[S.psel]) loadHist(S.psel); render();
+      var lc = app.querySelector('[data-pcard="' + d.lvgo + '"]'); if (lc && lc.scrollIntoView) lc.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
     if (d.pclose) { var was = S.psel; S.psel = null; render(); var cb = app.querySelector('[data-pcard="' + was + '"]'); if (cb) cb.focus({ preventScroll: true }); return; }
     if (d.psave) {
       var pid = d.psave, ed = S.edit[pid] || {}, pl = S.allPlayers.filter(function (x) { return x.id === pid; })[0]; if (!pl) return;
@@ -1262,7 +1847,7 @@
       if (em.bad.length) { L.toast("Ógilt netfang: " + em.bad[0], true); return; }
       b.disabled = true;
       api.updatePlayer(pid, { name: name.slice(0, 80), parent_emails: em.ok }).then(function () {
-        delete S.edit[pid]; L.toast("Vistað."); return reloadGroup();
+        delete S.edit[pid]; L.toast(S.lvDate[pid] ? "Vistað. Level er óbreytt: ýttu á Merkja greitt." : "Vistað."); return reloadGroup();
       }).catch(function () { b.disabled = false; L.toast("Ekki tókst að vista.", true); });
       return;
     }
@@ -1288,6 +1873,10 @@
   }
   app.addEventListener("input", function (e) {
     var t = e.target, d = t.dataset;
+    if (d.mrmonth) {
+      S.mr.month = t.value; S.mr.more = false; S.mr.list = []; S.mr.busy = true;
+      mrDone("", "[data-mrmonth]"); return;
+    }
     if (S.d) {
       if (d.note) {
         if (t.value === origWords(d.note)) delete S.d.note[d.note]; else S.d.note[d.note] = t.value;
@@ -1302,6 +1891,12 @@
     }
     if (d.vc) S.vcomments[d.vc] = t.value;
     if (d.df) S.dform[d.df] = t.value;
+    if (d.dq) { S.dq = t.value; S.dmax = 20; app.querySelector(".c-dl").innerHTML = drillListHtml(); }
+    if (d.chf && S.ch.form) S.ch.form[d.chf] = t.value;
+    if (d.lnkname) S.lnk[d.lnkname].name = t.value;
+    if (d.lnkgid) S.lnk[d.lnkgid].gid = t.value;
+    if (d.lnkpid) { S.lnk[d.lnkpid].pid = t.value; render(); var ls = document.getElementById("lp-" + d.lnkpid); if (ls) ls.focus({ preventScroll: true }); }
+    if (d.lvdate) S.lvDate[d.lvdate] = t.value;
     if (d.ename) (S.edit[d.ename] = S.edit[d.ename] || {}).name = t.value;
     if (d.eemails) (S.edit[d.eemails] = S.edit[d.eemails] || {}).emails = t.value;
     if (d.add) S.add[d.add] = t.value;
