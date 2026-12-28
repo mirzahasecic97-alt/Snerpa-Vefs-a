@@ -1859,11 +1859,8 @@ body.lb-open .bnav, body.lb-open .c-tabbar { visibility: hidden; }
 
 /* Gula Level merkið í horninu (eins og á aðalsíðunni) */
 .lv-brand { display: inline-flex; align-items: center; gap: 12px; }
-.lv-brand-word { display: block; width: auto; height: 32px; }
-.side-logo .lv-brand-word { height: 32px; }
-@media (max-width: 799.98px), (max-width: 999.98px) and (min-height: 500.02px) { .ph-top .lv-brand-word { height: 26px; } .lv-brand { gap: 10px; } }
+@media (max-width: 799.98px), (max-width: 999.98px) and (min-height: 500.02px) { .lv-brand { gap: 10px; } }
 .solo-in .lv-brand { margin-bottom: 28px; }
-@media print { .lv-brand-word { filter: grayscale(1) brightness(0); } }
 
 /* ============================================================
    Haus Level síðunnar: eins og hausinn á snerpathjalfun.is
@@ -1882,7 +1879,7 @@ body.lb-open .bnav, body.lb-open .c-tabbar { visibility: hidden; }
    hástafirnir jafn háir og stafirnir standa á sömu línu (p í Snerpa nær niður fyrir línuna) */
 .lv-head-in { --mh: 24px; }
 .lv-head-snerpa img { display: block; height: var(--mh); width: auto; }
-.lv-head-lvl { display: block; height: calc(var(--mh) * .891); width: auto; transform: translateY(calc(var(--mh) * -.143)); }
+.lv-head-lvl { display: block; height: calc(var(--mh) * .66); width: auto; transform: translateY(calc(var(--mh) * -.02)); } /* sömu hlutföll og .lk */
 .lv-head .lv-logo { margin-left: -3px; }
 .lv-head .lv-logo { display: flex; align-items: center; gap: 0; min-height: 44px; }
 .lv-head .lv-nav { margin-left: auto; display: flex; gap: 0; font-size: 15px; }
@@ -1941,7 +1938,6 @@ body.landing .demo-bar { position: relative; top: 0; }
 .solo.of { place-items: start center; padding: 40px 20px 56px; }
 .of-in { max-width: 640px; width: 100%; }
 .of-top { margin-bottom: 28px; }
-.of-top .lv-brand-word { height: 40px; }
 .of-kids { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
 .of-kids .b2 { min-height: 44px; padding: 0 16px; font-size: 15px; }
 .of-k { margin: 0 0 8px; color: #ffff00; font-size: 15px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
@@ -1979,7 +1975,6 @@ body.landing .demo-bar { position: relative; top: 0; }
 @media (max-width: 699.98px) {
   .solo.of { padding: 24px 16px 40px; }
   .of-top { margin-bottom: 20px; }
-  .of-top .lv-brand-word { height: 32px; }
   .of-h1 { font-size: 32px; }
   .solo-in .of-lead { font-size: 16px; }
   .of-list li { padding: 14px 14px; }
@@ -2153,7 +2148,6 @@ body.mr-open { overflow: hidden; }
 @media (min-width: 700px) and (max-width: 999.98px) and (min-height: 500.02px) {
   .ap-main { padding: 0 max(28px, env(safe-area-inset-right, 0px)) 40px max(28px, env(safe-area-inset-left, 0px)); }
   body.lv.app .ph-top { margin: 14px 28px 20px; padding: 10px 10px 10px 20px; }
-  .ph-top .lv-brand-word { height: 30px; }
   body.lv.app .bnav { margin: 0 28px calc(10px + env(safe-area-inset-bottom, 0px)); padding: 6px; gap: 6px; }
   .bn { font-size: 15px; }
 }
@@ -2241,7 +2235,6 @@ html.fn-on, html.fn-on body { overflow: hidden; }
 .fn { position: fixed; left: 0; right: 0; top: 0; height: 100vh; z-index: 5; display: flex; flex-direction: column;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
 .fn-top { flex: none; display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 4px 20px; }
-.fn-top .lv-brand-word { height: 25px; }
 .fn-prog { flex: 1; display: flex; gap: 4px; }
 .fn-prog i { flex: 1; height: 6px; background: rgba(255,255,255,.18); transform: skewX(-18deg); }
 .fn-prog i.on { background: var(--silfur); }
@@ -2350,7 +2343,6 @@ html.fn-on, html.fn-on body { overflow: hidden; }
 @media (max-width: 399.98px) { .fn-chip { padding: 0 13px; } .fn-skip { padding: 0 16px; } }
 @media (max-width: 699.98px) {
   .fn[data-skref="leyfi"] .fn-stage { min-height: 110px; }
-  .fn-top .lv-brand-word { height: 21px; }
   .fn-stodur { gap: 6px; }
   .fn-stodur .fn-chip { min-height: 44px; padding: 0 11px; font-size: 15px; }
 }
@@ -2362,7 +2354,6 @@ html.fn-on, html.fn-on body { overflow: hidden; }
 /* iPad upprétt */
 @media (min-width: 700px) {
   .fn-top { padding: 8px 32px; gap: 28px; }
-  .fn-top .lv-brand-word { height: 30px; }
   .fn-kids { display: flex; }
   .fn-h { font-size: 42px; }
   .fn-t { font-size: 19px; }
@@ -2514,3 +2505,13 @@ html.fn-on, html.fn-on body { overflow: hidden; }
 @media (min-width: 1101px) and (max-width: 1300px) { html[lang="en"] .mk-pl:not(.mk-pl-t) { font-size: 84px; } html[lang="en"] .mk-t h2 { font-size: 22px; } }
 /* Tafla fyrir skjálesara: töflur virða ekki 1px breidd nema svona, annars breikkaði hún síðuna á minnstu símum */
 table.sr { table-layout: fixed; white-space: normal; }
+
+/* Merkið í appinu: Snerpa og lítið Lvl við hliðina. --lk er hæð Snerpu, Lvl stendur á sömu grunnlínu (p nær niður fyrir hana). */
+.lk { --lk: 20px; display: inline-flex; align-items: flex-end; gap: calc(var(--lk) * .4); flex: none; height: auto; }
+.lk img { display: block; width: auto; flex: none; }
+.lk .lk-s { height: var(--lk); }
+.lk .lk-l { height: calc(var(--lk) * .66); margin-bottom: calc(var(--lk) * .19); }
+.solo-in .lk, .of-top .lk { --lk: 24px; }
+@media (max-width: 699.98px) { .of-top .lk { --lk: 20px; } .fn-top .lk { --lk: 16px; } }
+@media (max-width: 430px) { .fn-top .lk { --lk: 14px; } .ph-top .lk { --lk: 18px; } }
+@media print { .lk img { filter: grayscale(1) brightness(0); } }

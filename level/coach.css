@@ -785,8 +785,6 @@ body.coach, .coach .c-app { min-height: 100dvh; }
 .coach .inn { animation-fill-mode: backwards; }
 
 /* Gula Level merkið í horninu */
-.coach .c-word { display: block; width: auto; height: 32px; }
-.coach .c-top .c-word { height: 26px; margin-right: auto; }
 .coach .c-side-logo { display: flex; align-items: center; }
 /* Level merkið fyrir miðju í hliðarvalmyndinni */
 .coach .c-side-logo { justify-content: center; padding-left: 0; padding-right: 0; }
@@ -985,7 +983,6 @@ body.pc-open { overflow: hidden; }
 /* ---------- iPad ---------- */
 @media (min-width: 700px) and (max-width: 999.98px) and (min-height: 500.02px) {
   .coach .c-top { padding-left: 28px; padding-right: 28px; }
-  .coach .c-top .c-word { height: 30px; }
   .coach .c-main { padding: 0 28px 40px; }
   .coach .c-tabbar { padding-left: 28px; padding-right: 28px; gap: 6px; }
   .coach .c-tab { font-size: 15px; }
@@ -1070,3 +1067,6 @@ html[lang="en"] .coach .c-cardm-head .c-pname .c-lv { margin-left: 0; }
 .coach .c-inv-l { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
 .coach .c-inv-l .b2 { min-height: 48px; font-size: 15px; }
 .coach .c-inv-l + textarea.inp { margin-top: 6px; }
+/* Merkið (.lk) er í level.css */
+.coach .c-top .c-word { margin-right: auto; }
+@media (max-width: 430px) { .coach .c-top .lk { --lk: 18px; } .coach .c-top-who { font-size: 13px; line-height: 1.25; } }

@@ -1,6 +1,6 @@
 /* Snerpa Level: Veggurinn. Lokuð fréttaveita fyrir fjölskyldur í Snerpu.
-   Sami kóði fyrir foreldra og þjálfara. Foreldrar senda færslur sem þjálfari samþykkir,
-   færslur þjálfara birtast strax. Engin ummæli, aðeins viðbrögð. */
+   Sami kóði fyrir foreldra og þjálfara. Allar færslur birtast strax.
+   Foreldrar geta tilkynnt færslu og þjálfari eytt henni. Engin ummæli, aðeins viðbrögð. */
 (function () {
   "use strict";
   var L = window.Level, esc = L.esc, tr = L.t, SPORT = L.SPORT_LABEL;
@@ -39,7 +39,6 @@
   function visible() {
     var c = F.ctx, list = F.posts || [];
     if (F.filter === "hopur" && c.child) return list.filter(function (p) { return p.group_id === c.child.group_id; });
-    if (F.filter === "bidur") return list.filter(function (p) { return p.status === "bidur"; });
     if (F.filter === "tilkynnt") return list.filter(function (p) { return p.reports > 0; });
     return list.filter(function (p) { return p.status !== "hafnad" || p.mine || c.staff; });
   }
@@ -60,7 +59,7 @@
           '<label><input type="radio" name="fd-aud" value="hopur"' + (F.aud !== "" ? ' checked' : '') + '> ' + te("Hópurinn: {hopur}", { hopur: SPORT[c.child.sport] + ", " + L.tx(c.child.group_name) }) + '</label>' +
           '<label><input type="radio" name="fd-aud" value=""' + (F.aud === "" ? ' checked' : '') + '> ' + te("Öll Snerpa") + '</label></fieldset>';
     return '<section class="glass card form-card feed-compose"><h3>' + te("Deila á Veggnum") + '</h3>' +
-      '<p class="sub">' + te(staff ? "Birtist strax hjá foreldrum í Snerpu." : "Þjálfari les færsluna yfir áður en hún birtist. Aðeins fjölskyldur í Snerpu sjá Vegginn.") + '</p>' +
+      '<p class="sub">' + te(staff ? "Birtist strax hjá foreldrum í Snerpu." : "Birtist strax. Aðeins fjölskyldur í Snerpu sjá Vegginn.") + '</p>' +
       '<form id="feed-form" class="fgrid" novalidate>' +
         '<div class="field full"><label for="fd-body">' + (staff ? te("Hvað er að frétta?") : te("Hvað er að frétta af {nafn}?", { nafn: c.child.first })) + '</label>' +
           '<textarea id="fd-body" rows="3" maxlength="1000" placeholder="' + te("Til dæmis: Fyrsta markið í dag!") + '">' + esc(F.draft) + '</textarea></div>' +
@@ -70,13 +69,13 @@
           (F.pics.length < L.FEED_PHOTOS ? '<label class="fd-add"><span>+ ' + te("Mynd") + '</span><input type="file" id="fd-file" accept="image/*" multiple hidden></label>' : '') + '</div></div>' +
         audOpts +
         (F.pics.length ? '<label class="field full check"><input type="checkbox" id="fd-ok"' + (F.ok ? ' checked' : '') + '> <span>' + te("Ég hef leyfi frá foreldrum allra barna sem sjást á myndunum.") + '</span></label>' : '') +
-        '<div class="full"><button type="submit" class="btn"' + (F.busy ? ' disabled' : '') + '>' + te(F.busy ? "Sendi..." : staff ? "Birta" : "Senda til samþykkis") + '</button></div>' +
+        '<div class="full"><button type="submit" class="btn"' + (F.busy ? ' disabled' : '') + '>' + te(F.busy ? "Sendi..." : "Birta") + '</button></div>' +
       '</form></section>';
   }
 
   function card(p) {
     var c = F.ctx, initial = esc(String(p.author_label || "?").trim().charAt(0).toUpperCase());
-    var chip = p.status === "bidur" ? '<span class="chip">' + te("Bíður samþykkis") + '</span>' : p.status === "hafnad" ? '<span class="chip">' + te("Ekki samþykkt") + '</span>' : '';
+    var chip = p.status === "hafnad" ? '<span class="chip">' + te("Ekki samþykkt") + '</span>' : '';
     var ph = p.photos || [];
     var html = '<article class="glass item post' + (p.reports && c.staff ? ' item-alert' : '') + '">' +
       '<div class="post-head"><div class="av' + (p.from_staff ? ' av-coach' : '') + '">' + initial + '</div><div class="post-who"><b>' + esc(who(p)) + '</b>' +
@@ -92,8 +91,6 @@
       }).join("") + '</div>';
     }
     var acts = [];
-    if (c.staff && p.status === "bidur") acts.push('<button type="button" class="btn" style="min-height:40px;padding:0 16px" data-fstatus="' + esc(p.id) + '" data-to="birt">' + te("Samþykkja") + '</button>',
-      '<button type="button" class="tool" data-fstatus="' + esc(p.id) + '" data-to="hafnad">' + te("Hafna") + '</button>');
     if (c.staff && p.reports) acts.push('<button type="button" class="tool" data-fclear="' + esc(p.id) + '">' + te("Í lagi, hunsa tilkynningu ({n})", { n: p.reports }) + '</button>');
     if (!p.mine && p.status === "birt" && !c.staff) acts.push('<button type="button" class="tool" data-freport="' + esc(p.id) + '">' + te("Tilkynna") + '</button>');
     if (p.mine || c.staff) acts.push('<button type="button" class="tool" data-fdel="' + esc(p.id) + '">' + te("Eyða") + '</button>');
@@ -135,18 +132,18 @@
   }
 
   function draw() {
-    var c = F.ctx, list = visible(), pending = (F.posts || []).filter(function (p) { return p.status === "bidur"; }).length;
+    var c = F.ctx, list = visible();
     var reported = (F.posts || []).filter(function (p) { return p.reports > 0; }).length;
     var chips = [["allt", tr("Allt")]];
     if (c.child) chips.push(["hopur", tr("Hópurinn")]);
-    if (c.staff) { chips.push(["bidur", tr("Bíður samþykkis ({n})", { n: pending })]); chips.push(["tilkynnt", tr("Tilkynnt ({n})", { n: reported })]); }
+    if (c.staff) chips.push(["tilkynnt", tr("Tilkynnt ({n})", { n: reported })]);
     var html = '<div class="feed-top"><div class="chips feed-chips" role="group" aria-label="' + te("Sía") + '">' + chips.map(function (x) {
         return '<button type="button" data-ffilter="' + x[0] + '" aria-pressed="' + (F.filter === x[0]) + '">' + esc(x[1]) + '</button>';
       }).join("") + '</div><button type="button" class="tool" data-frefresh="1">' + te("Uppfæra") + '</button></div>';
     html += composer();
     var showWins = F.wins.length && (F.filter === "allt" || F.filter === "hopur");
     html += '<div class="list feed-list">' + (showWins ? '<div class="wins"></div>' : '') + (list.length ? list.map(card).join("")
-      : '<section class="glass empty"><p>' + te(F.filter === "bidur" ? "Engar færslur bíða samþykkis." : F.filter === "tilkynnt" ? "Engar tilkynningar." : "Ekkert á Veggnum ennþá. Vertu fyrst til að deila!") + '</p></section>') + '</div>';
+      : '<section class="glass empty"><p>' + te(F.filter === "tilkynnt" ? "Engar tilkynningar." : "Ekkert á Veggnum ennþá. Vertu fyrst til að deila!") + '</p></section>') + '</div>';
     html += '<p class="sub feed-rules">' + te("Veggurinn er aðeins fyrir fjölskyldur barna í Snerpu. Engin ummæli eða skilaboð, bara gleði. Sérðu eitthvað sem á ekki heima hér? Ýttu á Tilkynna.") + '</p>';
     if (F.lb) html += lightbox();
     var on = Object.keys(F.winEl).map(function (k) { return F.winEl[k].querySelector("video"); }).filter(function (v) { return !v.paused; });
@@ -197,12 +194,6 @@
       if (to) r[to] = (r[to] || 0) + 1;
       p.my_reaction = to; draw(); // birtist strax, vistast í bakgrunni
       api.react(p.id, to).catch(function () { L.toast(tr("Ekki tókst að vista viðbragðið."), true); load(); });
-      return;
-    }
-    if (d.fstatus) {
-      b.disabled = true;
-      api.setPostStatus(d.fstatus, d.to).then(function () { var q = post(d.fstatus); if (q) q.status = d.to; L.toast(d.to === "birt" ? tr("Samþykkt. Færslan er komin á Vegginn.") : tr("Færslu hafnað.")); draw(); })
-        .catch(function () { L.toast(tr("Ekki tókst að uppfæra."), true); load(); });
       return;
     }
     if (d.fclear) {
@@ -258,7 +249,7 @@
       .then(function () {
         F.pics.forEach(function (p) { URL.revokeObjectURL(p.url); });
         F.pics = []; F.draft = ""; F.ok = false; F.busy = false; F.open = false;
-        L.toast(c.staff ? tr("Komið á Vegginn.") : tr("Takk! Færslan birtist þegar þjálfari hefur samþykkt hana."));
+        L.toast(tr("Komið á Vegginn."));
         return load();
       })
       .catch(function () { F.busy = false; L.toast(tr("Ekki tókst að senda. Athugaðu netið og reyndu aftur."), true); draw(); });

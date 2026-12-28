@@ -261,7 +261,7 @@ create table public.feed_posts (
   player_id uuid references public.players(id) on delete cascade,
   body text not null default '' check (length(body) <= 1000),
   photos text[] not null default '{}' check (cardinality(photos) <= 4),
-  status text not null default 'bidur' check (status in ('bidur','birt','hafnad')),
+  status text not null default 'birt' check (status in ('bidur','birt','hafnad')),
   ready boolean not null default false,
   author_email text not null default '', author_label text not null default '',
   audience text not null default '', from_staff boolean not null default false,
@@ -774,13 +774,14 @@ create trigger t before insert or update on public.videos for each row execute f
 create function public.t_posts() returns trigger language plpgsql security definer set search_path = '' as $$
 declare me text := public.my_email(); staffer boolean := public.is_staff(); ph text;
 begin
+  /* Færslur foreldra birtast strax, án samþykkis þjálfara. Foreldrar geta tilkynnt og þjálfari eytt. */
   if tg_op = 'INSERT' then
     new.author_email := me; new.created_at := now(); new.ready := false; new.photos := '{}'; new.approved_by := null;
     new.from_staff := staffer and new.player_id is null;
     if new.from_staff then
       new.status := 'birt'; select coalesce(nullif(s.name, ''), 'Þjálfari') into new.author_label from public.staff s where s.email = me;
     else
-      new.status := 'bidur'; select split_part(p.name, ' ', 1) into new.author_label from public.players p where p.id = new.player_id;
+      new.status := 'birt'; select split_part(p.name, ' ', 1) into new.author_label from public.players p where p.id = new.player_id;
     end if;
     select case when new.group_id is null then 'Öll Snerpa'
       else (select g.sport || ', ' || g.name from public.groups g where g.id = new.group_id) end into new.audience;
@@ -794,7 +795,7 @@ begin
     if old.ready or old.author_email <> me then raise exception 'Færslan er frágengin' using errcode = '42501'; end if;
     foreach ph in array new.photos loop
       if ph not like new.id::text || '/%' or lower(ph) not like '%.jpg' then raise exception 'Röng mynd' using errcode = '42501'; end if;
-      /* myndin verður að vera komin, annars mætti setja aðra mynd á slóðina eftir að þjálfari samþykkir */
+      /* myndin verður að vera komin, annars mætti setja aðra mynd á slóðina eftir að færslan birtist */
       if new.ready and not exists (select 1 from storage.objects o where o.bucket_id = 'level-feed' and o.name = ph) then
         raise exception 'Myndin er ekki komin' using errcode = '42501'; end if;
     end loop;
@@ -802,7 +803,7 @@ begin
   end if;
   new.approved_by := old.approved_by; /* aðeins stimplað hér fyrir neðan, aldrei úr vafranum */
   if new.status is distinct from old.status then
-    if not staffer then raise exception 'Aðeins þjálfari samþykkir' using errcode = '42501'; end if;
+    if not staffer then raise exception 'Aðeins þjálfari breytir stöðu færslu' using errcode = '42501'; end if;
     new.approved_by := me;
   end if;
   return new;

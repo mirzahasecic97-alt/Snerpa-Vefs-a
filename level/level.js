@@ -79,8 +79,8 @@
      Level er valfrjáls viðbót við æfingagjaldið. Greitt er í Abler (shop = vefverslun Snerpu þar).
      Breyttu tölunum eða slóðinni hér, þá breytist textinn alls staðar í appinu. */
   var LEVEL_OFFER = {
-    month: 2490,                 // kr á mánuði
-    season: 19900,               // kr fyrir tímabilið
+    month: null,                 // kr á mánuði. null: verðið er ekki ákveðið og sést hvergi (tillaga: 2490)
+    season: null,                // kr fyrir tímabilið (tillaga: 19900)
     seasonText: t("september til maí"),
     trialMonths: 1,              // fyrsti mánuðurinn er frír
     siblingText: t("Hálft verð fyrir annað barn."),
@@ -1089,7 +1089,7 @@
         { id: "fp1", group_id: null, player_id: null, body: "Ný æfingavika er framundan. Hlökkum til að sjá ykkur öll.", photos: [], status: "birt", author_email: "janko@daemi.is", author_label: "Janko", audience: "Öll Snerpa", from_staff: true, created_at: "2027-01-02T12:00:00Z" },
         { id: "fp2", group_id: "g1", player_id: "p2", body: "Birta skoraði sitt fyrsta mark í dag! Takk þjálfarar 💛", photos: ["fp2/a.jpg"], status: "birt", author_email: "birta@daemi.is", author_label: "Birta", audience: "fotbolti, 9 til 11 ára", from_staff: false, created_at: "2027-02-21T17:30:00Z" },
         { id: "fp3", group_id: "g1", player_id: null, body: "Frábær æfing í dag. Fyrsta snerting undir pressu, allir bættu sig.", photos: ["fp3/a.jpg", "fp3/b.jpg"], status: "birt", author_email: "nihad@daemi.is", author_label: "Nihad", audience: "fotbolti, 9 til 11 ára", from_staff: true, created_at: "2027-02-28T15:10:00Z" },
-        { id: "fp4", group_id: "g1", player_id: "p3", body: "Dagur æfði sendingar í garðinum alla helgina!", photos: [], status: "bidur", author_email: "dagur@daemi.is", author_label: "Dagur", audience: "fotbolti, 9 til 11 ára", from_staff: false, created_at: "2027-03-01T10:00:00Z" }
+        { id: "fp4", group_id: "g1", player_id: "p3", body: "Dagur æfði sendingar í garðinum alla helgina!", photos: [], status: "birt", author_email: "dagur@daemi.is", author_label: "Dagur", audience: "fotbolti, 9 til 11 ára", from_staff: false, created_at: "2027-03-01T10:00:00Z" }
       ],
       reactions: [{ post_id: "fp1", email: "a@daemi.is", emoji: "❤️" }, { post_id: "fp2", email: "a@daemi.is", emoji: "👏" }, { post_id: "fp2", email: "b@daemi.is", emoji: "👏" }, { post_id: "fp2", email: "c@daemi.is", emoji: "🔥" }, { post_id: "fp3", email: "b@daemi.is", emoji: "⚽" }],
       reports: [],

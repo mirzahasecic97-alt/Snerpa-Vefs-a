@@ -24,7 +24,7 @@
 <div class="c-app">
   <aside class="c-side">
     <div class="c-side-logo">
-      <img class="c-word" src="/assets/img/lvl-wordmark-yellow.png" alt="Snerpa Level" width="705" height="241">
+      <span class="c-word lk"><img class="lk-s" src="/assets/img/wordmark.png" alt="Snerpa Level" width="560" height="91"><img class="lk-l" src="/assets/img/lvl-wordmark-yellow.png" alt="" width="705" height="241"></span>
     </div>
     <nav aria-label="Aðalvalmynd">
       <button type="button" class="nv" data-nav="maeting" aria-current="page"><svg class="i" width="24" height="24" viewBox="0 0 24 24" stroke-width="2.3" aria-hidden="true"><path d="M5 12l5 5L20 6"/></svg><span>Mæting</span></button>
@@ -42,7 +42,7 @@
   </aside>
   <div class="c-main-wrap">
     <header class="c-top">
-      <img class="c-word" src="/assets/img/lvl-wordmark-yellow.png" alt="Snerpa Level" width="705" height="241">
+      <span class="c-word lk"><img class="lk-s" src="/assets/img/wordmark.png" alt="Snerpa Level" width="560" height="91"><img class="lk-l" src="/assets/img/lvl-wordmark-yellow.png" alt="" width="705" height="241"></span>
       <span class="c-top-who" data-who></span>
       <div class="c-lang" role="group" aria-label="Tungumál"><button type="button" data-lang="is" lang="is" aria-label="IS, Íslenska" aria-pressed="true">IS</button><button type="button" data-lang="en" lang="en" aria-label="EN, English" aria-pressed="false">EN</button></div>
     </header>
@@ -1072,7 +1072,7 @@
     // Það sem bíður kemur fyrst, umsjón með áskoruninni á eftir
     var top = chTop();
     h += '<div class="c-two"><div class="c-queue">' + (items.length || top.length || S.rv.links.length ? lnkHtml(S.rv.links) + chTopHtml(top) + items.map(qCard).join("")
-        : '<section class="p c-empty"><h2 class="c-h2">' + H("Ekkert bíður þín") + '</h2><p>' + H("Þegar foreldrar skrá leiki, mót eða færslur á Vegginn birtast þau hér.") + '</p></section>') + challengeHtml() + '</div>' +
+        : '<section class="p c-empty"><h2 class="c-h2">' + H("Ekkert bíður þín") + '</h2><p>' + H("Þegar foreldrar skrá leiki eða mót, eða tilkynna færslu á Veggnum, birtist það hér.") + '</p></section>') + challengeHtml() + '</div>' +
       '<section class="p c-rules" aria-labelledby="rules-h"><div class="c-panel-head"><h2 class="c-h2" id="rules-h">' + H("Stigareglur") + '</h2></div>' +
         '<p class="c-help">' + H("Hve mörg mót, mörk, stoðsendingar eða leiki haldið hreinu þarf í eitt stig á spjaldið, talið yfir tímabilið. Mínútur gefa ekki stig. Stigin bætast við einkunn þjálfara.") + '</p>' +
         '<p class="c-help">' + H("Færnitölurnar hækka með tímanum. Hámarkið er 57 fyrsta mánuðinn og hækkar um 3 í hverjum mánuði, svo 90 næst ekki fyrr en eftir um ár. Mest er hægt að ná 95.") + '</p>' +

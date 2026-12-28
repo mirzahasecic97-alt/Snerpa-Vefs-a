@@ -99,7 +99,7 @@
   }
   // Merkið í horninu: aðeins gula Level merkið (silfurplatan var tekin burt)
   function logo() {
-    return '<span class="lv-brand"><img class="lv-brand-word" src="/assets/img/lvl-wordmark-yellow.png" alt="Snerpa Level" width="705" height="241"></span>';
+    return '<span class="lv-brand lk"><img class="lk-s" src="/assets/img/wordmark.png" alt="Snerpa Level" width="560" height="91"><img class="lk-l" src="/assets/img/lvl-wordmark-yellow.png" alt="" width="705" height="241"></span>';
   }
   var SNERPA_S = "/assets/img/level/snerpa-s.png";
 
@@ -319,7 +319,8 @@
   // Ein lína um verðið (úr Level.LEVEL_OFFER), notuð neðst á forsíðunni
   function offerLine() {
     var o = L.LEVEL_OFFER;
-    return esc(T("Level er valfrjáls viðbót við æfingagjaldið. Fyrsti mánuðurinn er frír, svo {verd} á mánuði.", { verd: L.kr(o.month) }));
+    return esc(o.month ? T("Level er valfrjáls viðbót við æfingagjaldið. Fyrsti mánuðurinn er frír, svo {verd} á mánuði.", { verd: L.kr(o.month) })
+      : T("Level er valfrjáls viðbót við æfingagjaldið. Fyrsti mánuðurinn er frír."));
   }
   var LV_TAGS = { b: '<b>', bb: '</b>', s: '<span class="lv-dk">', ss: '</span>' };
   function landingHtml() {
@@ -388,7 +389,7 @@
       '<section id="oryggi" class="lv-wide lv-safe"><h2 class="lv-h2 sm">' + T("Bara fyrir foreldra í Snerpu") + '</h2><dl>' +
         '<div><dt>' + T("Aðeins skráðar fjölskyldur") + '</dt><dd>' + T("Þú kemst inn ef netfangið þitt er skráð á iðkanda hjá okkur.") + '</dd></div>' +
         '<div><dt>' + T("Foreldrar ráða") + '</dt><dd>' + T("Iðkendur hafa ekki aðgang. Engar myndir fara á miðla Snerpu nema þú leyfir það.") + '</dd></div>' +
-        '<div><dt>' + T("Gögnin eru vel geymd") + '</dt><dd>' + T("Þau eru á lokuðum netþjónum í Evrópu. Þjálfari fer yfir allt sem birtist á Veggnum.") + '</dd></div></dl></section>' +
+        '<div><dt>' + T("Gögnin eru vel geymd") + '</dt><dd>' + T("Þau eru á lokuðum netþjónum í Evrópu. Aðeins fjölskyldur í Snerpu sjá Vegginn.") + '</dd></div></dl></section>' +
 
       '<footer class="lv-foot"><div class="lv-wide lv-foot-in"><div><p class="lv-foot-h">' + T("Ertu foreldri í Snerpu?") + '</p>' +
           '<p class="lv-foot-t lv-dk">' + offerLine() + ' ' + T("Iðkandi ekki skráður ennþá? {a}Skráning í fótbolta{aa}.", { a: '<a href="' + site("/skraning-fotbolti") + '">', aa: '</a>' }) + ' ' + T("Spurningar: {netfang}", { netfang: "info@snerpacoaching.is" }) + '. <a href="' + site("/personuvernd#level") + '">' + T("Persónuvernd") + '</a>.</p></div>' +
@@ -691,10 +692,10 @@
     document.body.classList.add("app");
     state.shown = "tilbod:" + p.id;
     var terms = [
-      T("{b}{verd}{bb} á mánuði", { b: '<b>', bb: '</b>', verd: esc(L.kr(o.month)) }),
-      T("eða {b}{verd}{bb} fyrir tímabilið ({hvenaer})", { b: '<b>', bb: '</b>', verd: esc(L.kr(o.season)), hvenaer: esc(o.seasonText) })
-    ];
-    var notes = [lv.used ? T("Prufumánuðurinn hefur þegar verið notaður.") : T("Fyrsti mánuðurinn er frír."), o.siblingText];
+      o.month && T("{b}{verd}{bb} á mánuði", { b: '<b>', bb: '</b>', verd: esc(L.kr(o.month)) }),
+      o.month && o.season && T("eða {b}{verd}{bb} fyrir tímabilið ({hvenaer})", { b: '<b>', bb: '</b>', verd: esc(L.kr(o.season)), hvenaer: esc(o.seasonText) })
+    ].filter(Boolean);
+    var notes = [lv.used ? T("Prufumánuðurinn hefur þegar verið notaður.") : T("Fyrsti mánuðurinn er frír."), o.month ? o.siblingText : ""].filter(Boolean);
     var ended = lv.until && !lv.on ? '<p class="of-ended">' + esc(T("Level rann út {dagur}.", { dagur: fullDate(lv.until) })) + '</p>' : '';
     app.innerHTML = '<section class="solo of"><div class="solo-in of-in inn">' +
       '<div class="of-top">' + logo() + langSwitch() + '</div>' +
@@ -703,7 +704,7 @@
       '<h1 class="dsp h1 of-h1">' + T("Fylgstu með framförunum") + '</h1>' +
       '<p class="of-lead">' + esc(T("Level er valfrjáls viðbót við æfingarnar. {nafn} er ekki með Level eins og er.", { nafn: name })) + '</p>' + ended +
       '<ul class="of-list">' + OFFER_PERKS.map(function (x) { return '<li>' + ic("check", 22, 2.8) + '<div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div></li>'; }).join("") + '</ul>' +
-      '<div class="of-price"><p class="of-p">' + terms.join('<br>') + '</p><p class="of-terms">' + notes.map(esc).join(' ') + '</p>' +
+      '<div class="of-price">' + (terms.length ? '<p class="of-p">' + terms.join('<br>') + '</p>' : '') + '<p class="of-terms">' + notes.map(esc).join(' ') + '</p>' +
         '<a class="b1 of-cta" href="' + esc(o.shop) + '" target="_blank" rel="noopener">' + T("Skrá í Level í Abler") + '</a>' +
         '<p class="of-small">' + esc(T("Þegar skráningin hefur borist opnar þjálfari Level fyrir {nafn}.", { nafn: name })) + '</p></div>' +
       '<div id="of-leyfi"></div>' +

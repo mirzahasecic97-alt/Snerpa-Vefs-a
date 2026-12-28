@@ -172,7 +172,7 @@ insert into public.matches (id, player_id, tournament_id, date, event, opponent,
    '', 'stadfest', 'info@snerpacoaching.is', '2026-12-06 10:00+00', 'embla.foreldri@example.invalid', '2026-12-05 18:00+00')
 on conflict do nothing;
 
-/* Veggurinn: ein færsla frá þjálfara, ein frá prufufjölskyldu (samþykkt) og ein sem bíður samþykkis */
+/* Veggurinn: ein færsla frá þjálfara, og tvær frá prufufjölskyldum */
 insert into public.feed_posts (id, group_id, player_id, body, photos, status, author_email, author_label, audience, from_staff, ready, approved_by, created_at)
 select x.id::uuid, g.id, x.player_id::uuid, x.body, '{}', x.status, x.author_email, x.author_label,
   coalesce(g.sport || ', ' || g.name, 'Öll Snerpa'), x.from_staff, true, x.approved_by, x.created_at::timestamptz
@@ -182,7 +182,7 @@ from (values
   ('00000000-0000-4000-9000-000000000002', '9 til 11 ára', '00000000-0000-4000-b000-000000000002', 'Birta skoraði sitt fyrsta mark í dag! Takk þjálfarar 💛',
    'birt', 'birta.foreldri@example.invalid', 'Birta', false, 'info@snerpacoaching.is', '2026-12-13 17:30+00'),
   ('00000000-0000-4000-9000-000000000003', '9 til 11 ára', '00000000-0000-4000-b000-000000000003', 'Dagur æfði sendingar í garðinum alla helgina!',
-   'bidur', 'dagur.foreldri@example.invalid', 'Dagur', false, null, '2026-12-19 10:00+00')
+   'birt', 'dagur.foreldri@example.invalid', 'Dagur', false, null, '2026-12-19 10:00+00')
 ) as x(id, gname, player_id, body, status, author_email, author_label, from_staff, approved_by, created_at)
 left join public.groups g on g.sport = 'fotbolti' and g.name = x.gname
 on conflict (id) do nothing;
