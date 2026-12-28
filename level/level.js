@@ -84,7 +84,9 @@
     season: null,                // kr fyrir tímabilið, ekki ákveðið. null: sést hvergi
     seasonText: t("september til maí"),
     trialMonths: 1,              // fyrsti mánuðurinn er frír
-    siblingText: "",             // afsláttur fyrir annað barn, ekki ákveðinn
+    siblingMonth: 1745,          // annað barn: 50% afsláttur, sér vara í Repeat
+    // Varan "Snerpa Level, systkini" í Repeat. Ef þetta er tómt sést afslátturinn hvergi og fullt verð gildir
+    siblingShop: "https://repeat.is/repeat_checkout/934f1f30-b8af-4a5a-8cfb-a5b3abd59e94/?products.0.uuid=ff068e57-1026-47a3-ae11-fc155bc32453&products.0.quantity=1&currency=ISK&interval_type=MONTH&interval_count=1&language=" + (lang === "en" ? "en" : "is"),
     shop: "https://repeat.is/repeat_checkout/934f1f30-b8af-4a5a-8cfb-a5b3abd59e94/?products.0.uuid=4c7359dd-ca23-4bfc-aec9-8559c10ade87&products.0.quantity=1&products.0.pl=ef8a62b9-de74-4450-a5d4-43b83659fa0f&currency=ISK&interval_type=MONTH&interval_count=1&language=" + (lang === "en" ? "en" : "is")
   };
   var TIPS = {
@@ -1287,6 +1289,14 @@
       isOwner: function () { return ok(!demoLoose()); },
       coachPay: function (m) { return ok(demoPay(m)); },
       setCoachRate: function (m, amount) { D.rates = (D.rates || []).filter(function (r) { return r.m !== m; }).concat({ m: m, amount: amount }); return ok(demoPay(m)); },
+      // Áskriftir úr Repeat, sömu svör og my_level() og open_level_subs(). Prufuhamurinn hefur eina sem bíður eftir barni.
+      myLevel: function () { return ok({ open: [], kids: [] }); },
+      claimLevel: function () { return ok(null); },
+      openLevelSubs: function () { return ok(D.subs || (D.subs = [{ id: "sub1", email: "amma@example.is", buyer: "Amma Prufa", at: todayIS() }])); },
+      linkLevelSub: function (id, pid) {
+        D.subs = (D.subs || []).filter(function (x) { return x.id !== id; });
+        return pid ? this.updatePlayer(pid, { level_until: addDays(addMonths(todayIS(), 1), 5), level_plan: "prufa" }) : ok(null);
+      },
       // Póstur til foreldra, sama svar og my_email_prefs() og email_overview(). Aðeins í minni og ekkert er sent.
       emailPrefs: function () { return ok(mailPrefs()); },
       setEmailPrefs: function (o) {
@@ -1438,6 +1448,7 @@
         return D.goalEntries.length === n ? Promise.reject(new Error("ekki eytt")) : ok(true);
       },
       addPlayer: function (p) { p.id = uid(); p.active = true; D.players.push(p); return ok(p); },
+      addPlayers: function (list) { list.forEach(function (p) { D.players.push(Object.assign({ id: uid(), active: true }, p)); }); return ok(null); },
       setSessionFocus: function (sid, focus) { D.sessions.forEach(function (x) { if (x.id === sid) x.focus = focus; }); return ok(true); },
       listAssessments: function (pids, month) { return ok(byIds(D.assessments, "player_id", pids).filter(function (a) { return !month || a.month === month; })); },
       saveAssessments: function (rows) {
@@ -1925,6 +1936,11 @@
       // Aðeins hópar í íþróttum sem eru í Level (SPORTS). Aðrir hópar eru áfram í gagnagrunninum.
       listGroups: function () { return run(sb.from("groups").select("*").in("sport", SPORTS).order("sort")); },
       myPlayers: function () { return run(sb.rpc("my_players")); },
+      // Áskriftir úr Repeat: { open: [áskrift sem bíður eftir barni], kids: [börn með virka áskrift] }
+      myLevel: function () { return run(sb.rpc("my_level")); },
+      claimLevel: function (id, pid) { return run(sb.rpc("claim_level", { sub: id, pid: pid })); },
+      openLevelSubs: function () { return run(sb.rpc("open_level_subs")); },
+      linkLevelSub: function (id, pid) { return run(sb.rpc("link_level_sub", { sub: id, pid: pid || null })); },
       listPlayers: function (gid, all) {
         return run(sb.rpc("staff_players", { gid: gid })).then(function (rows) { return all ? rows : rows.filter(function (p) { return p.active; }); });
       },
@@ -2001,6 +2017,7 @@
         return run(sb.from("goal_entries").delete().eq("id", id).select("id")).then(function (d) { if (!d || !d.length) throw new Error("ekki eytt"); });
       },
       addPlayer: function (p) { return run(sb.from("players").insert(p)); },
+      addPlayers: function (list) { return run(sb.from("players").insert(list)); },
       setSessionFocus: function (sid, focus) { return must(sb.from("sessions").update({ focus: focus }).eq("id", sid)); },
       listAssessments: function (pids, month) {
         if (!pids.length) return Promise.resolve([]);

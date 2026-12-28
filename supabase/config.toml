@@ -8,3 +8,7 @@ verify_jwt = false
 # Hlekkurinn í póstinum: foreldrið þarf ekki að vera innskráð, lykillinn í slóðinni ræður
 [functions.level-afthakka]
 verify_jwt = false
+
+# Kallað af Repeat. Undirskriftin á sendingunni ræður, ekki innskráning
+[functions.level-greidsla]
+verify_jwt = false

@@ -1917,11 +1917,130 @@ begin
   return public.coach_pay(m);
 end $$;
 
+/* ===== Áskriftir úr Repeat =====
+   Repeat lætur Edge Function level-greidsla vita þegar áskrift byrjar, greiðist eða hættir, og fallið kallar á level_sub_event().
+   paid_until: dagurinn sem næsta greiðsla á að berast (fyrsti mánuðurinn er frír). Á meðan áskriftin er virk gildir Level fimm dögum
+   lengur, svo sein greiðsla loki engu. Ef foreldri hættir gildir Level til paid_until.
+   Barnið finnst á netfangi kaupandans. Eigi foreldrið fleiri en eitt barn án áskriftar velur það sjálft í appinu.
+   Finnist ekkert barn tengir þjálfari áskriftina. */
+create table public.level_subs (
+  id uuid primary key, email text not null, buyer text not null default '' check (length(buyer) <= 120),
+  active boolean not null default true, paid boolean not null default false, hidden boolean not null default false,
+  paid_until date not null, applied date,
+  player_id uuid references public.players(id) on delete set null,
+  created_at timestamptz not null, paid_at timestamptz, ended_at timestamptz
+);
+create unique index level_subs_barn on public.level_subs (player_id) where active;
+alter table public.level_subs enable row level security;
+revoke all on public.level_subs from anon, authenticated;
+
+create function public.level_sub_apply(sid uuid) returns void language plpgsql security definer set search_path = '' as $$
+declare s public.level_subs; born uuid[]; nyr date; r record;
+begin
+  perform pg_advisory_xact_lock(hashtext('level_subs'));
+  select * into s from public.level_subs x where x.id = sid;
+  if not found then return; end if;
+  if s.player_id is null and s.active and not s.hidden then
+    select array_agg(p.id) into born from public.players p join public.groups g on g.id = p.group_id
+      where p.active and public.email_sport(g.sport) and s.email = any (p.parent_emails)
+        and not exists (select 1 from public.level_subs o where o.player_id = p.id and o.active);
+    if cardinality(born) = 1 then
+      s.player_id := born[1];
+      update public.level_subs x set player_id = s.player_id where x.id = sid;
+    end if;
+  end if;
+  if s.player_id is null then return; end if;
+  if s.active then
+    nyr := s.paid_until + 5;
+    update public.players p set level_until = greatest(coalesce(p.level_until, nyr), nyr),
+      level_plan = case when s.paid or (p.level_plan = 'greitt' and p.level_until >= current_date) then 'greitt' else 'prufa' end where p.id = s.player_id;
+    update public.level_subs x set applied = nyr where x.id = sid;
+  else
+    /* Aðeins dagurinn sem áskriftin setti breytist, ekki dagur sem þjálfari setti sjálfur. applied fylgir með, svo greiðsla
+       sem berst á eftir uppsögninni lengi tímann líka. */
+    update public.players p set level_until = s.paid_until, level_plan = case when s.paid then 'greitt' else p.level_plan end where p.id = s.player_id and p.level_until = s.applied;
+    if found then update public.level_subs x set applied = s.paid_until where x.id = sid; end if;
+    /* Barnið er laust: áskrift hins foreldrisins gæti hafa beðið */
+    for r in select x.id from public.level_subs x join public.players p on p.id = s.player_id
+      where x.active and not x.hidden and x.player_id is null and x.email = any (p.parent_emails) order by x.created_at loop
+      perform public.level_sub_apply(r.id);
+    end loop;
+  end if;
+end $$;
+
+/* Aðeins fyrir level-greidsla. Sami atburður má berast aftur og í rangri röð. made: hvenær áskriftin varð til, at: hvenær atburðurinn varð. */
+create function public.level_sub_event(ev text, sub uuid, mail text, buyer text, made timestamptz, at timestamptz) returns void
+language plpgsql security definer set search_path = '' as $$
+declare e text := lower(trim(coalesce(mail, ''))); t timestamptz := least(at, now()); m timestamptz := least(made, now());
+begin
+  if ev is null or ev not in ('stofnud','greitt','haett') or sub is null or t is null or m is null or e not like '%_@_%' then
+    raise exception 'Rangur atburður' using errcode = '22023';
+  end if;
+  perform pg_advisory_xact_lock(hashtext('level_subs'));
+  insert into public.level_subs as x (id, email, buyer, created_at, paid_until) values (sub, e, left(trim(coalesce(buyer, '')), 120), m, (m + interval '1 month')::date) on conflict (id) do nothing;
+  if ev = 'greitt' then
+    update public.level_subs x set paid = true, hidden = false, paid_until = greatest(x.paid_until, (t + interval '1 month')::date), paid_at = greatest(x.paid_at, t),
+      player_id = case when not x.active and t > x.ended_at and exists (select 1 from public.level_subs o where o.player_id = x.player_id and o.active and o.id <> x.id) then null else x.player_id end,
+      active = x.active or t > x.ended_at, ended_at = case when x.active or t > x.ended_at then null else x.ended_at end where x.id = sub;
+  elsif ev = 'haett' then
+    update public.level_subs x set active = false, ended_at = t where x.id = sub and x.active and (x.paid_at is null or t >= x.paid_at);
+  end if;
+  perform public.level_sub_apply(sub);
+end $$;
+
+/* Nýtt barn eða nýtt netfang: áskrift sem beið tengist þá sjálf */
+create function public.t_level_match() returns trigger language plpgsql security definer set search_path = '' as $$
+declare r record;
+begin
+  for r in select x.id from public.level_subs x where x.player_id is null and x.active and not x.hidden and x.email = any (new.parent_emails) order by x.created_at loop
+    perform public.level_sub_apply(r.id);
+  end loop;
+  return null;
+end $$;
+create trigger t_level after insert or update of parent_emails, active, group_id on public.players for each row execute function public.t_level_match();
+
+/* Foreldri: áskriftir þess sem bíða eftir barni, og börnin sem eru með virka áskrift */
+create function public.my_level() returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'open', (select coalesce(jsonb_agg(x.id order by x.created_at), '[]') from public.level_subs x where public.my_email() <> '' and x.email = public.my_email() and x.active and not x.hidden and x.player_id is null),
+    'kids', (select coalesce(jsonb_agg(x.player_id), '[]') from public.level_subs x where x.active and x.player_id is not null and public.is_parent(x.player_id))) $$;
+create function public.level_sub_link(sub uuid, pid uuid) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  perform pg_advisory_xact_lock(hashtext('level_subs'));
+  if not exists (select 1 from public.level_subs x where x.id = sub and x.active and x.player_id is null)
+    or not exists (select 1 from public.players p join public.groups g on g.id = p.group_id where p.id = pid and p.active and public.email_sport(g.sport))
+    or exists (select 1 from public.level_subs x where x.player_id = pid and x.active) then
+    raise exception 'Ekki hægt að tengja' using errcode = '22023';
+  end if;
+  update public.level_subs x set player_id = pid, hidden = false where x.id = sub;
+  perform public.level_sub_apply(sub);
+end $$;
+create function public.claim_level(sub uuid, pid uuid) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_active_parent(pid) or not exists (select 1 from public.level_subs x where x.id = sub and x.email = public.my_email() and not x.hidden) then
+    raise exception 'Ekki þín áskrift' using errcode = '42501';
+  end if;
+  perform public.level_sub_link(sub, pid);
+end $$;
+/* Þjálfari: áskriftir sem fundu ekkert barn. pid tómt felur áskriftina (til dæmis prufusendingu úr Repeat). Greiðsla sýnir hana aftur. */
+create function public.open_level_subs() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.is_staff() then raise exception 'Aðeins þjálfari' using errcode = '42501'; end if;
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'email', x.email, 'buyer', x.buyer, 'at', x.created_at::date) order by x.created_at), '[]')
+    from public.level_subs x where x.active and not x.hidden and x.player_id is null);
+end $$;
+create function public.link_level_sub(sub uuid, pid uuid) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_staff() then raise exception 'Aðeins þjálfari' using errcode = '42501'; end if;
+  if pid is null then update public.level_subs x set hidden = true where x.id = sub and x.player_id is null;
+  else perform public.level_sub_link(sub, pid); end if;
+end $$;
+
 /* Föll eru lokuð nema fyrir innskráða; kveikjur keyrir enginn beint og innri föll skýrslnanna og póstsins ekki heldur.
-   Þrjú föll póstsins eru aðeins fyrir Edge Functions (service_role). */
+   Þrjú föll póstsins og level_sub_event eru aðeins fyrir Edge Functions (service_role). */
 do $$ declare f record; begin
   for f in select p.oid::regprocedure sig, p.prorettype = 'trigger'::regtype or p.proname in ('report_data','make_reports','monthly_report_job',
-      'email_now','email_today','email_due','email_sport','email_in_time','email_on','email_wants','email_ready','email_children','email_earliest','email_enqueue','email_claim','email_result','email_unsubscribe') lokad from pg_proc p where p.pronamespace = 'public'::regnamespace
+      'email_now','email_today','email_due','email_sport','email_in_time','email_on','email_wants','email_ready','email_children','email_earliest','email_enqueue','email_claim','email_result','email_unsubscribe','level_sub_apply','level_sub_event','level_sub_link') lokad from pg_proc p where p.pronamespace = 'public'::regnamespace
     and p.proname in ('my_email','tags_ok','is_staff','is_owner','is_parent','is_active_parent','can_see','has_level','has_level_folder','in_group','sees_sport','social_allowed','can_see_post','can_see_post_id',
       'can_see_feed_object','owns_open_post','media_locked','can_see_folder','can_upload_folder','old_photo','my_players','player_attendance','staff_players','feed_list','set_reaction',
       'count_points','match_points','player_card','player_cards','sync_cards','review_queue','review_item',
@@ -1932,12 +2051,14 @@ do $$ declare f record; begin
       't_ratings','t_monthly','t_addons','t_cards','t_card_ratings','t_card_results','t_challenges','t_challenge_entries','t_profiles','t_link_requests',
       'email_now','email_today','email_due','email_sport','email_in_time','email_on','email_wants','email_ready','email_children','email_earliest','email_enqueue','email_claim','email_result','email_unsubscribe',
       'my_email_prefs','set_email_prefs','email_overview','set_email_settings','coach_pay','set_coach_rate',
+      'level_sub_apply','level_sub_event','level_sub_link','t_level_match','my_level','claim_level','open_level_subs','link_level_sub',
       't_auth_email','t_auth_new','t_email_attendance','t_email_notes','t_email_ratings','t_email_reports') loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
     if not f.lokad then execute format('grant execute on function %s to authenticated', f.sig); end if;
   end loop;
   if exists (select 1 from pg_roles where rolname = 'service_role') then
-    grant execute on function public.email_claim(int), public.email_result(uuid, text, text, text, int), public.email_unsubscribe(uuid, text, boolean) to service_role;
+    grant execute on function public.email_claim(int), public.email_result(uuid, text, text, text, int), public.email_unsubscribe(uuid, text, boolean),
+      public.level_sub_event(text, uuid, text, text, timestamptz, timestamptz) to service_role;
   end if;
 end $$;
 

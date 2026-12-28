@@ -1088,3 +1088,18 @@ html[lang="en"] .coach .c-cardm-head .c-pname .c-lv { margin-left: 0; }
 .coach .c-pay-r .b2 { flex: none; }
 .coach .c-pay .c-lvnums b { margin: 0 6px; }
 .coach .c-pay .c-lvnums b:first-child { margin-left: 0; }
+
+/* Áskriftir sem vantar barn og listi úr Abler */
+.coach .c-subs, .coach .c-abl { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.1); }
+.coach .c-subs ul { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.coach .c-subs li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; background: #23282d; }
+.coach .c-subs li div { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.coach .c-subs li b, .coach .c-subs li span { display: block; }
+.coach .c-subs li span { font-size: 14px; color: #c9cdd2; }
+.coach .c-subs .inp { flex: 1 1 180px; width: auto; min-width: 0; margin: 0; }
+.coach .c-abl-f { position: relative; margin-top: 12px; cursor: pointer; }
+.coach .c-abl-f:focus-within { outline: 2px solid #ffffff; outline-offset: 2px; }
+.coach .c-abl summary { display: flex; align-items: center; min-height: 44px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.coach .c-abl details p { margin: 0 0 8px; font-size: 15px; line-height: 1.5; color: #c9cdd2; overflow-wrap: anywhere; }
+.coach .c-abl .c-btns { margin-top: 12px; }
+.coach .c-abl details p span { display: block; }

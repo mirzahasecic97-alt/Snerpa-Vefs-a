@@ -687,15 +687,17 @@
     }).join("") + '</div>' : '';
   }
   function showOffer(p, lv) {
-    var o = L.LEVEL_OFFER, name = first(p);
+    var o = L.LEVEL_OFFER, name = first(p), sub = !state.visit && state.lvSub ? state.lvSub.open[0] : null;
+    // Systkinaverð sést aðeins foreldri sem er með virka áskrift fyrir annað barn
+    var sib = !!o.siblingShop && !state.visit && !!state.lvSub && state.lvSub.kids.length > 0, month = sib ? o.siblingMonth : o.month, shop = sib ? o.siblingShop : o.shop;
     document.body.classList.remove("landing");
     document.body.classList.add("app");
     state.shown = "tilbod:" + p.id;
     var terms = [
-      o.month && T("{b}{verd}{bb} á mánuði", { b: '<b>', bb: '</b>', verd: esc(L.kr(o.month)) }),
-      o.month && o.season && T("eða {b}{verd}{bb} fyrir tímabilið ({hvenaer})", { b: '<b>', bb: '</b>', verd: esc(L.kr(o.season)), hvenaer: esc(o.seasonText) })
+      month && T("{b}{verd}{bb} á mánuði", { b: '<b>', bb: '</b>', verd: esc(L.kr(month)) }),
+      !sib && o.month && o.season && T("eða {b}{verd}{bb} fyrir tímabilið ({hvenaer})", { b: '<b>', bb: '</b>', verd: esc(L.kr(o.season)), hvenaer: esc(o.seasonText) })
     ].filter(Boolean);
-    var notes = [lv.used ? T("Prufumánuðurinn hefur þegar verið notaður.") : T("Fyrsti mánuðurinn er frír."), o.month ? o.siblingText : ""].filter(Boolean);
+    var notes = [lv.used ? T("Prufumánuðurinn hefur þegar verið notaður.") : T("Fyrsti mánuðurinn er frír."), !o.siblingShop ? "" : sib ? T("50% systkinaafsláttur er kominn á.") : T("Annað barn er á 50% afslætti.")].filter(Boolean);
     var ended = lv.until && !lv.on ? '<p class="of-ended">' + esc(T("Level rann út {dagur}.", { dagur: fullDate(lv.until) })) + '</p>' : '';
     app.innerHTML = '<section class="solo of"><div class="solo-in of-in inn">' +
       '<div class="of-top">' + logo() + langSwitch() + '</div>' +
@@ -705,8 +707,9 @@
       '<p class="of-lead">' + esc(T("Level er valfrjáls viðbót við æfingarnar. {nafn} er ekki með Level eins og er.", { nafn: name })) + '</p>' + ended +
       '<ul class="of-list">' + OFFER_PERKS.map(function (x) { return '<li>' + ic("check", 22, 2.8) + '<div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div></li>'; }).join("") + '</ul>' +
       '<div class="of-price">' + (terms.length ? '<p class="of-p">' + terms.join('<br>') + '</p>' : '') + '<p class="of-terms">' + notes.map(esc).join(' ') + '</p>' +
-        '<a class="b1 of-cta" href="' + esc(o.shop) + '" target="_blank" rel="noopener">' + T("Kaupa Level") + '</a>' +
-        '<p class="of-small">' + esc(T("Notaðu sama netfang og hér. Þegar skráningin hefur borist opnar þjálfari Level fyrir {nafn}.", { nafn: name })) + '</p></div>' +
+        (sub ? '<p class="of-small">' + esc(T("Áskriftin þín er komin. Veldu barnið sem hún er fyrir.")) + '</p><button type="button" class="b1 of-cta" data-claim="' + esc(sub) + '">' + esc(T("Opna Level fyrir {nafn}", { nafn: name })) + '</button>'
+          : '<a class="b1 of-cta" href="' + esc(shop) + '" target="_blank" rel="noopener">' + T("Kaupa Level") + '</a>' +
+            '<p class="of-small">' + esc(T("Notaðu sama netfang og hér. Þá opnast Level sjálfkrafa þegar þú kemur aftur á þessa síðu.")) + '</p>') + '</div>' +
       '<div id="of-leyfi"></div>' +
       '<p class="of-att">' + ic("check", 18, 2.8) + esc(T("Mætingin er áfram skráð á hverri æfingu, hvort sem {nafn} er með Level eða ekki.", { nafn: name })) + '</p>' +
       '<div class="solo-acts">' + (state.staff ? '<a class="b2" href="/level/thjalfari">' + ic("grid") + T("Opna þjálfarasýn") + '</a>' : '') +
@@ -753,10 +756,26 @@
       return offerConsent().then(function () { var h = document.getElementById("of-ley-h"); if (h) h.focus({ preventScroll: true }); });
     }).catch(fail(T("Ekki tókst að vista leyfið.")));
   }
+  /* Foreldri kemur aftur af greiðslusíðunni: sækja stöðuna aftur og opna Level ef áskriftin er komin.
+     Fyrst strax og svo tvisvar í viðbót, því tilkynningin frá Repeat getur verið nokkrar sekúndur á leiðinni. */
+  function checkLevel(more) {
+    if (!/^tilbod:/.test(state.shown || "") || state.visit || state.lvBusy) return;
+    state.lvBusy = true;
+    Promise.all([api.myPlayers(), api.myLevel()]).then(function (r) {
+      state.lvBusy = false;
+      if (!/^tilbod:/.test(state.shown || "")) return;
+      var had = state.lvSub ? state.lvSub.open.length : 0;
+      state.lvSub = r[1];
+      state.players = state.players.map(function (x) { return r[0].filter(function (y) { return y.id === x.id; })[0] || x; });
+      if (L.levelOf(child()).on || r[1].open.length !== had) { state.shown = null; loadChild(); return; }
+      if (more) setTimeout(function () { checkLevel(more - 1); }, 6000);
+    }).catch(function () { state.lvBusy = false; });
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkLevel(2); });
   // Lítill borði í appinu meðan prufumánuðurinn er í gangi
   function trialBanner() {
     var lv = L.levelOf(state.d.p);
-    if (!lv.trial) return "";
+    if (!lv.trial || (state.lvSub && state.lvSub.kids.indexOf(state.d.p.id) >= 0)) return ""; // áskrift er þegar komin
     return '<p class="of-trial">' + esc(T("Frír prufumánuður til {dagur}.", { dagur: longD(lv.until) })) + ' ' +
       '<a href="' + esc(L.LEVEL_OFFER.shop) + '" target="_blank" rel="noopener">' + T("Kaupa Level") + '</a></p>';
   }
@@ -2004,6 +2023,12 @@
     if (d.signout !== undefined && !state.d) { api.signOut().then(function () { location.href = "/level"; }); return; }
     if (d.child && !state.d && d.child !== state.childId) { state.childId = d.child; loadChild(); return; }
     if (d.ofconsent !== undefined || d.ofwall || d.ofvid) { offerConsentAct(d); return; }
+    if (d.claim) {
+      var cb = e.target.closest("[data-claim]"); cb.disabled = true;
+      api.claimLevel(d.claim, state.childId).then(function () { checkLevel(0); })
+        .catch(function () { cb.disabled = false; L.toast(T("Ekki tókst að vista. Reyndu aftur."), true); });
+      return;
+    }
     if (!state.d) return;
     if (d.setup !== undefined) { L.laterFlag(state.d.p.id, false); showSetup(d.setup === "1"); return; }
     if (d.child) { if (d.child === state.childId) return; state.childId = d.child; state.linkDay = ""; state.form = null; state.chForm = false; state.chOpen = {}; state.medOpen = false; state.flip = false; state.stat = null; state.bar = ""; state.entryFor = null; state.goalForm = false; state.openM = null; state.mf = freshMf(); state.drill = null; state.playing = false; state.drillSkill = ""; state.drillMax = DRILL_BATCH; state.wkPlay = null; state.lb = null; state.d = null; loadChild(); return; }
@@ -2427,8 +2452,8 @@
     demoActs();
     state.tab = tabFromHash() || "yfirlit";
     if (state.link) state.tab = "yfirlit";
-    return Promise.all([api.isStaff(), api.myPlayers(), api.listGroups()]).then(function (r) {
-      state.staff = r[0]; state.players = r[1]; state.groups = r[2];
+    return Promise.all([api.isStaff(), api.myPlayers(), api.listGroups(), soft(api.myLevel(), null)]).then(function (r) {
+      state.staff = r[0]; state.players = r[1]; state.groups = r[2]; state.lvSub = r[3] || { open: [], kids: [] };
       var want = state.link ? state.link.barn : (location.search.match(/[?&]barn=([0-9a-zA-Z-]+)/) || [])[1];
       // Þjálfari sem opnar prófíl barns úr þjálfarasýn
       var extra = state.staff && want && !state.players.some(function (x) { return x.id === want; })
