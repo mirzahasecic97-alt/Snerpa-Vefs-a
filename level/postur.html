@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snerpa Level | Tölvupóstur</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a0b0c">
+<link rel="icon" type="image/svg+xml" href="/assets/img/level/level-merki-silfur.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/img/level/level-app-takn.png">
+<link rel="preload" href="/assets/fonts/level/archivo-latin-standard-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/level/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/level/level.css">
+</head>
+<body class="lv app postur">
+<div id="demo" class="demo-bar" hidden></div>
+<div class="lv-lang-horn"><div class="lv-lang" role="group" aria-label="Tungumál / Language"><button type="button" data-lang="is" lang="is" aria-label="IS, Íslenska">IS</button><button type="button" data-lang="en" lang="en" aria-label="EN, English">EN</button></div></div>
+<main class="solo"><div class="solo-in">
+  <span class="lv-brand"><img class="lv-brand-word" src="/assets/img/lvl-wordmark-yellow.png" alt="Snerpa Level" width="705" height="241"></span>
+  <div id="efni"><p class="loading">Hleð...</p></div>
+</div></main>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="/level/config.js"></script>
+<script src="/level/en.js"></script>
+<script src="/level/level.js"></script>
+<script>
+/* Stillingasíðan sem hlekkurinn neðst í hverjum pósti opnar: /level/postur?t=<lykill>&lang=is|en
+   Engin innskráning, lykillinn í slóðinni nægir til að kveikja og slökkva á pósti og engu öðru.
+   Við opnun er aðeins lesið (GET). Ekkert breytist fyrr en ýtt er á rofa (POST), því póstforrit opna hlekki sjálf. */
+(function () {
+  "use strict";
+  var L = window.Level, esc = L.esc, T = L.t, box = document.getElementById("efni");
+  document.title = T("Snerpa Level | Tölvupóstur");
+  box.querySelector(".loading").textContent = T("Hleð...");
+  document.querySelectorAll("[data-lang]").forEach(function (b) {
+    b.setAttribute("aria-pressed", String(b.dataset.lang === L.lang));
+    b.addEventListener("click", function () { if (b.dataset.lang !== L.lang) L.setLang(b.dataset.lang); });
+  });
+
+  var token = ((new URLSearchParams(location.search).get("t") || "").match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i) || [""])[0];
+  var base = String((window.LEVEL_CONFIG || {}).supabaseUrl || "").replace(/\/+$/, ""), local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  var demo = !base && local, now = null, busy = false, fake = { lang: L.lang, training: true, monthly: true };
+  var MAIL = '<a href="mailto:info@snerpathjalfun.is">info@snerpathjalfun.is</a>';
+  if (demo) { var bar = document.getElementById("demo"); bar.textContent = T("Prufuútgáfa, ekkert er vistað"); bar.hidden = false; }
+
+  // Skilar { lang, training, monthly }. Villan "lykill" þýðir að hlekkurinn er ekki lengur til.
+  function call(change) {
+    if (demo) {
+      if (change) (change.what === "allt" ? ["training", "monthly"] : [change.what]).forEach(function (k) { fake[k] = change.on; });
+      return Promise.resolve({ lang: fake.lang, training: fake.training, monthly: fake.monthly });
+    }
+    var url = base + "/functions/v1/level-afthakka?t=" + encodeURIComponent(token) + (change ? "&what=" + change.what + "&on=" + (change.on ? 1 : 0) : "");
+    return fetch(url, { method: change ? "POST" : "GET", headers: { Accept: "application/json" }, credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer" }).then(function (r) {
+      if (r.status === 404) throw new Error("lykill");
+      if (!r.ok) throw new Error("villa");
+      return r.json();
+    }).then(function (p) { if (!p || typeof p.training !== "boolean" || typeof p.monthly !== "boolean") throw new Error("villa"); return p; });
+  }
+  function head(h, p) { return '<h1 class="dsp h1">' + h + '</h1><p>' + p + '</p>'; }
+  function open(cls) { return '<a class="' + cls + '" href="/level?lang=' + L.lang + '">' + T("Opna Level") + '</a>'; }
+  function message(h, p, retry) {
+    box.innerHTML = head(h, p) + '<div class="solo-acts">' + (retry ? '<button type="button" class="b1" data-retry>' + T("Reyna aftur") + '</button>' : '') + open("b2") + '</div>';
+  }
+  function dead() { message(T("Hlekkurinn virkar ekki"), T("Opnaðu hlekkinn neðst í nýjasta póstinum frá okkur. Þú getur líka breytt þessu undir Prófíll í Level eða skrifað okkur á {netfang}.", { netfang: MAIL })); }
+  function row(k, title, text) {
+    return '<button type="button" class="rofi" role="switch" aria-checked="' + now[k] + '" data-what="' + k + '"><span class="rofi-t"><b>' + title + '</b><span>' + text + '</span></span><i aria-hidden="true"></i></button>';
+  }
+  function draw() {
+    var none = !now.training && !now.monthly;
+    box.innerHTML = head(T("Tölvupóstur frá Level"), T("Veldu hvaða póst þú vilt fá. Breytingin vistast strax.")) +
+      '<section class="p post-p">' + row("training", T("Eftir hverja æfingu"), T("Mætingin og hvort þjálfari skildi eftir skilaboð.")) +
+        row("monthly", T("Mánaðarskýrslan"), T("Póstur þegar skýrsla mánaðarins er tilbúin.")) +
+        '<p class="post-l">' + (none ? T("Þú færð engan póst um æfingar eða skýrslur. Allt er áfram í Level.") : T("Þetta á ekki við um innskráningarkóða. Þeir koma alltaf þegar þú biður um þá.")) + '</p></section>' +
+      '<div class="solo-acts">' + (none ? '' : '<button type="button" class="b2" data-what="allt">' + T("Slökkva á öllum pósti") + '</button>') + open("b2") + '</div>';
+  }
+  function focus(k) { var el = box.querySelector('[data-what="' + k + '"]') || box.querySelector(".rofi"); if (el) el.focus({ preventScroll: true }); }
+  function load() {
+    if (!base && !local) { message(T("Tölvupóstur frá Level"), T("Ekki er hægt að breyta póstinum hér eins og er. Skrifaðu okkur á {netfang} og við sjáum um það.", { netfang: MAIL })); return; }
+    if (!token) { dead(); return; }
+    call().then(function (p) { now = p; draw(); }).catch(function (e) {
+      if (e.message === "lykill") dead();
+      else message(T("Tenging náðist ekki"), T("Athugaðu netið og reyndu aftur. Þú getur líka skrifað okkur á {netfang}.", { netfang: MAIL }), true);
+    });
+  }
+  box.addEventListener("click", function (e) {
+    if (e.target.closest("[data-retry]")) { box.innerHTML = '<p class="loading">' + esc(T("Hleð...")) + '</p>'; load(); return; }
+    var b = e.target.closest("[data-what]"); if (!b || busy || !now) return;
+    var k = b.dataset.what, on = k === "allt" ? false : !now[k], was = now;
+    busy = true;
+    now = { lang: was.lang, training: k === "monthly" ? was.training : on, monthly: k === "training" ? was.monthly : on };
+    draw(); focus(k);
+    call({ what: k, on: on }).then(function (p) { now = p; L.toast(on ? T("Kveikt á þessum pósti.") : k === "allt" ? T("Slökkt á öllum pósti.") : T("Slökkt á þessum pósti.")); }, function (err) {
+      now = was;
+      if (err.message === "lykill") { now = null; dead(); return; }
+      L.toast(T("Ekki tókst að vista. Reyndu aftur."), true);
+    }).then(function () { busy = false; if (now) { draw(); focus(k); } });
+  });
+  load();
+})();
+</script>
+</body>
+</html>

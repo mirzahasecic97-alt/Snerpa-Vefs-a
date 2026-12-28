@@ -2,9 +2,12 @@
    Keyrt EFTIR schema.sql í Supabase: SQL Editor, líma allt, Run. Má keyra aftur (ekkert tvöfaldast).
 
    Aðgangar (stofnaðir í Authentication, Users, Add user, með lykilorði og "Auto Confirm User"):
+   Lykilorð gildir aðeins þegar aðgangurinn hefur verið merktur. Keyrt strax eftir að aðgangarnir eru stofnaðir hér:
+     update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}') || '{"snerpa_adgangur": true}'
+     where email in ('tveir@tveir.is', 'mirzahasecic97@gmail.com');
      Þjálfari:  tveir@tveir.is
      Foreldri:  mirzahasecic97@gmail.com  (foreldri Arons)
-   Fimm aðrar prufufjölskyldur eru skráðar á netföng sem enginn á (@daemi.is), þær geta ekki skráð sig inn.
+   Fimm aðrar prufufjölskyldur eru skráðar á netföng sem enginn á (@example.invalid), þær geta ekki skráð sig inn.
 
    Hópar eru búnir til í schema.sql og hér er flett upp eftir nafni.
    Gamlir leikir og mót eru staðfest. Til að prófa biðröð þjálfara (Staðfesta) bíða:
@@ -42,12 +45,12 @@ select x.id::uuid, g.id, x.name, x.emails, true, x.joined::date,
 from (values
   ('00000000-0000-4000-b000-000000000001', 'fotbolti', '9 til 11 ára', 'Aron', array['mirzahasecic97@gmail.com'], '2026-09-06',
     (date_trunc('month', current_date) + interval '2 months' - interval '1 day')::date, 'greitt'),
-  ('00000000-0000-4000-b000-000000000002', 'fotbolti', '9 til 11 ára', 'Birta', array['birta.foreldri@daemi.is'], '2026-09-06', current_date + 20, 'prufa'),
-  ('00000000-0000-4000-b000-000000000003', 'fotbolti', '9 til 11 ára', 'Dagur', array['dagur.foreldri@daemi.is'], '2026-09-13', null, null),
-  ('00000000-0000-4000-b000-000000000004', 'fotbolti', '9 til 11 ára', 'Embla', array['embla.foreldri@daemi.is'], '2026-10-04',
+  ('00000000-0000-4000-b000-000000000002', 'fotbolti', '9 til 11 ára', 'Birta', array['birta.foreldri@example.invalid'], '2026-09-06', current_date + 20, 'prufa'),
+  ('00000000-0000-4000-b000-000000000003', 'fotbolti', '9 til 11 ára', 'Dagur', array['dagur.foreldri@example.invalid'], '2026-09-13', null, null),
+  ('00000000-0000-4000-b000-000000000004', 'fotbolti', '9 til 11 ára', 'Embla', array['embla.foreldri@example.invalid'], '2026-10-04',
     make_date(extract(year from current_date)::int + case when extract(month from current_date) >= 6 then 1 else 0 end, 5, 31), 'greitt'),
-  ('00000000-0000-4000-b000-000000000005', 'handbolti', '12 til 13 ára', 'Hekla', array['hekla.foreldri@daemi.is'], '2026-09-06', null, null),
-  ('00000000-0000-4000-b000-000000000006', 'handbolti', '12 til 13 ára', 'Jökull', array['jokull.foreldri@daemi.is'], '2026-10-04', null, null)
+  ('00000000-0000-4000-b000-000000000005', 'handbolti', '12 til 13 ára', 'Hekla', array['hekla.foreldri@example.invalid'], '2026-09-06', null, null),
+  ('00000000-0000-4000-b000-000000000006', 'handbolti', '12 til 13 ára', 'Jökull', array['jokull.foreldri@example.invalid'], '2026-10-04', null, null)
 ) as x(id, sport, gname, name, emails, joined, until, plan)
 join public.groups g on g.sport = x.sport and g.name = x.gname
 on conflict (id) do update set joined_on = excluded.joined_on, level_from = excluded.level_from, level_until = excluded.level_until,
@@ -141,7 +144,7 @@ insert into public.tournaments (id, player_id, name, place, start_date, end_date
   ('00000000-0000-4000-f000-000000000001', '00000000-0000-4000-b000-000000000001', 'Haustmót', 'Kópavogur', '2026-11-14', '2026-11-15', '2',
    'Komust í úrslitaleikinn. Frábær helgi.', 'stadfest', 'tveir@tveir.is', '2026-11-16 10:00+00', 'mirzahasecic97@gmail.com', '2026-11-15 19:00+00'),
   ('00000000-0000-4000-f000-000000000002', '00000000-0000-4000-b000-000000000002', 'Goðamót', 'Akureyri', '2026-12-19', '2026-12-20', 'undan',
-   'Komust í undanúrslit.', 'bidur', null, null, 'birta.foreldri@daemi.is', '2026-12-20 18:00+00')
+   'Komust í undanúrslit.', 'bidur', null, null, 'birta.foreldri@example.invalid', '2026-12-20 18:00+00')
 on conflict do nothing;
 
 /* Leikir. Sjálfgefnar reglur: 2 mót, 3 mörk eða 3 stoðsendingar gefa 1 stig, mest 5 á tímabili.
@@ -157,16 +160,16 @@ insert into public.matches (id, player_id, tournament_id, date, event, opponent,
   ('00000000-0000-4000-f100-000000000003', '00000000-0000-4000-b000-000000000001', null, '2026-12-21', 'Æfingaleikur', 'Haukar', '1:1', 1, 1, 1, 0, false,
    '', 'bidur', null, null, 'mirzahasecic97@gmail.com', '2026-12-21 18:00+00'),
   ('00000000-0000-4000-f100-000000000004', '00000000-0000-4000-b000-000000000002', '00000000-0000-4000-f000-000000000002', '2026-12-19', 'Goðamót', 'KA', '2:0 sigur', 2, 0, 1, 0, false,
-   '', 'bidur', null, null, 'birta.foreldri@daemi.is', '2026-12-20 18:01+00'),
+   '', 'bidur', null, null, 'birta.foreldri@example.invalid', '2026-12-20 18:01+00'),
   ('00000000-0000-4000-f100-000000000005', '00000000-0000-4000-b000-000000000002', '00000000-0000-4000-f000-000000000002', '2026-12-19', 'Goðamót', 'Þór', '1:1', 1, 1, 1, 0, false,
-   '', 'bidur', null, null, 'birta.foreldri@daemi.is', '2026-12-20 18:02+00'),
+   '', 'bidur', null, null, 'birta.foreldri@example.invalid', '2026-12-20 18:02+00'),
   ('00000000-0000-4000-f100-000000000006', '00000000-0000-4000-b000-000000000002', '00000000-0000-4000-f000-000000000002', '2026-12-20', 'Goðamót', 'Völsungur', '0:1 tap', 0, 1, 0, 0, false,
-   '', 'bidur', null, null, 'birta.foreldri@daemi.is', '2026-12-20 18:03+00'),
+   '', 'bidur', null, null, 'birta.foreldri@example.invalid', '2026-12-20 18:03+00'),
   /* Embla: sex staðfest mörk = 2 stig, spjaldið 65 (Silfur). Hún kemur á listann Spjöld til að afhenda þegar þjálfari opnar Iðkendur. */
   ('00000000-0000-4000-f100-000000000007', '00000000-0000-4000-b000-000000000004', null, '2026-11-21', 'Æfingaleikur', 'Fylkir', '4:1 sigur', 4, 1, 3, 0, false,
-   '', 'stadfest', 'tveir@tveir.is', '2026-11-22 10:00+00', 'embla.foreldri@daemi.is', '2026-11-21 18:00+00'),
+   '', 'stadfest', 'tveir@tveir.is', '2026-11-22 10:00+00', 'embla.foreldri@example.invalid', '2026-11-21 18:00+00'),
   ('00000000-0000-4000-f100-000000000008', '00000000-0000-4000-b000-000000000004', null, '2026-12-05', 'Æfingaleikur', 'Grótta', '3:3', 3, 3, 3, 0, false,
-   '', 'stadfest', 'tveir@tveir.is', '2026-12-06 10:00+00', 'embla.foreldri@daemi.is', '2026-12-05 18:00+00')
+   '', 'stadfest', 'tveir@tveir.is', '2026-12-06 10:00+00', 'embla.foreldri@example.invalid', '2026-12-05 18:00+00')
 on conflict do nothing;
 
 /* Veggurinn: ein færsla frá þjálfara, ein frá prufufjölskyldu (samþykkt) og ein sem bíður samþykkis */
@@ -177,16 +180,16 @@ from (values
   ('00000000-0000-4000-9000-000000000001', null, null, 'Velkomin á Vegginn! Hér deilum við gleðinni með fjölskyldum í Snerpu. Æfingar byrja aftur 10. janúar.',
    'birt', 'tveir@tveir.is', 'Mirza', true, null, '2026-12-20 12:00+00'),
   ('00000000-0000-4000-9000-000000000002', '9 til 11 ára', '00000000-0000-4000-b000-000000000002', 'Birta skoraði sitt fyrsta mark í dag! Takk þjálfarar 💛',
-   'birt', 'birta.foreldri@daemi.is', 'Birta', false, 'tveir@tveir.is', '2026-12-13 17:30+00'),
+   'birt', 'birta.foreldri@example.invalid', 'Birta', false, 'tveir@tveir.is', '2026-12-13 17:30+00'),
   ('00000000-0000-4000-9000-000000000003', '9 til 11 ára', '00000000-0000-4000-b000-000000000003', 'Dagur æfði sendingar í garðinum alla helgina!',
-   'bidur', 'dagur.foreldri@daemi.is', 'Dagur', false, null, '2026-12-19 10:00+00')
+   'bidur', 'dagur.foreldri@example.invalid', 'Dagur', false, null, '2026-12-19 10:00+00')
 ) as x(id, gname, player_id, body, status, author_email, author_label, from_staff, approved_by, created_at)
 left join public.groups g on g.sport = 'fotbolti' and g.name = x.gname
 on conflict (id) do nothing;
 insert into public.feed_reactions (post_id, email, emoji) values
-  ('00000000-0000-4000-9000-000000000001', 'birta.foreldri@daemi.is', '❤️'),
-  ('00000000-0000-4000-9000-000000000002', 'dagur.foreldri@daemi.is', '👏'),
-  ('00000000-0000-4000-9000-000000000002', 'embla.foreldri@daemi.is', '🔥')
+  ('00000000-0000-4000-9000-000000000001', 'birta.foreldri@example.invalid', '❤️'),
+  ('00000000-0000-4000-9000-000000000002', 'dagur.foreldri@example.invalid', '👏'),
+  ('00000000-0000-4000-9000-000000000002', 'embla.foreldri@example.invalid', '🔥')
 on conflict do nothing;
 
 /* Æfingamyndbönd: 216 klippur af YouTube fyrir 6 til 14 ára, 200 í fótbolta (50 í hverri færni) og 16 í handbolta (185 eru Shorts).

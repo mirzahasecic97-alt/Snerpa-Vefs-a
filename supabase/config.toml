@@ -1,0 +1,10 @@
+# Snerpa Level: stillingar fyrir Supabase CLI. Verkefnið sjálft er valið með "supabase link".
+project_id = "snerpa-level"
+
+# Kallað af pg_cron með eigin leyndarmáli (x-level-cron), ekki með innskráningu
+[functions.level-postur]
+verify_jwt = false
+
+# Hlekkurinn í póstinum: foreldrið þarf ekki að vera innskráð, lykillinn í slóðinni ræður
+[functions.level-afthakka]
+verify_jwt = false

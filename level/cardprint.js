@@ -6,6 +6,7 @@
 (function () {
   "use strict";
   var L = window.Level, esc = L.esc;
+  function T(is, vars) { return esc(L.t(is, vars)); } // þýddur texti fyrir html, sjá L.t í level.js
   var W = 63, H = 88, PW = 210, PH = 297, BLEED = 3;
   var MARK_FROM = 3.5, MARK_LEN = 4; // skurðmerki: byrja 3,5 mm frá brún spjalds, 4 mm löng, svo þau lendi aldrei á blæðingunni
   var SMARK = "/assets/img/level/snerpa-s.png", WORD = "/assets/img/lvl-wordmark-yellow.png";
@@ -70,12 +71,12 @@
       (c.photo ? '<img class="pc-photo' + (c.cut ? ' cut' : '') + '" src="' + esc(c.photo) + '" alt="">' + sHex("pc-s") : '') +
       '<b class="dsp pc-ovr">' + esc(c.ovr) + '</b><p class="pc-pos">' + [pos, nr].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join("") + '</p>' +
       '<div class="pc-foot"><div class="pc-who">' + nameHtml(c.name) + '<span class="pc-tier">' + esc(L.CARD_TIERS[c.tier].label) + '</span></div>' +
-        '<div class="pc-stats">' + ks.map(function (k, i) { return '<span>' + esc(L.STAT_CODE[k] || String(k).slice(0, 3).toUpperCase()) + '<b>' + vals[i] + '</b></span>'; }).join("") + '</div></div></div>';
+        '<div class="pc-stats">' + ks.map(function (k, i) { return '<span>' + esc(L.STAT_CODE[k] || L.t(k).slice(0, 3).toUpperCase()) + '<b>' + vals[i] + '</b></span>'; }).join("") + '</div></div></div>';
   }
   function backHtml(c) {
     return '<div class="pc-face pc-bk"><svg class="pc-engrave" viewBox="0 0 390 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="' + L.CARD_ENGRAVE + '"/></svg>' +
       sHex("pc-bs") + '<img class="pc-word" src="' + WORD + '" alt="Snerpa Level">' +
-      '<div class="pc-bt"><b>' + esc(L.CARD_TIERS[c.tier].label) + '</b><span>Náð ' + esc(c.date) + '</span><span>snerpathjalfun.is</span></div></div>';
+      '<div class="pc-bt"><b>' + esc(L.CARD_TIERS[c.tier].label) + '</b><span>' + T("Náð {dags}", { dags: c.date }) + '</span><span>snerpathjalfun.is</span></div></div>';
   }
   function cardHtml(c, at, o, back) {
     var b = o.bleed ? BLEED : SPARE;
@@ -87,7 +88,7 @@
     function sheet(list, back) {
       var spots = list.map(function (c, i) { return place(lay, i, back); });
       return '<div class="pc-sheet">' + list.map(function (c, i) { return cardHtml(c, spots[i], o, back); }).join("") + linesHtml(o, spots, back) +
-        (back ? '' : '<p class="pc-check">Þessi lína á að vera 50 mm. Annars er stærðin röng.</p>') + '</div>';
+        (back ? '' : '<p class="pc-check">' + T("Þessi lína á að vera 50 mm. Annars er stærðin röng.") + '</p>') + '</div>';
     }
     for (var i = 0; i < o.cards.length; i += per) {
       var part = o.cards.slice(i, i + per);
@@ -106,10 +107,10 @@
   function opt(key, label) { return '<button type="button" class="b2" data-pco="' + key + '" aria-pressed="' + !!O[key] + '">' + label + '</button>'; }
   function draw() {
     var r = root(), sheets = sheetsHtml(O), n = O.cards.length;
-    r.innerHTML = '<div class="pcp-bar"><div class="pcp-t"><h2 class="c-h2" id="pcp-h" tabindex="-1">Prenta ' + (n === 1 ? 'spjald: ' + esc(O.cards[0].name) : n + ' spjöld') + '</h2>' +
-        '<p>Veldu A4 og 100% stærð. ' + (O.back ? 'Prentaðu báðum megin og snúðu blaðinu um langhliðina.' : 'Prentaðu á þykkan pappír.') + '</p></div>' +
-      '<div class="pcp-o" role="group" aria-label="Stillingar">' + opt("back", "Bakhlið") + opt("bleed", "3 mm blæðing og skurðmerki") + (n > 1 ? opt("single", "Eitt spjald á blað") : '') + '</div>' +
-      '<div class="pcp-b"><button type="button" class="b1" data-pcprint="1" disabled>Sæki myndir...</button><button type="button" class="b2" data-pcclose="1">Loka</button></div></div>' +
+    r.innerHTML = '<div class="pcp-bar"><div class="pcp-t"><h2 class="c-h2" id="pcp-h" tabindex="-1">' + (n === 1 ? T("Prenta spjald: {nafn}", { nafn: O.cards[0].name }) : T("Prenta {n} spjöld", { n: n })) + '</h2>' +
+        '<p>' + T("Veldu A4 og 100% stærð.") + ' ' + T(O.back ? "Prentaðu báðum megin og snúðu blaðinu um langhliðina." : "Prentaðu á þykkan pappír.") + '</p></div>' +
+      '<div class="pcp-o" role="group" aria-label="' + T("Stillingar") + '">' + opt("back", T("Bakhlið")) + opt("bleed", T("3 mm blæðing og skurðmerki")) + (n > 1 ? opt("single", T("Eitt spjald á blað")) : '') + '</div>' +
+      '<div class="pcp-b"><button type="button" class="b1" data-pcprint="1" disabled>' + T("Sæki myndir...") + '</button><button type="button" class="b2" data-pcclose="1">' + T("Loka") + '</button></div></div>' +
       '<div class="pcp-s">' + sheets.join("") + '</div>';
     fit(); ready();
   }
@@ -125,8 +126,8 @@
     Promise.all(imgs).then(function () {
       if (O !== mine || !root()) return;
       var b = root().querySelector("[data-pcprint]"); if (!b) return;
-      b.disabled = false; b.textContent = "Prenta";
-      if (bad) L.toast("Ein mynd náðist ekki. Lokaðu og opnaðu aftur.", true);
+      b.disabled = false; b.textContent = L.t("Prenta");
+      if (bad) L.toast(L.t("Ein mynd náðist ekki. Lokaðu og opnaðu aftur."), true);
     });
   }
   function onClick(e) {

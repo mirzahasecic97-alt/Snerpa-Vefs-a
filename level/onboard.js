@@ -5,10 +5,14 @@
 (function () {
   "use strict";
   var L = window.Level, esc = L.esc;
+  // Textarnir eru þýddir þegar þeir eru birtir, sjá L.t í level.js. T skilar texta fyrir html, H tekur líka við html í breytunum ({netfang}: "<b>..</b>")
+  function T(is, vars) { return esc(L.t(is, vars)); }
+  function H(is, html) { return T(is).replace(/\{(\w+)\}/g, function (m, k) { return html[k] === undefined ? m : html[k]; }); }
   var N = L.SETUP_STEPS.length;
   var S_IMG = "/assets/img/level/snerpa-s.png";
 
-  /* Tillögur. Félagið, draumurinn og markmiðið má líka skrifa eða breyta undir Prófíll og Markmið. */
+  /* Tillögur. Félagið, draumurinn og markmiðið má líka skrifa eða breyta undir Prófíll og Markmið.
+     Draumur og markmið úr listunum vistast á íslensku og eru þýdd þegar þau eru birt (L.tx). */
   var CLUBS = ["FH", "Haukar", "Breiðablik", "Stjarnan"];
   var DREAMS = ["Atvinnumaður", "Atvinnukona", "Spila með landsliðinu", "Spila á Laugardalsvelli", "Verða fyrirliði"];
   // Tilbúin markmið með tölu: [texti, tala]. Sömu dálkar og önnur markmið (body, target).
@@ -16,6 +20,8 @@
     fotbolti: [["Halda bolta á lofti 20 sinnum", 20], ["Halda bolta á lofti 50 sinnum", 50], ["Skora 5 mörk", 5], ["Gefa 5 stoðsendingar", 5], ["Æfa heima 10 sinnum", 10]],
     handbolti: [["Skora 10 mörk", 10], ["Gefa 5 stoðsendingar", 5], ["Æfa heima 10 sinnum", 10]]
   };
+  // Textinn í draumareitnum: tillaga á ensku verður aftur íslenska tillagan, annað er vistað eins og það er skrifað
+  function dreamValue(text) { var x = String(text).trim(); return DREAMS.filter(function (d) { return L.t(d) === x; })[0] || text; }
   // Staðirnir á vellinum í prósentum. Liðið sækir til hægri. Kantmaður á tvo staði, sá seinni er aðeins fyrir snertingu.
   var SPOTS = [["Markmaður", 8, 50], ["Varnarmaður", 28, 50], ["Miðjumaður", 50, 50], ["Kantmaður", 70, 17], ["Kantmaður", 70, 83], ["Sóknarmaður", 86, 50]];
 
@@ -62,9 +68,9 @@
       '<div class="kort-head"><b class="dsp kort-ovr">' + (rated ? c.ovr : "?") + '</b><span class="fn-hlid">' + slot("position", pos, "", "kort-pos") + slot("number", has(v.number) ? "#" + v.number : "", "", "dsp fn-nr") + '</span></div>' +
       '<div class="fn-mid"><svg class="kort-radar" viewBox="-120 -112 240 224" aria-hidden="true"><path d="' + L.RADAR_GUIDE + '" class="rd-guide"/>' +
         (photo ? '' : '<image class="rd-s" href="' + S_IMG + '" x="-34" y="-21.6" width="68" height="43.2"/>') + '</svg>' + photo + '</div>' +
-      '<div class="fn-rond">' + slot("name", v.name, "Nafn", "dsp fn-nafn") + slot("club", v.club, "Félag", "fn-fel") +
-        (v.dream ? '<span class="fn-dr' + (v.fresh === "dream" ? ' nytt' : '') + '">' + esc(v.dream) + '</span>' : '') +
-        '<span class="fn-bid' + (v.fresh === "goal" ? ' nytt' : '') + '">' + (v.goal ? 'Fyrsta markmið: ' + esc(v.goal) : rated ? esc(L.cardTier(c.ovr).label) : 'Fyrsta einkunn kemur frá þjálfara') + '</span></div>' +
+      '<div class="fn-rond">' + slot("name", v.name, T("Nafn"), "dsp fn-nafn") + slot("club", v.club, T("Félag"), "fn-fel") +
+        (v.dream ? '<span class="fn-dr' + (v.fresh === "dream" ? ' nytt' : '') + '">' + esc(L.tx(v.dream)) + '</span>' : '') +
+        '<span class="fn-bid' + (v.fresh === "goal" ? ' nytt' : '') + '">' + (v.goal ? T("Fyrsta markmið: {markmid}", { markmid: L.tx(v.goal) }) : rated ? esc(L.cardTier(c.ovr).label) : T("Fyrsta einkunn kemur frá þjálfara")) + '</span></div>' +
     '</div></div>';
     var back = '<div class="kort-rim"><div class="kort-face fn-bak">' +
       '<svg class="kort-engrave" viewBox="0 0 390 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="' + L.CARD_ENGRAVE + '"/></svg>' +
@@ -72,9 +78,9 @@
       '<div class="fn-mid">' + (has(v.number) ? '<b class="dsp fn-stort' + (String(v.number).length > 1 ? ' tveir' : '') + '">' + esc(v.number) + '</b>' : '') +
         (photo || '<img class="fn-s" src="' + S_IMG + '" alt="">') + '</div>' +
       '<div class="fn-rond"><span class="dsp fn-nafn">' + esc(v.name) + '</span>' +
-        (v.club || v.position ? '<span class="fn-fel">' + esc([v.club, v.position].filter(Boolean).join(", ")) + '</span>' : '') +
-        (v.dream ? '<span class="dsp fn-draumur" style="font-size:' + fit(v.dream, 27, 330) + 'px">' + esc(v.dream) + '</span>' : '') +
-        (rated ? '' : '<span class="fn-bid">Fyrsta einkunn kemur frá þjálfara</span>') + '</div>' +
+        (v.club || v.position ? '<span class="fn-fel">' + esc([v.club, v.position && L.tx(v.position)].filter(Boolean).join(", ")) + '</span>' : '') +
+        (v.dream ? '<span class="dsp fn-draumur" style="font-size:' + fit(L.tx(v.dream), 27, 330) + 'px">' + esc(L.tx(v.dream)) + '</span>' : '') +
+        (rated ? '' : '<span class="fn-bid">' + T("Fyrsta einkunn kemur frá þjálfara") + '</span>') + '</div>' +
     '</div></div>';
     return '<div class="kort t-' + tk + '"><div class="flip' + (side ? ' snuid' : '') + '"><div class="hlid fram"' + (side ? ' aria-hidden="true"' : '') + '>' + front + '</div><div class="hlid bak"' + (side ? '' : ' aria-hidden="true"') + '>' + back + '</div></div></div>';
   }
@@ -134,7 +140,7 @@
 
     /* ---------- Skjáirnir ---------- */
     function chips(list, cur, attr) {
-      return '<div class="fn-chips">' + list.map(function (x) { return '<button type="button" class="b2 fn-chip" data-' + attr + '="' + esc(x) + '" aria-pressed="' + (cur === x) + '">' + esc(x) + '</button>'; }).join("") + '</div>';
+      return '<div class="fn-chips">' + list.map(function (x) { return '<button type="button" class="b2 fn-chip" data-' + attr + '="' + esc(x) + '" aria-pressed="' + (cur === x) + '">' + esc(L.tx(x)) + '</button>'; }).join("") + '</div>';
     }
     function h(title, text) { return '<h1 class="dsp fn-h" id="fn-h" tabindex="-1">' + title + '</h1>' + (text ? '<p class="fn-t">' + text + '</p>' : ''); }
     function photoStep() {
@@ -142,58 +148,60 @@
       function file(id, icon, text, cap, cls) {
         return '<label class="' + cls + ' file fn-file' + off + '">' + ic(icon, 26) + text + '<input type="file" class="sr" data-foto id="' + id + '" accept="image/jpeg,image/png,image/webp,image/heic"' + (cap ? ' capture="environment"' : '') + dis + '></label>';
       }
-      return h('Settu mynd á spjaldið', 'Best er mynd þar sem ' + esc(first(p.name)) + ' sést vel. Bakgrunnurinn er klipptur burt.') +
-        '<p class="fn-nafnl"><span>Nafn á spjaldinu</span><b>' + esc(p.name) + '</b><small>Nafnið kemur úr skráningunni hjá þjálfara.</small></p>' +
-        '<div class="fn-tveir">' + (touch ? file("fn-taka", "camera", "Taka mynd", true, "b2") : '') + file("fn-velja", "image", saved.photo_path ? "Skipta um mynd" : "Velja mynd", false, "b2") + '</div>' +
-        '<p class="fn-s1" role="status">' + (st.busy ? esc(st.busy) : saved.photo_path ? 'Myndin er komin á spjaldið.' : 'Aðeins þú og þjálfarar Snerpu sjáið myndina.') + '</p>';
+      return h(T("Settu mynd á spjaldið"), T("Best er mynd þar sem {nafn} sést vel. Bakgrunnurinn er klipptur burt.", { nafn: first(p.name) })) +
+        '<p class="fn-nafnl"><span>' + T("Nafn á spjaldinu") + '</span><b>' + esc(p.name) + '</b><small>' + T("Nafnið kemur úr skráningunni hjá þjálfara.") + '</small></p>' +
+        '<div class="fn-tveir">' + (touch ? file("fn-taka", "camera", T("Taka mynd"), true, "b2") : '') + file("fn-velja", "image", T(saved.photo_path ? "Skipta um mynd" : "Velja mynd"), false, "b2") + '</div>' +
+        '<p class="fn-s1" role="status">' + (st.busy ? esc(st.busy) : T(saved.photo_path ? "Myndin er komin á spjaldið." : "Aðeins þú og þjálfarar Snerpu sjáið myndina.")) + '</p>';
     }
     function clubStep() {
-      return h('Hvaða félag og númer?') +
-        '<div class="fn-reitir"><div><label for="fn-club">Félag</label><input class="inp" id="fn-club" type="text" maxlength="80" autocomplete="off" enterkeyhint="next" value="' + esc(st.club) + '" placeholder="Nafn félagsins"></div>' +
-        '<div class="fn-num"><label for="fn-num">Treyjunúmer</label><input class="inp" id="fn-num" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="go" value="' + esc(st.number) + '" placeholder="0 til 99"></div></div>' +
+      return h(T("Hvaða félag og númer?")) +
+        '<div class="fn-reitir"><div><label for="fn-club">' + T("Félag") + '</label><input class="inp" id="fn-club" type="text" maxlength="80" autocomplete="off" enterkeyhint="next" value="' + esc(st.club) + '" placeholder="' + T("Nafn félagsins") + '"></div>' +
+        '<div class="fn-num"><label for="fn-num">' + T("Treyjunúmer") + '</label><input class="inp" id="fn-num" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="go" value="' + esc(st.number) + '" placeholder="' + T("0 til 99") + '"></div></div>' +
         chips(CLUBS, st.club.trim(), "felag");
     }
     function pitchStep() {
       var list = L.POSITIONS[sport] || [];
-      var html = h('Hvar spilar þú?', sport === "fotbolti" ? 'Ýttu á þinn stað á vellinum. Þið getið breytt þessu hvenær sem er.' : '');
+      var html = h(T("Hvar spilar þú?"), sport === "fotbolti" ? T("Ýttu á þinn stað á vellinum. Þið getið breytt þessu hvenær sem er.") : '');
       if (sport === "fotbolti") {
-        html += '<div class="fn-vollur" role="group" aria-label="Fótboltavöllur"><svg viewBox="0 0 360 210" preserveAspectRatio="none" aria-hidden="true">' +
+        html += '<div class="fn-vollur" role="group" aria-label="' + T("Fótboltavöllur") + '"><svg viewBox="0 0 360 210" preserveAspectRatio="none" aria-hidden="true">' +
           '<g class="fn-gras">' + [0, 1, 2, 3, 4, 5].map(function (i) { return '<rect x="' + i * 60 + '" y="0" width="60" height="210"' + (i % 2 ? ' class="l"' : '') + '/>'; }).join("") + '</g>' +
           '<path class="fn-lina" vector-effect="non-scaling-stroke" d="M8 8H352V202H8z M180 8V202 M180 73a32 32 0 1 0 .01 0z M8 52H58V158H8 M8 82H26V128H8 M352 52H302V158H352 M352 82H334V128H352"/></svg>' +
           SPOTS.map(function (s, i) {
             var twin = i > 0 && SPOTS[i - 1][0] === s[0], on = st.position === s[0];
-            return '<button type="button" class="fn-stad" style="left:' + s[1] + '%;top:' + s[2] + '%" data-stada="' + s[0] + '" aria-pressed="' + on + '"' + (twin ? ' tabindex="-1" aria-hidden="true"' : ' aria-label="' + s[0] + '"') + '><span>' + L.POS_CODE[s[0]] + '</span></button>';
+            return '<button type="button" class="fn-stad" style="left:' + s[1] + '%;top:' + s[2] + '%" data-stada="' + s[0] + '" aria-pressed="' + on + '"' + (twin ? ' tabindex="-1" aria-hidden="true"' : ' aria-label="' + T(s[0]) + '"') + '><span>' + L.POS_CODE[s[0]] + '</span></button>';
           }).join("") + '</div>';
       }
       return html + chips(list, st.position, "stada").replace('fn-chips', 'fn-chips fn-stodur');
     }
     function dreamStep() {
-      return h('Hver er draumurinn?', 'Veldu eða skrifaðu þinn eigin.') +
-        chips(DREAMS, st.dream.trim(), "draumur") +
-        '<label class="sr" for="fn-dream">Draumurinn með eigin orðum</label><input class="inp" id="fn-dream" type="text" maxlength="80" autocomplete="off" enterkeyhint="go" value="' + esc(st.dream) + '" placeholder="Mín eigin orð">';
+      var cur = st.dream.trim(), seen = {};
+      // Atvinnumaður og Atvinnukona eru sama orðið á ensku og þá er aðeins einn hnappur, sá sem er valinn ef annar hvor er það
+      var list = DREAMS.filter(function (x) { var w = L.t(x); if (seen[w] || (x !== cur && DREAMS.indexOf(cur) >= 0 && L.t(cur) === w)) return false; return (seen[w] = true); });
+      return h(T("Hver er draumurinn?"), T("Veldu eða skrifaðu þinn eigin.")) +
+        chips(list, cur, "draumur") +
+        '<label class="sr" for="fn-dream">' + T("Draumurinn með eigin orðum") + '</label><input class="inp" id="fn-dream" type="text" maxlength="80" autocomplete="off" enterkeyhint="go" value="' + esc(L.tx(st.dream)) + '" placeholder="' + T("Mín eigin orð") + '">';
     }
     function goalStep() {
       var list = (GOALS[sport] || []).slice();
       // Markmið sem var valið áður en er ekki í listanum
       if (st.goal && !list.some(function (g) { return g[0] === st.goal; })) list = [[st.goal, null]].concat(list).slice(0, 5);
-      return h('Fyrsta markmiðið', 'Veldu eitt til að byrja á. Þið skráið hvernig gengur undir Markmið.') +
+      return h(T("Fyrsta markmiðið"), T("Veldu eitt til að byrja á. Þið skráið hvernig gengur undir Markmið.")) +
         '<div class="fn-mork">' + list.map(function (g) {
-          return '<button type="button" class="b2 fn-mark" data-mark="' + esc(g[0]) + '" aria-pressed="' + (st.goal === g[0]) + '">' + (g[1] ? '<b class="dsp">' + g[1] + '</b>' : '') + '<span>' + esc(g[0]) + '</span></button>';
+          return '<button type="button" class="b2 fn-mark" data-mark="' + esc(g[0]) + '" aria-pressed="' + (st.goal === g[0]) + '">' + (g[1] ? '<b class="dsp">' + g[1] + '</b>' : '') + '<span>' + esc(L.tx(g[0])) + '</span></button>';
         }).join("") + '</div>';
     }
     function consentStep() {
-      var was = lastConsent(), T = L.CONSENT_TEXT;
-      return '<p class="fn-foreldri">' + ic("foreldri", 22) + 'Fyrir foreldri</p>' + h(esc(T.q), esc(T.short)) +
-        '<div class="yn fn-yn" role="group" aria-labelledby="fn-h"><button type="button" class="b2" data-leyfi="1" aria-pressed="' + (st.consent === true) + '">' + ic("check") + 'Já</button>' +
-          '<button type="button" class="b2" data-leyfi="0" aria-pressed="' + (st.consent === false) + '">' + ic("cross") + 'Nei</button></div>' +
-        '<p class="fn-s1">' + (was ? 'Svarið ykkar núna er ' + (was.granted ? 'já' : 'nei') + '. ' : '') + 'Level virkar eins hvort sem svarið er já eða nei. Þú getur breytt svarinu hvenær sem er undir Prófíll.</p>' +
-        '<details class="nanar"><summary>Nánar</summary><p>' + esc(T.more) + '</p></details>' +
-        '<p class="fn-hlekkur"><a href="/personuvernd#level" target="_blank" rel="noopener">Persónuvernd í Level: hvað er skráð og hver sér það</a></p>';
+      var was = lastConsent(), C = L.CONSENT_TEXT;
+      return '<p class="fn-foreldri">' + ic("foreldri", 22) + T("Fyrir foreldri") + '</p>' + h(esc(C.q), esc(C.short)) +
+        '<div class="yn fn-yn" role="group" aria-labelledby="fn-h"><button type="button" class="b2" data-leyfi="1" aria-pressed="' + (st.consent === true) + '">' + ic("check") + T("Já") + '</button>' +
+          '<button type="button" class="b2" data-leyfi="0" aria-pressed="' + (st.consent === false) + '">' + ic("cross") + T("Nei") + '</button></div>' +
+        '<p class="fn-s1">' + (was ? T(was.granted ? "Svarið ykkar núna er já." : "Svarið ykkar núna er nei.") + ' ' : '') + T("Level virkar eins hvort sem svarið er já eða nei. Þú getur breytt svarinu hvenær sem er undir Prófíll.") + '</p>' +
+        '<details class="nanar"><summary>' + T("Nánar") + '</summary><p>' + esc(C.more) + '</p></details>' +
+        '<p class="fn-hlekkur"><a href="' + (L.lang === "en" ? '/en' : '') + '/personuvernd#level" target="_blank" rel="noopener">' + T("Persónuvernd í Level: hvað er skráð og hver sér það") + '</a></p>';
     }
     function body() {
-      var n = esc(first(p.name));
       switch (key()) {
-        case "byrja": return h('Búum til spjaldið þitt', 'Hæ ' + n + '! Svaraðu nokkrum spurningum og horfðu á spjaldið fyllast út. Best er að gera þetta með foreldri.');
+        case "byrja": return h(T("Búum til spjaldið þitt"), T("Hæ {nafn}! Svaraðu nokkrum spurningum og horfðu á spjaldið fyllast út. Best er að gera þetta með foreldri.", { nafn: first(p.name) }));
         case "mynd": return photoStep();
         case "felag": return clubStep();
         case "stada": return pitchStep();
@@ -201,21 +209,21 @@
         case "markmid": return goalStep();
         case "leyfi": return consentStep();
       }
-      return h('Spjaldið þitt er tilbúið', L.setupDone(saved) && ctx.card && has(ctx.card.ovr) ? 'Allt er komið á sinn stað.' : 'Nú tekur þjálfarinn við. Tölurnar koma eftir fyrstu einkunn.');
+      return h(T("Spjaldið þitt er tilbúið"), T(L.setupDone(saved) && ctx.card && has(ctx.card.ovr) ? "Allt er komið á sinn stað." : "Nú tekur þjálfarinn við. Tölurnar koma eftir fyrstu einkunn."));
     }
     function foot() {
       var k = key(), ans = answered(), skip = ["mynd", "felag", "stada", "draumur", "markmid"].indexOf(k) >= 0 && !ans;
-      var back = st.step > 1 ? '<button type="button" class="b2 fn-back" data-fn="back" aria-label="Til baka"' + (st.busy ? ' disabled' : '') + '>' + ic("back", 24) + '</button>' : '';
+      var back = st.step > 1 ? '<button type="button" class="b2 fn-back" data-fn="back" aria-label="' + T("Til baka") + '"' + (st.busy ? ' disabled' : '') + '>' + ic("back", 24) + '</button>' : '';
       if (k === "spjald") {
-        return back + (ctx.next ? '<button type="button" class="b2 fn-skip" data-fn="next">Næst: ' + esc(first(ctx.next.name)) + '</button>' : '') +
-          '<button type="button" class="b1 fn-go" data-fn="open"' + (st.busy ? ' disabled' : '') + '>Opna Level' + ic("go") + '</button>';
+        return back + (ctx.next ? '<button type="button" class="b2 fn-skip" data-fn="next">' + T("Næst: {nafn}", { nafn: first(ctx.next.name) }) + '</button>' : '') +
+          '<button type="button" class="b1 fn-go" data-fn="open"' + (st.busy ? ' disabled' : '') + '>' + T("Opna Level") + ic("go") + '</button>';
       }
-      return back + (skip ? '<button type="button" class="b2 fn-skip" data-fn="skip"' + (st.busy ? ' disabled' : '') + '>Sleppa</button>' : '') +
-        '<button type="button" class="b1 fn-go" data-fn="go"' + (!ans || st.busy ? ' disabled' : '') + '>' + (k === "byrja" ? 'Byrja' : 'Áfram') + ic("go") + '</button>';
+      return back + (skip ? '<button type="button" class="b2 fn-skip" data-fn="skip"' + (st.busy ? ' disabled' : '') + '>' + T("Sleppa") + '</button>' : '') +
+        '<button type="button" class="b1 fn-go" data-fn="go"' + (!ans || st.busy ? ' disabled' : '') + '>' + T(k === "byrja" ? "Byrja" : "Áfram") + ic("go") + '</button>';
     }
     function kidsRow() {
       if (!ctx.kids || ctx.kids.length < 2 || ctx.rerun) return "";
-      return '<div class="fn-kids' + (st.step === opened ? ' syna' : '') + '" role="group" aria-label="Veldu barn">' + ctx.kids.map(function (k) {
+      return '<div class="fn-kids' + (st.step === opened ? ' syna' : '') + '" role="group" aria-label="' + T("Veldu barn") + '">' + ctx.kids.map(function (k) {
         return '<button type="button" class="b2" data-fnkid="' + esc(k.id) + '" aria-pressed="' + (k.id === p.id) + '">' + esc(first(k.name)) + '</button>';
       }).join("") + '</div>';
     }
@@ -230,10 +238,11 @@
       if (!alive) return;
       root.innerHTML = '<div class="fn" data-skref="' + key() + '">' +
         '<header class="fn-top"><img class="lv-brand-word" src="/assets/img/lvl-wordmark-yellow.png" alt="Snerpa Level" width="705" height="241">' +
-          '<div class="fn-prog" role="progressbar" aria-valuemin="1" aria-valuemax="' + N + '" aria-valuenow="' + st.step + '" aria-valuetext="Skref ' + st.step + ' af ' + N + '">' +
+          '<div class="fn-prog" role="progressbar" aria-valuemin="1" aria-valuemax="' + N + '" aria-valuenow="' + st.step + '" aria-valuetext="' + T("Skref {n} af {alls}", { n: st.step, alls: N }) + '">' +
             L.SETUP_STEPS.map(function (x, i) { return '<i' + (i < st.step ? ' class="on"' : '') + '></i>'; }).join("") + '</div>' +
-          (key() === "spjald" ? '' : '<button type="button" class="fn-later" data-fn="later">' + (ctx.rerun ? 'Loka' : 'Klára seinna') + '</button>') + '</header>' +
-        '<main class="fn-main" id="efni"><div class="fn-stage"><div class="fn-kort" role="img" aria-label="Spjaldið: ' + esc(p.name) + '"></div></div>' +
+          (key() === "byrja" && ctx.lang ? ctx.lang : '') + // tungumálið er valið í fyrsta skrefi, á meðan ekkert er skrifað
+          (key() === "spjald" ? '' : '<button type="button" class="fn-later" data-fn="later">' + T(ctx.rerun ? "Loka" : "Klára seinna") + '</button>') + '</header>' +
+        '<main class="fn-main" id="efni"><div class="fn-stage"><div class="fn-kort" role="img" aria-label="' + T("Spjaldið: {nafn}", { nafn: p.name }) + '"></div></div>' +
           '<section class="fn-q">' + kidsRow() + '<form class="fn-form" novalidate>' + body() + '</form></section></main>' +
         '<footer class="fn-foot"></footer></div>';
       paintCard(); paintFoot(); layout();
@@ -270,7 +279,7 @@
     function hold() { ready = Date.now() + 450; }
     function go(n, focus) { hold(); st.step = Math.max(1, Math.min(N, n)); st.flip = false; st.busy = ""; if (st.step === 2) st.fresh = "name"; render(focus !== false); }
     function failed(err) {
-      L.toast(err && err.message === "lokad" ? "Þú hefur ekki aðgang að þessu." : "Ekki tókst að vista. Athugaðu netið og reyndu aftur.", true);
+      L.toast(L.t(err && err.message === "lokad" ? "Þú hefur ekki aðgang að þessu." : "Ekki tókst að vista. Athugaðu netið og reyndu aftur."), true);
     }
     function bad(err) { st.busy = ""; paintFoot(); failed(err); }
 
@@ -284,7 +293,7 @@
       if (st.busy || !alive) return;
       var k = key(), step = ctx.rerun ? {} : { onboard_step: Math.max(saved.onboard_step || 0, st.step + 1) }, job = Promise.resolve();
       if (step.onboard_step === saved.onboard_step) step = {};
-      st.busy = "Vista..."; paintFoot();
+      st.busy = L.t("Vista..."); paintFoot();
       if (k === "markmid") job = saveGoal();
       if (k === "leyfi" && st.consent !== null) {
         var was = lastConsent(), yes = st.consent;
@@ -300,15 +309,15 @@
       var after = function (err) {
         if (!alive) return;
         end(); then();
-        if (err) failed(err); else if (open) L.toast("Svarið um myndir var ekki vistað. Þú getur svarað undir Prófíll.", true);
+        if (err) failed(err); else if (open) L.toast(L.t("Svarið um myndir var ekki vistað. Þú getur svarað undir Prófíll."), true);
       };
       if (!Object.keys(changedFields()).length && (!st.goal || st.goal === st.savedGoal)) { after(); return; }
-      st.busy = "Vista..."; st.up = false; paintFoot();
+      st.busy = L.t("Vista..."); st.up = false; paintFoot();
       saveGoal().then(function () { return save(); }).then(function () { after(); }, function (e) { after(e || new Error("ekki vistað")); });
     }
     function finish(next) {
       if (st.busy) return;
-      st.busy = "Opna..."; paintFoot();
+      st.busy = L.t("Opna..."); paintFoot();
       var now = new Date().toISOString();
       var after = function (row) { end(); ctx.onDone(next || null, row || null); };
       // Appið opnast þótt vistunin bregðist. Þá sést spjaldið aftur næst.
@@ -316,10 +325,10 @@
       api.saveProfile({ player_id: p.id, onboard_step: N, onboarded_at: now }).then(function () { saved.onboarded_at = now; saved.onboard_step = N; after(saved); }, function () { L.laterFlag(p.id, true); after(); });
     }
     function upload(file) {
-      if (!/^image\//.test(file.type || "image/")) { L.toast("Þetta er ekki mynd.", true); return; }
-      st.busy = "Klippi bakgrunninn burt..."; st.up = true; render(false);
+      if (!/^image\//.test(file.type || "image/")) { L.toast(L.t("Þetta er ekki mynd."), true); return; }
+      st.busy = L.t("Klippi bakgrunninn burt..."); st.up = true; render(false);
       L.cutoutImage(file).catch(function () { return L.shrinkImage(file); }).then(function (blob) {
-        if (alive && st.up) { st.busy = "Hleð upp mynd..."; var s = root.querySelector(".fn-s1"); if (s) s.textContent = st.busy; }
+        if (alive && st.up) { st.busy = L.t("Hleð upp mynd..."); var s = root.querySelector(".fn-s1"); if (s) s.textContent = st.busy; }
         return api.uploadPhoto(p.id, blob).then(function (path) {
           saved.photo_path = path; st.cut = blob.type === "image/png"; st.photo = URL.createObjectURL(blob);
         });
@@ -329,7 +338,7 @@
         st.busy = ""; st.up = false; st.fresh = "photo"; render(false);
       }, function () {
         if (alive && st.up) { st.busy = ""; st.up = false; render(false); }
-        L.toast("Ekki tókst að vista myndina. Prófaðu aðra mynd.", true);
+        L.toast(L.t("Ekki tókst að vista myndina. Prófaðu aðra mynd."), true);
       });
     }
 
@@ -349,7 +358,7 @@
       if (st.busy) return;
       if (d.felag) { st.club = st.club === d.felag ? "" : d.felag; document.getElementById("fn-club").value = st.club; st.fresh = "club"; press("[data-felag]", function (x) { return x.dataset.felag === st.club; }); }
       if (d.stada) { st.position = d.stada; st.fresh = "position"; press("[data-stada]", function (x) { return x.dataset.stada === st.position; }); }
-      if (d.draumur) { st.dream = st.dream === d.draumur ? "" : d.draumur; document.getElementById("fn-dream").value = st.dream; st.fresh = "dream"; press("[data-draumur]", function (x) { return x.dataset.draumur === st.dream; }); }
+      if (d.draumur) { st.dream = st.dream === d.draumur ? "" : d.draumur; document.getElementById("fn-dream").value = L.tx(st.dream); st.fresh = "dream"; press("[data-draumur]", function (x) { return x.dataset.draumur === st.dream; }); }
       if (d.mark) { st.goal = d.mark; st.fresh = "goal"; press("[data-mark]", function (x) { return x.dataset.mark === st.goal; }); }
       if (d.leyfi) { st.consent = d.leyfi === "1"; press("[data-leyfi]", function (x) { return x.dataset.leyfi === d.leyfi; }); }
       if (!d.leyfi) paintCard();
@@ -359,7 +368,7 @@
       var t = e.target;
       if (t.id === "fn-club") { st.club = t.value; press("[data-felag]", function (x) { return x.dataset.felag === t.value.trim(); }); }
       else if (t.id === "fn-num") { t.value = t.value.replace(/\D/g, "").slice(0, 2); st.number = t.value === "" ? "" : String(+t.value); }
-      else if (t.id === "fn-dream") { st.dream = t.value; press("[data-draumur]", function (x) { return x.dataset.draumur === t.value.trim(); }); }
+      else if (t.id === "fn-dream") { st.dream = dreamValue(t.value); press("[data-draumur]", function (x) { return x.dataset.draumur === st.dream.trim(); }); }
       else return;
       paintCard(); paintFoot();
     }
@@ -398,40 +407,41 @@
       root.innerHTML = '<section class="solo bd"><div class="solo-in inn"><span class="lv-brand"><img class="lv-brand-word" src="/assets/img/lvl-wordmark-yellow.png" alt="Snerpa Level" width="705" height="241"></span>' + inner + '</div></section>';
       root.querySelector("[data-bdout]").addEventListener("click", ctx.onOut);
     }
-    function acts(extra) { return '<div class="solo-acts">' + (extra || '') + '<button type="button" class="b2" data-bdout>' + ic("out") + 'Skrá inn með öðru netfangi</button></div>'; }
-    function gName(g) { return (L.SPORT_LABEL[g.sport] || "") + ", " + g.name; }
+    function acts(extra) { return '<div class="solo-acts">' + (extra || '') + '<button type="button" class="b2" data-bdout>' + ic("out") + T("Skrá inn með öðru netfangi") + '</button></div>'; }
+    function gName(g) { return (L.SPORT_LABEL[g.sport] || "") + ", " + L.tx(g.name); }
+    var mail = '<a href="mailto:info@snerpathjalfun.is">info@snerpathjalfun.is</a>', me = '<b>' + esc(ctx.email) + '</b>';
     function sent(r, groups) {
       var g = groups.filter(function (x) { return x.id === r.group_id; })[0];
-      wrap('<h1 class="dsp h1" id="bd-h" tabindex="-1">Beiðnin er komin</h1>' +
-        '<p>Þjálfari fer yfir hana og tengir netfangið þitt. Skráðu þig svo inn aftur með <b>' + esc(ctx.email) + '</b>.</p>' +
-        '<dl class="bd-dl"><dt>Barn</dt><dd>' + esc(r.child_name) + '</dd>' + (g ? '<dt>Hópur</dt><dd>' + esc(gName(g)) + '</dd>' : '') + (r.message ? '<dt>Skilaboð</dt><dd>' + esc(r.message) + '</dd>' : '') + '<dt>Staða</dt><dd>' + ic("clock", 18) + 'Bíður þjálfara</dd></dl>' +
-        '<p>Liggur á? Skrifaðu okkur á <a href="mailto:info@snerpathjalfun.is">info@snerpathjalfun.is</a>.</p>' + acts());
+      wrap('<h1 class="dsp h1" id="bd-h" tabindex="-1">' + T("Beiðnin er komin") + '</h1>' +
+        '<p>' + H("Þjálfari fer yfir hana og tengir netfangið þitt. Skráðu þig svo inn aftur með {netfang}.", { netfang: me }) + '</p>' +
+        '<dl class="bd-dl"><dt>' + T("Barn") + '</dt><dd>' + esc(r.child_name) + '</dd>' + (g ? '<dt>' + T("Hópur") + '</dt><dd>' + esc(gName(g)) + '</dd>' : '') + (r.message ? '<dt>' + T("Skilaboð") + '</dt><dd>' + esc(r.message) + '</dd>' : '') + '<dt>' + T("Staða||beiðni") + '</dt><dd>' + ic("clock", 18) + T("Bíður þjálfara") + '</dd></dl>' +
+        '<p>' + H("Liggur á? Skrifaðu okkur á {netfang}.", { netfang: mail }) + '</p>' + acts());
       document.getElementById("bd-h").focus({ preventScroll: true });
     }
     function form(groups, last) {
-      wrap('<h1 class="dsp h1" id="bd-h">Tengjum ykkur við Level</h1>' +
-        (last && last.status === "hafnad" ? '<p class="bd-nei">Við gátum ekki afgreitt síðustu beiðni. Sendu nýja eða skrifaðu okkur á <a href="mailto:info@snerpathjalfun.is">info@snerpathjalfun.is</a>.</p>' : '') +
-        '<p>Netfangið <b>' + esc(ctx.email) + '</b> er ekki tengt við barn. Fylltu þetta út og þjálfari tengir ykkur.</p>' +
-        '<form class="frm bd-frm" novalidate><label for="bd-nafn">Nafn barnsins</label><input class="inp" id="bd-nafn" type="text" maxlength="80" autocomplete="off" required>' +
-          '<label for="bd-hopur">Hópur</label><select class="inp" id="bd-hopur"><option value="">Ég veit það ekki</option>' + groups.map(function (g) {
+      wrap('<h1 class="dsp h1" id="bd-h">' + T("Tengjum ykkur við Level") + '</h1>' +
+        (last && last.status === "hafnad" ? '<p class="bd-nei">' + H("Við gátum ekki afgreitt síðustu beiðni. Sendu nýja eða skrifaðu okkur á {netfang}.", { netfang: mail }) + '</p>' : '') +
+        '<p>' + H("Netfangið {netfang} er ekki tengt við barn. Fylltu þetta út og þjálfari tengir ykkur.", { netfang: me }) + '</p>' +
+        '<form class="frm bd-frm" novalidate><label for="bd-nafn">' + T("Nafn barnsins") + '</label><input class="inp" id="bd-nafn" type="text" maxlength="80" autocomplete="off" required>' +
+          '<label for="bd-hopur">' + T("Hópur") + '</label><select class="inp" id="bd-hopur"><option value="">' + T("Ég veit það ekki") + '</option>' + groups.map(function (g) {
             return '<option value="' + esc(g.id) + '">' + esc(gName(g)) + '</option>'; }).join("") + '</select>' +
-          '<label for="bd-texti">Skilaboð til þjálfara, ef þú vilt</label><textarea class="inp" id="bd-texti" rows="3" maxlength="300"></textarea>' +
-          '<button type="submit" class="b1">Senda beiðni</button></form>' +
-        '<p class="bd-smatt">Er barnið ekki í Snerpu? <a href="/skraning-fotbolti">Skráðu það á æfingar</a>.</p>' + acts());
+          '<label for="bd-texti">' + T("Skilaboð til þjálfara, ef þú vilt") + '</label><textarea class="inp" id="bd-texti" rows="3" maxlength="300"></textarea>' +
+          '<button type="submit" class="b1">' + T("Senda beiðni") + '</button></form>' +
+        '<p class="bd-smatt">' + H("Er barnið ekki í Snerpu? {hlekkur}.", { hlekkur: '<a href="' + (L.lang === "en" ? '/en' : '') + '/skraning-fotbolti">' + T("Skráðu það á æfingar") + '</a>' }) + '</p>' + acts());
       root.querySelector("form").addEventListener("submit", function (e) {
         e.preventDefault(); e.stopPropagation();
         var f = e.target, b = f.querySelector("button[type=submit]"), row = L.linkInput({ child_name: f.querySelector("#bd-nafn").value, group_id: f.querySelector("#bd-hopur").value || null, message: f.querySelector("#bd-texti").value });
-        if (!row) { L.toast("Skrifaðu nafn barnsins.", true); f.querySelector("#bd-nafn").focus(); return; }
+        if (!row) { L.toast(L.t("Skrifaðu nafn barnsins."), true); f.querySelector("#bd-nafn").focus(); return; }
         b.disabled = true;
         api.sendLinkRequest(row).then(function () { return api.myLinkRequest(); }).then(function (r) { sent(r || row, groups); }).catch(function (err) {
           b.disabled = false;
-          L.toast(err && err.message === "ofmargar" ? "Þú hefur sent nokkrar beiðnir í dag. Reyndu aftur á morgun." : err && err.message === "ostadfest" ? "Netfangið er ekki staðfest. Skráðu þig inn með kóða í tölvupósti." : "Ekki tókst að senda beiðnina. Reyndu aftur.", true);
+          L.toast(L.t(err && err.message === "ofmargar" ? "Þú hefur sent nokkrar beiðnir í dag. Reyndu aftur á morgun." : err && err.message === "ostadfest" ? "Netfangið er ekki staðfest. Skráðu þig inn með kóða í tölvupósti." : "Ekki tókst að senda beiðnina. Reyndu aftur."), true);
         });
       });
     }
     // Þjálfari án barns: engin beiðni, aðeins leiðin í þjálfarasýn
     if (ctx.staff) {
-      wrap('<h1 class="dsp h1">Ekkert barn tengt</h1><p>Netfangið <b>' + esc(ctx.email) + '</b> er skráð sem þjálfari og er ekki tengt við barn.</p>' + acts('<a class="b1" href="/level/thjalfari">' + ic("grid") + 'Opna þjálfarasýn</a>'));
+      wrap('<h1 class="dsp h1">' + T("Ekkert barn tengt") + '</h1><p>' + H("Netfangið {netfang} er skráð sem þjálfari og er ekki tengt við barn.", { netfang: me }) + '</p>' + acts('<a class="b1" href="/level/thjalfari">' + ic("grid") + T("Opna þjálfarasýn") + '</a>'));
       return Promise.resolve();
     }
     return Promise.all([api.requestGroups().catch(function () { return []; }), api.myLinkRequest().catch(function () { return null; })]).then(function (r) {
@@ -439,5 +449,5 @@
     });
   }
 
-  L.Setup = { mount: mount, unlinked: unlinked, cardHtml: cardHtml, pickedGoal: pickedGoal, CLUBS: CLUBS, DREAMS: DREAMS, GOALS: GOALS, SPOTS: SPOTS };
+  L.Setup = { mount: mount, unlinked: unlinked, cardHtml: cardHtml, pickedGoal: pickedGoal, dreamValue: dreamValue, CLUBS: CLUBS, DREAMS: DREAMS, GOALS: GOALS, SPOTS: SPOTS };
 })();

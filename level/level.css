@@ -2423,3 +2423,94 @@ html.fn-on, html.fn-on body { overflow: hidden; }
 .demo-s { display: none; }
 @media (max-width: 699.98px) { .demo-l { display: none; } .demo-s { display: inline; } .demo-bar, #demo-acts button { font-size: 14px; } #demo-acts, .demo-bar { gap: 0 12px; } }
 @media print { .fn, #demo { display: none; } }
+
+/* ---------- Tungumál: rofinn IS / EN, sama útlit og í haus aðalvefsins ---------- */
+.lv-lang { display: inline-flex; flex: none; gap: 2px; padding: 3px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: rgba(255,255,255,.04); }
+.lv-lang button { min-width: 38px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 999px; background: none; color: rgba(255,255,255,.72); font: 700 12.5px/1 "Manrope", sans-serif; letter-spacing: .04em; cursor: pointer; }
+.lv-lang button:hover { color: #ffffff; }
+.lv-lang button[aria-pressed="true"] { background: #ffff00; color: #0a0b0c; }
+.lv-lang button:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+.lv-head .lv-lang { margin-left: 14px; }
+.lv-head .lv-pause { margin-left: 0; }
+@media (max-width: 899px) { .lv-head .lv-lang { margin-left: auto; } }
+/* Sími: stöðvunarhnappurinn er á myndbandinu, svo rofinn komist fyrir við hliðina á Skrá inn */
+.lv-hero-pause { position: absolute; top: 14px; right: max(20px, env(safe-area-inset-right, 0px)); z-index: 3; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: rgba(13,13,13,.5); }
+.lv-hero-pause:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+@media (max-width: 360px) {
+  .lv-head-in { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .lv-lang button { min-width: 33px; padding: 0 5px; }
+}
+/* Skjáir fyrir utan appið: rofinn efst til hægri */
+.lv-lang-horn { position: relative; z-index: 5; height: 0; }
+.lv-lang-horn .lv-lang { position: absolute; top: calc(24px + env(safe-area-inset-top, 0px)); right: max(24px, env(safe-area-inset-right, 0px)); }
+.of-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.of-top .lv-brand { margin-bottom: 0; }
+@media (max-width: 699.98px) { .lv-lang-horn .lv-lang { top: calc(20px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); } }
+/* Tungumál undir Prófíll */
+.mal-p h2 { margin-bottom: 12px; }
+/* Fyrsta skref uppsetningarinnar: tungumálarofinn í hausnum */
+@media (max-width: 430px) { .fn-top:has(.lv-lang) { gap: 10px; } .fn-top .lv-lang button { min-width: 33px; padding: 0 5px; } }
+
+/* ---------- Rofi með skýringu: tölvupóstur undir Prófíll, á postur.html og í þjálfarasýn ----------
+   Öll línan er hnappurinn. Kveikt er platína með hnúðinn til hægri, slökkt er dökkt með hnúðinn til vinstri. */
+.rofi { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; min-height: 64px; margin: 0; padding: 14px 0; border: 0; border-top: 1px solid rgba(255,255,255,.1);
+  background: none; color: #ffffff; font: 500 15px/1.4 "Manrope", sans-serif; text-align: left; cursor: pointer; }
+.rofi:disabled { opacity: 1; cursor: default; }
+.rofi:disabled > i { opacity: .55; }
+.rofi-t { display: grid; gap: 2px; min-width: 0; }
+.rofi-t b { font-size: 17px; font-weight: 800; line-height: 1.3; color: #ffffff; }
+.rofi-t > span { color: #c9cdd2; }
+.rofi > i { position: relative; flex: none; width: 54px; height: 32px; border-radius: 999px; background: #30363c; box-shadow: inset 0 0 0 1px #6d757d; transition: background .18s; }
+.rofi > i::after { content: ""; position: absolute; top: 5px; left: 5px; width: 22px; height: 22px; border-radius: 50%; background: #c9cdd2; transition: transform .18s, background .18s; }
+.rofi[aria-checked="true"] > i { background: linear-gradient(180deg, #f3f5f7 0%, #d2d8dd 100%); box-shadow: none; }
+.rofi[aria-checked="true"] > i::after { transform: translateX(22px); background: #0a0b0c; }
+.rofi:hover > i { box-shadow: inset 0 0 0 1px #c9cdd2; }
+@media (prefers-reduced-motion: reduce) { .rofi > i, .rofi > i::after { transition: none; } }
+@media (forced-colors: active) { .rofi > i { border: 1px solid ButtonText; } .rofi > i::after { background: ButtonText; } }
+.post-p > h2 { margin-bottom: 10px; }
+.post-l { margin: 0; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.1); font-size: 14px; line-height: 1.45; color: #b9bec4; overflow-wrap: anywhere; }
+.postur .rofi:first-child { border-top: 0; padding-top: 0; }
+.postur .solo .h1 { overflow-wrap: normal; }
+@media (max-width: 480px) { .postur .solo .h1 { font-size: clamp(28px, 9vw, 38px); } }
+.post-l + .post-l { padding-top: 6px; border-top: 0; }
+.post-l .link { margin: 0; font-size: 14px; }
+
+/* Opnað úr tölvupósti: skilaboðin eða mætingin sem pósturinn sagði frá */
+.ur-posti { outline: 2px solid #e3e7eb; outline-offset: 10px; }
+.p.ur-posti { outline-offset: 0; }
+.att-d { margin: 16px 0 0; font-size: 15px; font-weight: 700; color: #dfe4e8; }
+.lv-login-link { margin: 0; font-size: 17px; font-weight: 800; color: #ffffff; }
+@media print { .lv-lang { display: none; } }
+
+/* Enska: sum orð eru lengri en á íslensku, svo aðeins enska útgáfan er þrengd í síma. Íslenskan er óbreytt. */
+@media (max-width: 430px) {
+  html[lang="en"] .veggur .post-head { flex-wrap: wrap; }
+  html[lang="en"] .veggur .post-head .post-who { flex: 1 1 170px; }
+  html[lang="en"] .veggur .post-head .chip { flex: none; margin-left: 0; }
+  html[lang="en"] .mk-pl:not(.mk-pl-t) { font-size: 72px; }
+}
+/* Minnstu símar: markatölurnar hvor undir annarri, annars fór formið út fyrir skjáinn (bæði tungumál) */
+@media (max-width: 360px) {
+  .score2, .mot-side { grid-template-columns: minmax(0, 1fr); }
+  .mform .st-row { flex-wrap: wrap; }
+  .mform .st-l { flex: 1 0 calc(100% - 40px); }
+}
+@media (max-width: 360px) {
+  html[lang="en"] .lv-h1 { font-size: 28px; }
+  html[lang="en"] .lv-panel-stats { font-size: 13px; gap: 10px; }
+  html[lang="en"] .lv-panel-stats > span > b { font-size: 19px; }
+  html[lang="en"] .lv-row { gap: 6px; }
+  html[lang="en"] .lv-row-plus { width: 40px; font-size: 24px; }
+  html[lang="en"] .lv-row-l { font-size: 13px; letter-spacing: -.02em; }
+  html[lang="en"] .lv-row-s { font-size: 12px; }
+  html[lang="en"] .bn { font-size: 12px; letter-spacing: -.02em; }
+  html[lang="en"] .mot-btns { grid-template-columns: minmax(0, 1fr); }
+  html[lang="en"] .fn-skip { padding: 0 12px; }
+  html[lang="en"] .fn-go { min-width: 0; padding: 0 12px; }
+  html[lang="en"] .st-tile { padding: 14px 12px 12px; font-size: 13px; }
+  html[lang="en"] .mk-pl:not(.mk-pl-t) { flex: 1 0 100%; font-size: 64px; }
+}
+/* Spjaldtölva á hlið: mótaspjöldin eru mjó við hliðina á formunum */
+@media (min-width: 1101px) and (max-width: 1300px) { html[lang="en"] .mk-pl:not(.mk-pl-t) { font-size: 84px; } html[lang="en"] .mk-t h2 { font-size: 22px; } }
+/* Tafla fyrir skjálesara: töflur virða ekki 1px breidd nema svona, annars breikkaði hún síðuna á minnstu símum */
+table.sr { table-layout: fixed; white-space: normal; }

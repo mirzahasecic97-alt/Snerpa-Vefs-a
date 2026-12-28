@@ -4,13 +4,74 @@
 (function () {
   "use strict";
 
+  /* ===== Tungumál: íslenska og enska =====
+     Íslenski textinn er lykillinn. Enska þýðingin er í en.js (window.LEVEL_EN), sem er hlaðið á undan þessari skrá.
+     L.t("Markmið") skilar "Goals" á ensku. Breytur: L.t("Hæ {nafn}", { nafn: "Aron" }).
+     Sama íslenska orð með tvær merkingar: L.t("Vantar||mæting"), það sem er aftan við || sést aldrei.
+     L.tn(n, "{n} leikur", "{n} leikir") velur eintölu eða fleirtölu eftir reglum hvors máls.
+     Gildi í gagnagrunni (færni, viðburðir, sæti) eru alltaf á íslensku og aðeins þýdd þegar þau eru birt. */
+  var LANG_KEY = "level-lang", EN = window.LEVEL_EN || {}, missing = {};
+  var lang = (function () {
+    var q = "", saved = "", site = "";
+    try { q = (String(location.search).match(/[?&]lang=(is|en|pl)\b/) || [])[1] || ""; } catch (e) { /* í lagi */ }
+    try { saved = localStorage.getItem(LANG_KEY) || ""; site = localStorage.getItem("snerpa-lang") || ""; } catch (e) { /* lokuð geymsla */ }
+    var l = q || saved || site; l = l === "en" || l === "pl" ? "en" : "is";
+    if (q) { try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* í lagi */ } }
+    return l;
+  })();
+  try { document.documentElement.lang = lang; } catch (e) { /* prófanir án DOM */ }
+  function fill(s, vars) { return vars ? s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] === undefined || vars[k] === null ? m : String(vars[k]); }) : s; }
+  function t(is, vars) {
+    var key = String(is === undefined || is === null ? "" : is), out = key.split("||")[0];
+    if (lang === "en" && key) {
+      if (Object.prototype.hasOwnProperty.call(EN, key)) out = EN[key];
+      else if (Object.prototype.hasOwnProperty.call(EN, out)) out = EN[out];
+      else { var pt = pattern(out); if (pt !== null) out = pt; else missing[key] = true; }
+    }
+    return fill(out, vars);
+  }
+  /* Gildi sem fylgja föstu sniði og þurfa ekki hvert sinn lykil: "6 til 8 ára", "Sunnudaga kl. 12:30", "3:2 sigur", "Áskorun: Bolti á lofti". */
+  var DAYS_EN = { "mánudaga": "Mondays", "þriðjudaga": "Tuesdays", "miðvikudaga": "Wednesdays", "fimmtudaga": "Thursdays", "föstudaga": "Fridays", "laugardaga": "Saturdays", "sunnudaga": "Sundays" };
+  function pattern(s) {
+    var m = s.match(/^(\d+) til (\d+) ára$/);
+    if (m) return "Ages " + m[1] + " to " + m[2];
+    m = s.match(/^(\S+?daga)(?: og (\S+?daga))? kl\. ?(\d{1,2}[:.]\d{2})$/i);
+    if (m && DAYS_EN[m[1].toLowerCase()] && (!m[2] || DAYS_EN[m[2].toLowerCase()]))
+      return DAYS_EN[m[1].toLowerCase()] + (m[2] ? " and " + DAYS_EN[m[2].toLowerCase()] : "") + " at " + m[3].replace(".", ":");
+    m = s.match(/^(\d+ ?: ?\d+) (sigur|tap)$/);
+    if (m) return m[1] + (m[2] === "sigur" ? " win" : " loss");
+    m = s.match(/^Áskorun: ([\s\S]+)$/);
+    if (m) return "Challenge: " + tx(m[1]);
+    return null;
+  }
+  /* Vistað gildi sem er annaðhvort úr þekktum lista eða skrifað af fólki (heiti æfingar, viðburður, áskorun):
+     þýtt ef það er þekkt, annars óbreytt. Skráist aldrei í missing. */
+  function tx(v) {
+    var s = String(v === undefined || v === null ? "" : v), k = s.trim();
+    if (lang !== "en" || !k) return s;
+    if (Object.prototype.hasOwnProperty.call(EN, k)) return EN[k];
+    var p = pattern(k); return p === null ? s : p;
+  }
+  // Viðburður leiks er "Leikur" eða "Æfingaleikur" (stakur leikur) eða heiti mótsins eins og foreldri skrifaði það, og það er aldrei þýtt
+  function eventName(v) { return v === "Leikur" || v === "Æfingaleikur" ? tx(v) : String(v || ""); }
+  function tn(n, one, many, vars) {
+    var v = { n: n }; Object.keys(vars || {}).forEach(function (k) { v[k] = vars[k]; });
+    return t((lang === "en" ? Math.abs(n) === 1 : n % 10 === 1 && n % 100 !== 11) ? one : many, v);
+  }
+  function setLang(l) {
+    l = l === "en" ? "en" : "is";
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* í lagi */ }
+    var u = new URL(location.href); u.searchParams.delete("lang"); if (l === "en") u.searchParams.set("lang", "en");
+    if (u.href === location.href) location.reload(); else { history.replaceState(null, "", u.href); location.reload(); }
+  }
+
   var SKILLS = {
     fotbolti: ["Fyrsta snerting", "Sendingar", "Knattrak", "Skot", "Leikskilningur", "Vinnusemi"],
     handbolti: ["Grip og sendingar", "Skottækni", "Fótavinna", "Varnarleikur", "Leikskilningur", "Vinnusemi"]
   };
-  var SPORT_LABEL = { fotbolti: "Fótbolti", handbolti: "Handbolti" };
+  var SPORT_LABEL = { fotbolti: t("Fótbolti"), handbolti: t("Handbolti") };
   /* Íþróttir sem eru í Level núna. Aðeins fótbolti í bili: hópar í öðrum íþróttum sjást hvorki hjá foreldrum né þjálfurum.
-     Handboltinn bætist við með því að breyta þessari einu línu í ["fotbolti", "handbolti"]. */
+     Handboltinn bætist við með því að breyta þessari línu í ["fotbolti", "handbolti"] og listanum í email_sport() í schema.sql (póstur til foreldra). */
   var SPORTS = ["fotbolti"];
   function sportOn(sport) { return SPORTS.indexOf(sport) >= 0; }
 
@@ -20,9 +81,9 @@
   var LEVEL_OFFER = {
     month: 2490,                 // kr á mánuði
     season: 19900,               // kr fyrir tímabilið
-    seasonText: "september til maí",
+    seasonText: t("september til maí"),
     trialMonths: 1,              // fyrsti mánuðurinn er frír
-    siblingText: "Hálft verð fyrir annað barn.",
+    siblingText: t("Hálft verð fyrir annað barn."),
     shop: "https://www.abler.io/shop/sp123"
   };
   var TIPS = {
@@ -37,6 +98,7 @@
     "Leikskilningur": "Horfið saman á leik og ræðið hvert boltinn ætti að fara næst.",
     "Vinnusemi": "Hrósið fyrir dugnað og hlaup, ekki bara mörk."
   };
+  Object.keys(TIPS).forEach(function (k) { TIPS[k] = t(TIPS[k]); });
   /* Snögg endurgjöf þjálfara: hnappar í stað þess að skrifa um hvern iðkanda í hverri viku.
      Lykill: g_ = gekk vel, n_ = næst að vinna í (sama snið og check í notes.tags í schema.sql).
      label = texti á hnappnum. s = setning með eigin frumlagi ("fyrsta snertingin var góð"),
@@ -99,6 +161,13 @@
       ].concat(FB_BEHAVIOUR_NEXT)
     }
   };
+  // Textinn á hnöppunum er þýddur hér. Setningarnar (s, v, t, sum) eru áfram á íslensku, þær eru vistaðar (sjá noteText)
+  (function () {
+    var seen = [];
+    Object.keys(FEEDBACK).forEach(function (sp) {
+      FEEDBACK[sp].pos.concat(FEEDBACK[sp].next).forEach(function (x) { if (seen.indexOf(x) < 0) { seen.push(x); x.label = t(x.label); } });
+    });
+  })();
   var MAX_TAGS = 20;
   // Einkunnaþættir í ákveðnu formi: [frumlag, sögn í fleirtölu eða eintölu, þágufall]
   var SKILL_TXT = {
@@ -138,9 +207,16 @@
     return pick;
   }
   var WEEKDAYS = ["sunnudagur", "mánudagur", "þriðjudagur", "miðvikudagur", "fimmtudagur", "föstudagur", "laugardagur"];
-  function longDate(iso) { var d = parseISO(iso); return WEEKDAYS[d.getDay()] + " " + d.getDate() + ". " + MONTHS[d.getMonth()]; }
+  function longDate(iso) { return WEEKDAYS[parseISO(iso).getDay()] + " " + dayMonth(iso); }
   var MONTHS = ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember", "desember"];
+  var MONTHS_IS = MONTHS;
   var MONTHS_SHORT = ["jan", "feb", "mars", "apr", "maí", "jún", "júl", "ágú", "sep", "okt", "nóv", "des"];
+  if (lang === "en") {
+    WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  }
+  var DOT = lang === "en" ? " " : ". "; // "20. desember" en "20 December"
 
   /* ---------- Hjálparföll ---------- */
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -159,7 +235,9 @@
   function inAppBrowser() { return /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|; wv\)/i.test(navigator.userAgent || ""); }
   function monthStart(iso) { return iso.slice(0, 7) + "-01"; }
   function parseISO(iso) { var p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
-  function dayLabel(iso) { var d = parseISO(iso); return d.getDate() + ". " + MONTHS_SHORT[d.getMonth()]; }
+  function dayLabel(iso) { var d = parseISO(iso); return d.getDate() + DOT + MONTHS_SHORT[d.getMonth()]; }
+  function dayMonth(iso) { var d = parseISO(iso); return d.getDate() + DOT + MONTHS[d.getMonth()]; }
+  function dayMonthYear(iso) { return dayMonth(iso) + " " + parseISO(iso).getFullYear(); }
   function monthName(iso) { return MONTHS[parseISO(iso).getMonth()]; }
   function initials(name) { return String(name || "?").trim().slice(0, 2); }
   function uid() { return "d" + Math.random().toString(36).slice(2, 10); }
@@ -187,9 +265,9 @@
   function challengeLeft(month, today) {
     today = today || todayIS();
     var n = daysBetween(today, addDays(addMonths(month, 1), -1));
-    if (n < 0) return "Lokið";
-    if (n === 0) return "Síðasti dagurinn í dag";
-    return n + (n % 10 === 1 && n % 100 !== 11 ? " dagur" : " dagar") + " eftir";
+    if (n < 0) return t("Lokið||áskorun");
+    if (n === 0) return t("Síðasti dagurinn í dag");
+    return tn(n, "{n} dagur eftir", "{n} dagar eftir");
   }
   // Hreinsar það sem þjálfari skrifar. Skilar null ef heitið vantar.
   function challengeInput(r) {
@@ -221,8 +299,8 @@
   }
   // Síðasti dagur tímabilsins (31. maí): sjálfgefin dagsetning þegar greitt er fyrir allt tímabilið
   function seasonEnd(today) { today = today || todayIS(); var y = +today.slice(0, 4); return (+today.slice(5, 7) >= 6 ? y + 1 : y) + "-05-31"; }
-  // Krónur með punkti: 2490 verður "2.490 kr"
-  function kr(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " kr"; }
+  // Krónur með punkti: 2490 verður "2.490 kr", á ensku "2,490 ISK"
+  function kr(n) { var en = lang === "en"; return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, en ? "," : ".") + (en ? " ISK" : " kr"); }
   function toast(msg, isErr) {
     var t = document.getElementById("toast");
     if (!t) return;
@@ -237,10 +315,10 @@
   var DEFAULT_RULES = { tournaments_per_point: 2, goals_per_point: 3, assists_per_point: 3, clean_sheets_per_point: 3, max_points: 5, season_start: "2026-09-01" };
   var RULE_KEYS = ["tournaments_per_point", "goals_per_point", "assists_per_point", "clean_sheets_per_point", "max_points", "season_start"];
   // Fjöldi, regla og heiti hvers flokks
-  var COUNT_KEYS = [["tournaments", "tournaments_per_point", "Mót"], ["goals", "goals_per_point", "Mörk"],
-    ["assists", "assists_per_point", "Stoðsendingar"], ["clean_sheets", "clean_sheets_per_point", "Haldið hreinu"]];
+  var COUNT_KEYS = [["tournaments", "tournaments_per_point", t("Mót")], ["goals", "goals_per_point", t("Mörk")],
+    ["assists", "assists_per_point", t("Stoðsendingar")], ["clean_sheets", "clean_sheets_per_point", t("Haldið hreinu")]];
   // Spjöldin: Brons undir 65, Silfur 65 til 74, Gull 75 og hærra
-  var CARD_TIERS = { brons: { key: "brons", label: "Bronsspjald", short: "Brons" }, silfur: { key: "silfur", label: "Silfurspjald", short: "Silfur" }, gull: { key: "gull", label: "Gullspjald", short: "Gull" } };
+  var CARD_TIERS = { brons: { key: "brons", label: t("Bronsspjald"), short: t("Brons") }, silfur: { key: "silfur", label: t("Silfurspjald"), short: t("Silfur") }, gull: { key: "gull", label: t("Gullspjald"), short: t("Gull") } };
   var ZERO_POINTS = { tournaments: 0, goals: 0, assists: 0, clean_sheets: 0, raw_points: 0, points: 0, pending: 0 };
 
   // YouTube slóð eða auðkenni (11 stafir) í auðkenni, annars null
@@ -259,11 +337,14 @@
     var n = Math.round(Number(v));
     return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : null;
   }
-  // Úrslit sem texti: "3:2 sigur", "1:1", "0:2 tap"
-  function matchResult(us, them) {
+  // Úrslit sem texti: "3:2 sigur", "1:1", "0:2 tap". resultRaw er það sem er vistað, alltaf á íslensku.
+  function resultRaw(us, them) {
     if (us === null || us === undefined || them === null || them === undefined) return "";
     return us + ":" + them + (us > them ? " sigur" : us < them ? " tap" : "");
   }
+  function matchResult(us, them) { return tx(resultRaw(us, them)); }
+  // Úrslit leiks eins og þau sjást: úr stöðunni ef hún er til, annars textinn sem var skráður
+  function resultText(m) { return matchResult(m && m.score_us, m && m.score_them) || tx(m && m.result); }
   // Sama og count_points() í gagnagrunninum: 1 stig fyrir hverja heila tölu í hverjum flokki, án hámarks
   function rawPoints(r, c) {
     r = r || DEFAULT_RULES; c = c || {};
@@ -280,18 +361,18 @@
   // "+1 stig" ef það klárar stig, annars hve langt er í næsta stig, t.d. "Mörk: 1 af 3 í næsta stig".
   function itemEffect(r, before, x, isTournament) {
     r = r || DEFAULT_RULES; before = before || ZERO_POINTS; x = x || {};
-    if (x.date && r.season_start && x.date < r.season_start) return { points: 0, text: "Utan tímabilsins" };
+    if (x.date && r.season_start && x.date < r.season_start) return { points: 0, text: t("Utan tímabilsins") };
     var add = itemCounts(x, isTournament), after = {};
     COUNT_KEYS.forEach(function (k) { after[k[0]] = (before[k[0]] || 0) + add[k[0]]; });
     var was = Math.min(rawPoints(r, before), r.max_points), gain = Math.min(rawPoints(r, after), r.max_points) - was;
-    if (gain > 0) return { points: gain, text: "+" + gain + " stig" };
+    if (gain > 0) return { points: gain, text: tn(gain, "+{n} stig||eitt", "+{n} stig") };
     if (!COUNT_KEYS.some(function (k) { return add[k[0]] > 0; })) return { points: 0, text: "" };
-    if (was >= r.max_points) return { points: 0, text: "Hámarki tímabilsins náð" };
+    if (was >= r.max_points) return { points: 0, text: t("Hámarki tímabilsins náð") };
     var best = null;
     COUNT_KEYS.forEach(function (k) {
       if (!add[k[0]]) return;
       var per = Math.max(1, r[k[1]] || 1), have = after[k[0]] % per;
-      if (!best || have / per > best.f) best = { f: have / per, text: k[2] + ": " + have + " af " + per + " í næsta stig" };
+      if (!best || have / per > best.f) best = { f: have / per, text: t("{flokkur}: {n} af {per} í næsta stig", { flokkur: k[2], n: have, per: per }) };
     });
     return { points: 0, text: best.text };
   }
@@ -372,8 +453,8 @@
   }
   // Röð sæta frá því besta: 1., 2., 3., undanúrslit, 8 liða úrslit, riðlakeppni. Annað telst ekki sæti.
   var PLACE_RANK = ["1", "2", "3", "undan", "atta", "ridill"];
-  // Ein tala með íslenskri kommu: 0,7
-  function dec1(n) { return (Math.round((n || 0) * 10) / 10).toFixed(1).replace(".", ","); }
+  // Ein tala með íslenskri kommu: 0,7 (á ensku 0.7)
+  function dec1(n) { return (Math.round((n || 0) * 10) / 10).toFixed(1).replace(".", lang === "en" ? "." : ","); }
   // Tölur yfir staðfesta leiki og mót (list af leikjum, listi af mótum)
   function statBlock(ms, ts) {
     var o = { games: ms.length, tournaments: ts.length, goals: 0, assists: 0, clean_sheets: 0, wins: 0, draws: 0, losses: 0,
@@ -437,7 +518,7 @@
     var cats = COUNT_KEYS.filter(function (k) { return k[0] !== "clean_sheets" || showClean; }).map(function (k) {
       var have = Math.max(0, pts[k[0]] || 0), per = Math.max(1, r[k[1]] || 1), part = have % per;
       return { key: k[0], label: k[2], have: have, per: per, part: part, need: per - part, earned: Math.floor(have / per),
-        text: k[2] + ": " + part + " af " + per + " í næsta stig" };
+        text: t("{flokkur}: {n} af {per} í næsta stig", { flokkur: k[2], n: part, per: per }) };
     });
     return { season_start: s, season: season, all: multi ? all : null, multi: multi, months: months, pending: pending, show_clean: showClean,
       points: { points: pts.points, raw: pts.raw_points, max: r.max_points, full: full, cats: cats } };
@@ -448,9 +529,11 @@
   // Sama og player_card(pid). ratings: línur eins iðkanda (allir mánuðir). pts: úr pointsFrom eða match_points.
   // Færnitala, ein fyrir hverja færni sem fékk einkunn síðasta mánuð:
   //   grunnur = 35 + 10 x meðaltal síðustu 3 einkunna + 4 x framför frá fyrstu einkunn (aldrei neikvæð)
-  //   þak = 54 + 3 x mánuðir frá fyrstu einkunn í færninni (fyrsti mánuður = 1, hlé teljast með), mest 99
+  //   þak = 54 + 3 x mánuðir frá fyrstu einkunn í færninni (fyrsti mánuður = 1, hlé teljast með), mest 95 (CARD_MAX)
   //   tala = grunnurinn á bilinu 40 til þaks, námunduð. Þakið er 57 fyrsta mánuðinn og 90 eftir 12 mánuði,
   //   svo enginn nær háum tölum fyrr en eftir um ár, jafnvel með 5 frá byrjun. cap fylgir með fyrir skýringar.
+  // Hæsta tala sem hægt er að ná, bæði í hverri færni og á spjaldinu sjálfu. Sama tala er í player_card í schema.sql.
+  var CARD_MAX = 95;
   function cardFrom(pid, ratings, pts, r) {
     r = r || DEFAULT_RULES; pts = pts || ZERO_POINTS; ratings = (ratings || []).filter(function (x) { return !pid || x.player_id === undefined || x.player_id === pid; });
     var months = ratings.map(function (x) { return x.month; }).filter(function (m, i, a) { return a.indexOf(m) === i; }).sort();
@@ -460,12 +543,12 @@
       var first = hist[0].value, prev = (hist.filter(function (y) { return y.month === prevM; })[0] || {}).value;
       var recent = hist.slice(-3), avg = recent.reduce(function (a, y) { return a + y.value; }, 0) / recent.length;
       var base = 35 + 10 * avg + 4 * Math.max(0, x.value - first);
-      var cap = Math.min(99, 54 + 3 * monthsSpan(hist[0].month, x.month));
+      var cap = Math.min(CARD_MAX, 54 + 3 * monthsSpan(hist[0].month, x.month));
       var v = Math.floor(Math.max(40, Math.min(cap, base)) + 0.5);
       stats[x.skill] = { v: v, up: prev != null && x.value > prev, cap: cap }; vals.push(v);
     });
     var coach = vals.length ? Math.floor(vals.reduce(function (a, b) { return a + b; }, 0) / vals.length + 0.5) : null;
-    var ovr = coach === null ? null : Math.min(99, coach + (pts.points || 0));
+    var ovr = coach === null ? null : Math.min(CARD_MAX, coach + (pts.points || 0));
     return { player_id: pid, stats: stats, coach: coach, points: pts.points || 0, raw: pts.raw_points || 0, max: r.max_points,
       pending: pts.pending || 0, ovr: ovr, tier: tierKey(ovr),
       to_next: ovr === null || ovr >= 75 ? 0 : ovr >= 65 ? 75 - ovr : 65 - ovr };
@@ -483,6 +566,8 @@
     "Grip og sendingar": "GRI", "Skottækni": "SKO", "Fótavinna": "FÓT", "Varnarleikur": "VÖR" };
   var POS_CODE = { "Markmaður": "MAR", "Varnarmaður": "VAR", "Miðjumaður": "MIÐ", "Kantmaður": "KAN", "Sóknarmaður": "SÓK",
     "Hornamaður": "HOR", "Skytta": "SKY", "Línumaður": "LÍN" };
+  // Lykillinn er íslenska gildið úr gagnagrunninum, skammstöfunin sjálf er þýdd
+  [STAT_CODE, POS_CODE].forEach(function (o) { Object.keys(o).forEach(function (k) { o[k] = t(o[k]); }); });
   // Grafið mynstur á spjöldunum: 34 sexhyrningar, hver snúinn 2,4 gráðum meira
   var CARD_ENGRAVE = (function () {
     var s = "";
@@ -528,7 +613,7 @@
       score_us: intOrNull(row.score_us, 0, 99), score_them: intOrNull(row.score_them, 0, 99),
       goals: intOrNull(row.goals, 0, 50) || 0, assists: intOrNull(row.assists, 0, 50) || 0, clean_sheet: !!row.clean_sheet };
     if (row.id) m.id = row.id;
-    if (!m.result && m.score_us !== null && m.score_them !== null) m.result = matchResult(m.score_us, m.score_them);
+    if (!m.result && m.score_us !== null && m.score_them !== null) m.result = resultRaw(m.score_us, m.score_them);
     return m;
   }
   // Ný æfing frá þjálfara: { sport, url (eða youtube_id), title, skill }. Villukóðar: youtube, heiti, sport
@@ -712,7 +797,7 @@
     // Samtals 4 stig á spjaldið. Haukaleikurinn bíður þjálfara: sjötta stoðsendingin, +1 stig og þá er hámarkinu náð.
     // Vorið 2026 er eldra tímabil (Aron byrjaði í mars), svo tölfræðin sýnir líka allt frá fyrsta leik.
     function match(id, pid, tid, date, event, opp, us, them, g, a, note, review, by, at) {
-      return { id: id, player_id: pid, tournament_id: tid, date: date, event: event, opponent: opp, result: matchResult(us, them), score_us: us, score_them: them,
+      return { id: id, player_id: pid, tournament_id: tid, date: date, event: event, opponent: opp, result: resultRaw(us, them), score_us: us, score_them: them,
         goals: g, assists: a, clean_sheet: false, note: note, review: review, reviewed_at: review === "bidur" ? null : at,
         created_by: by, created_at: at };
     }
@@ -1072,7 +1157,7 @@
       store(DEMO_KEEP, JSON.stringify(o));
     }
     demoSeason = D.season;
-    var user = { email: "thjalfari@daemi.is", name: "Prufuþjálfari" };
+    var user = { email: "thjalfari@daemi.is", name: t("Prufuþjálfari") };
     function byIds(list, key, ids) { return list.filter(function (r) { return ids.indexOf(r[key]) >= 0; }); }
     function ok(v) { return Promise.resolve(JSON.parse(JSON.stringify(v))); }
     // Sama regla og is_active_parent() og can_upload_folder(): ekkert nýtt skráð fyrir barn sem er ekki lengur í hóp
@@ -1113,10 +1198,58 @@
       });
       return n;
     }
-    function lockMonth(m) { var n = 0; D.monthReports.forEach(function (x) { if (x.month === m && x.status === "drog") { x.status = "fryst"; n++; } }); return n; }
+    function lockMonth(m) {
+      var ids = [];
+      D.monthReports.forEach(function (x) { if (x.month === m && x.status === "drog") { x.status = "fryst"; ids.push(x.player_id); } });
+      if (D.mail) mailQueue("monthly", ids, m);
+      return ids.length;
+    }
     // Tveir eldri mánuðir eru þegar læstir. Síðasti mánuður bíður þjálfarans.
     D.monthReports = [];
     [-3, -2].forEach(function (k) { var m = addMonths(thisMonth(), k); makeReports(m); lockMonth(m); });
+    /* Póstur til foreldra í prufuhamnum: sömu reglur og í schema.sql í grófum dráttum. Börn án netfangs teljast hvert með sitt
+       foreldri og tvö þeirra eru ekki komin með aðgang, svo tölurnar sjáist. */
+    D.mail = { training_on: false, monthly_on: false, prefs: null, queue: [] };
+    function mailPrefs() {
+      var m = D.mail, p = m.prefs || { lang: "is", training: true, monthly: true };
+      return { lang: p.lang, training: p.training, monthly: p.monthly, saved: !!m.prefs, training_on: m.training_on, monthly_on: m.monthly_on };
+    }
+    function mailTo(pids) {
+      var all = [], hit = [];
+      D.players.forEach(function (p) {
+        if (!p.active || !levelOf(p).on || !D.groups.some(function (g) { return g.id === p.group_id && sportOn(g.sport); })) return;
+        ((p.parent_emails || []).length ? p.parent_emails : ["demo:" + p.id]).forEach(function (e) {
+          if (all.indexOf(e) < 0) all.push(e);
+          if (pids && pids.indexOf(p.id) >= 0 && hit.indexOf(e) < 0) hit.push(e);
+        });
+      });
+      var ready = all.filter(function (e, i) { return all.length < 4 || i < all.length - 2; });
+      return { all: all, ready: ready, hit: hit.filter(function (e) { return ready.indexOf(e) >= 0; }) };
+    }
+    // Næsti tími sem póstur má fara: hálftíma eftir vistun, aldrei milli 21 og 8 (Ísland er alltaf á UTC)
+    function mailDue(ms) {
+      var d = new Date(ms), h = d.getUTCHours();
+      if (h >= 21) { d.setUTCDate(d.getUTCDate() + 1); d.setUTCHours(8, 0, 0, 0); } else if (h < 8) d.setUTCHours(8, 0, 0, 0);
+      return d.getTime();
+    }
+    function mailQueue(kind, pids, ref) {
+      if (!D.mail[kind + "_on"]) return;
+      if (kind === "training" && (ref > todayIS() || ref < addDays(todayIS(), -7))) return;
+      if (kind === "monthly" && ref < addMonths(thisMonth(), -2)) return;
+      mailTo(pids).hit.forEach(function (e) {
+        var x = D.mail.queue.filter(function (q) { return q.kind === kind && q.email === e && q.ref === ref; })[0];
+        if (!x) { x = { kind: kind, email: e, ref: ref }; D.mail.queue.push(x); }
+        x.due = mailDue(Date.now() + 18e5); x.touched = Date.now();
+      });
+    }
+    function mailOverview() {
+      var m = D.mail, t = mailTo(), q = m.queue, now = q.filter(function (x) { return x.touched > Date.now() - 12e4; });
+      function n(k) { return now.filter(function (x) { return x.kind === k; }).length; }
+      function iso(v) { return isFinite(v) ? new Date(v).toISOString() : null; }
+      return { training_on: m.training_on, monthly_on: m.monthly_on, waiting: q.length, sent_7d: 0, failed: 0, blocked: false, last_sent_at: null,
+        next_due_at: iso(Math.min.apply(null, q.map(function (x) { return x.due; }))), queued: { training: n("training"), monthly: n("monthly"), training_sent: 0, monthly_sent: 0, due_at: iso(Math.min.apply(null, now.map(function (x) { return x.due; }))) },
+        parents_total: t.all.length, parents_ready: t.ready.length };
+    }
     function nameOfDemo(pid) { return (D.players.filter(function (p) { return p.id === pid; })[0] || {}).name; }
     var api = {
       mode: "demo",
@@ -1128,6 +1261,22 @@
       signInPassword: function () { demoIn(true); return ok(true); },
       signOut: function () { demoIn(false); return ok(null); },
       isStaff: function () { return ok(!demoLoose()); },
+      // Póstur til foreldra, sama svar og my_email_prefs() og email_overview(). Aðeins í minni og ekkert er sent.
+      emailPrefs: function () { return ok(mailPrefs()); },
+      setEmailPrefs: function (o) {
+        var m = D.mail, was = mailPrefs(); o = o || {};
+        m.prefs = { lang: o.lang === "en" || o.lang === "is" ? o.lang : was.lang, training: typeof o.training === "boolean" ? o.training : was.training, monthly: typeof o.monthly === "boolean" ? o.monthly : was.monthly };
+        return ok(mailPrefs());
+      },
+      emailOverview: function () { return ok(mailOverview()); },
+      setEmailSettings: function (o) {
+        ["training", "monthly"].forEach(function (k) {
+          if (!o || typeof o[k] !== "boolean") return;
+          D.mail[k + "_on"] = o[k];
+          if (!o[k]) D.mail.queue = D.mail.queue.filter(function (x) { return x.kind !== k; });
+        });
+        return ok(mailOverview());
+      },
       // Aðeins hópar í íþróttum sem eru í Level (SPORTS), eins og í Supabase hlutanum
       listGroups: function () { return ok(D.groups.filter(function (x) { return sportOn(x.sport); }).sort(function (a, b) { return a.sort - b.sort; })); },
       // Sama og my_players(): aðeins börn prufuforeldrisins, með Level dálkunum
@@ -1149,6 +1298,8 @@
         rows.forEach(function (r) {
           D.attendance = D.attendance.filter(function (a) { return !(a.session_id === r.session_id && a.player_id === r.player_id); });
           if (r.present !== null) D.attendance.push(r);
+          var s = D.sessions.filter(function (x) { return x.id === r.session_id; })[0];
+          if (r.present && s) mailQueue("training", [r.player_id], s.date);
         });
         return ok(true);
       },
@@ -1177,8 +1328,8 @@
         rows.forEach(function (r) {
           var o = noteRow(r); if (!o.body) return;
           var old = D.notes.filter(function (n) { return n.id === r.id; })[0];
-          if (old) { Object.assign(old, o); return; }
-          o.created_at = new Date().toISOString(); D.notes.push(o);
+          if (old) Object.assign(old, o); else { o.created_at = new Date().toISOString(); D.notes.push(o); }
+          mailQueue("training", [o.player_id], noteDay(old || o));
         });
         return ok(true);
       },
@@ -1360,7 +1511,7 @@
       },
       addPost: function (row, blobs) {
         var g = D.groups.filter(function (x) { return x.id === row.group_id; })[0];
-        var post = { id: row.id, group_id: row.group_id || null, player_id: null, body: row.body || "", photos: [], status: "birt", author_email: user.email, author_label: "Prufuþjálfari",
+        var post = { id: row.id, group_id: row.group_id || null, player_id: null, body: row.body || "", photos: [], status: "birt", author_email: user.email, author_label: t("Prufuþjálfari"),
           audience: g ? g.sport + ", " + g.name : "Öll Snerpa", from_staff: true, created_at: new Date().toISOString() };
         (blobs || []).forEach(function (b, i) { var p = row.id + "/" + i + ".jpg"; D.blobs[p] = URL.createObjectURL(b); post.photos.push(p); });
         D.feed.push(post); return ok(true);
@@ -1729,6 +1880,17 @@
         return sb.auth.signInWithPassword({ email: email, password: pw }).then(function (r) { if (r.error) throw r.error; return true; });
       },
       isStaff: function () { return run(sb.from("staff").select("email").limit(1)).then(function (d) { return d.length > 0; }); },
+      // Póstur til foreldra: val innskráðs foreldris, og staðan og rofarnir fyrir þjálfara (schema.sql)
+      emailPrefs: function () { return run(sb.rpc("my_email_prefs")); },
+      setEmailPrefs: function (o) {
+        o = o || {};
+        return run(sb.rpc("set_email_prefs", { new_lang: o.lang || null, new_training: typeof o.training === "boolean" ? o.training : null, new_monthly: typeof o.monthly === "boolean" ? o.monthly : null }));
+      },
+      emailOverview: function () { return run(sb.rpc("email_overview")); },
+      setEmailSettings: function (o) {
+        o = o || {};
+        return run(sb.rpc("set_email_settings", { new_training: typeof o.training === "boolean" ? o.training : null, new_monthly: typeof o.monthly === "boolean" ? o.monthly : null }));
+      },
       // Aðeins hópar í íþróttum sem eru í Level (SPORTS). Aðrir hópar eru áfram í gagnagrunninum.
       listGroups: function () { return run(sb.from("groups").select("*").in("sport", SPORTS).order("sort")); },
       myPlayers: function () { return run(sb.rpc("my_players")); },
@@ -2107,6 +2269,7 @@
     short: "Á Instagram, Facebook og TikTok, eða á Veggnum sem Tilþrif mánaðarins. Þú samþykkir hverja mynd og hvert myndband fyrir sig.",
     more: "Með leyfi má Snerpa birta myndbönd og myndir af barninu á Instagram, Facebook og TikTok Snerpu, til að sýna framfarir þess. Aðeins efni sem þú merkir sérstaklega er birt. Leyfið á líka við um klippur í áskorun mánaðarins: þjálfari má sýna þær á Veggnum, þar sem aðeins fjölskyldur í Snerpu sjá þær, ef þú leyfir það fyrir klippuna. Þú getur dregið leyfið til baka hvenær sem er, og þá fjarlægjum við efnið. Ef barnið er 13 ára eða eldra, ræddu þetta við það áður."
   };
+  Object.keys(CONSENT_TEXT).forEach(function (k) { CONSENT_TEXT[k] = t(CONSENT_TEXT[k]); });
   // Númer sem má vera 0
   function hasNum(v) { return v !== null && v !== undefined && v !== ""; }
   // Prófíll sem var fylltur út áður en uppsetningin kom til: að minnsta kosti þrjú atriði af fimm
@@ -2229,7 +2392,7 @@
   /* ---------- Medalíur: átta medalíur, hver í bronsi, silfri og gulli (24 þrep) ----------
      steps = fjöldinn sem þarf í brons, silfur og gull. Þetta er eini staðurinn sem tölurnar eru á.
      mork er skipt út fyrir hreint hjá varnarmönnum og markmönnum (keepsCleanSheet). */
-  var MEDAL_METALS = [{ key: "brons", label: "Brons" }, { key: "silfur", label: "Silfur" }, { key: "gull", label: "Gull" }];
+  var MEDAL_METALS = [{ key: "brons", label: t("Brons") }, { key: "silfur", label: t("Silfur") }, { key: "gull", label: t("Gull") }];
   var MEDAL_DEFS = {
     maeting: { t: "Mæting", x: "Æfingar samtals", steps: [10, 40, 100] },
     rod: { t: "Í röð", x: "Mætt án þess að missa úr", steps: [5, 15, 30], best: "Mest {n} í röð" },
@@ -2241,6 +2404,7 @@
     markmid: { t: "Markmið", x: "Markmið sem hafa náðst", steps: [1, 3, 6] },
     framfor: { t: "Framfarir", x: "Mánuðir með hærri einkunn", steps: [1, 4, 8] }
   };
+  Object.keys(MEDAL_DEFS).forEach(function (k) { var d = MEDAL_DEFS[k]; d.t = t(d.t); d.x = t(d.x); }); // best er þýtt þegar talan er sett inn
   /* Tímabil dagsetningar: "nu" frá season_start, annars árið sem eldra tímabil byrjaði (sami dagur ársins). */
   function seasonKey(date, start) {
     if (date >= start) return "nu";
@@ -2296,14 +2460,14 @@
       return { id: id, t: d.t, x: d.x, steps: d.steps.slice(), value: v.now, best: v.best, level: level,
         metal: level ? MEDAL_METALS[level - 1] : null, next: nx,
         pct: nx ? Math.floor(Math.min(1, v.now / nx.at) * 100) : 100,
-        text: nx ? v.now + " af " + nx.at + " í " + nx.label.toLowerCase() : "Öll þrep náð",
-        note: d.best && v.best > v.now ? d.best.replace("{n}", v.best) : "" };
+        text: nx ? t("{n} af {af} í {malmur}", { n: v.now, af: nx.at, malmur: nx.label.toLowerCase() }) : t("Öll þrep náð"),
+        note: d.best && v.best > v.now ? t(d.best, { n: v.best }) : "" };
     });
     var special = [
-      { id: "pallur", t: "Á palli", x: "Eitt af þremur efstu sætunum á móti", won: ts.some(function (t) { return /^[123]$/.test(String(t.placement || "")); }) },
-      o.keeps ? { id: "murinn", t: "Múrinn", x: "Hélt hreinu í leik", won: ms.some(function (m) { return !!m.clean_sheet; }) }
-        : { id: "threnna", t: "Þrenna", x: "Þrjú mörk í einum leik", won: ms.some(function (m) { return (m.goals || 0) >= 3; }) },
-      { id: "stjarna", t: "Stjarna á miðlum", x: "Mynd eða myndband birt á miðlum Snerpu", won: (o.videos || []).some(function (v) { return v.status === "birt"; }) }
+      { id: "pallur", t: t("Á palli"), x: t("Eitt af þremur efstu sætunum á móti"), won: ts.some(function (t) { return /^[123]$/.test(String(t.placement || "")); }) },
+      o.keeps ? { id: "murinn", t: t("Múrinn"), x: t("Hélt hreinu í leik"), won: ms.some(function (m) { return !!m.clean_sheet; }) }
+        : { id: "threnna", t: t("Þrenna"), x: t("Þrjú mörk í einum leik"), won: ms.some(function (m) { return (m.goals || 0) >= 3; }) },
+      { id: "stjarna", t: t("Stjarna á miðlum"), x: t("Mynd eða myndband birt á miðlum Snerpu"), won: (o.videos || []).some(function (v) { return v.status === "birt"; }) }
     ];
     return { list: list, special: special, won: list.reduce(function (a, m) { return a + m.level; }, 0), total: list.length * 3 };
   }
@@ -2384,7 +2548,7 @@
       }),
       drills: (o.drillDone || []).filter(function (x) { return inM(x.created_at); }).length,
       cards: (o.awards || []).filter(function (a) { return inM(a.reached_on); }).map(function (a) { return a.tier; }).sort().reverse(),
-      notes: (o.notes || []).filter(function (n) { return inM(noteDay(n)); }).map(function (n) { return { date: noteDay(n), author: n.author || "", body: n.body }; }).sort(by("date")),
+      notes: (o.notes || []).filter(function (n) { return inM(noteDay(n)); }).map(function (n) { return { date: noteDay(n), author: n.author || "", body: n.body, tags: n.tags || [], words: n.words || "" }; }).sort(by("date")),
       assessment: asm ? { strengths: asm.strengths || "", next_steps: asm.next_steps || "", author: asm.author || "" } : null
     };
     // Opin markmið ein og sér duga ekki í skýrslu: eitthvað þarf að hafa gerst í mánuðinum
@@ -2395,18 +2559,18 @@
 
   function reportHtml(player, sum) {
     var out = "";
-    if (sum.recorded) out += "<p><b>" + esc(player.name) + "</b> hefur mætt á <b>" + sum.present + " af " + sum.recorded + "</b> æfingum.</p>";
+    if (sum.recorded) out += "<p>" + t("<b>{nafn}</b> hefur mætt á <b>{n} af {af}</b> æfingum.", { nafn: esc(player.name), n: sum.present, af: sum.recorded }) + "</p>";
     if (sum.cur && sum.prev) {
       var gains = sum.skills.filter(function (s) { return sum.cur[s] && sum.prev[s] && sum.cur[s] > sum.prev[s]; });
       var m = monthName(sum.months[sum.months.length - 1]);
       out += gains.length
-        ? "<p>Framfarir í " + m + ": <b>" + gains.map(esc).join(", ") + "</b>.</p>"
-        : "<p>Stöðugt í " + m + ", engin breyting á einkunnum milli mánaða.</p>";
+        ? "<p>" + t("Framfarir í {manudur}: <b>{faerni}</b>.", { manudur: m, faerni: gains.map(function (s) { return esc(t(s)); }).join(", ") }) + "</p>"
+        : "<p>" + t("Stöðugt í {manudur}, engin breyting á einkunnum milli mánaða.", { manudur: m }) + "</p>";
     } else if (sum.cur) {
-      out += "<p>Fyrsta einkunn frá þjálfara er komin. Framfarir sjást eftir næstu einkunn.</p>";
+      out += "<p>" + t("Fyrsta einkunn frá þjálfara er komin. Framfarir sjást eftir næstu einkunn.") + "</p>";
     }
-    if (sum.openGoals.length) out += "<p>Næsta skref: <b>" + esc(sum.openGoals[sum.openGoals.length - 1].body) + "</b>.</p>";
-    return out || "<p>Yfirlit birtist hér þegar þjálfari hefur skráð fyrstu æfingarnar.</p>";
+    if (sum.openGoals.length) out += "<p>" + t("Næsta skref: <b>{markmid}</b>.", { markmid: esc(sum.openGoals[sum.openGoals.length - 1].body) }) + "</p>";
+    return out || "<p>" + t("Yfirlit birtist hér þegar þjálfari hefur skráð fyrstu æfingarnar.") + "</p>";
   }
 
   /* ---------- Snögg endurgjöf: hnappar verða að skilaboðum til foreldra ----------
@@ -2425,7 +2589,7 @@
     return h >>> 0;
   }
   function pickBy(arr, seed, salt) { return arr[hashStr(seed + "|" + salt) % arr.length]; }
-  function listIs(xs) { return xs.length < 2 ? (xs[0] || "") : xs.slice(0, -1).join(", ") + " og " + xs[xs.length - 1]; }
+  function listIs(xs, en) { return xs.length < 2 ? (xs[0] || "") : xs.slice(0, -1).join(", ") + (en ? " and " : " og ") + xs[xs.length - 1]; }
   function capFirst(s) { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
   function lowFirst(s) { s = String(s || ""); return s.charAt(0).toLowerCase() + s.slice(1); }
   // Hlutirnir sem valdir voru, í röð listans (óháð röð smella), óþekktir lyklar detta út
@@ -2471,49 +2635,83 @@
   }
   /* feedbackText(sport, posKeys, nextKeys, opts) -> 1 til 3 setningar, eða "" ef ekkert var valið.
      opts: name (fyrra nafnið er notað, aðeins í nefnifalli), seed (til dæmis "2027-03-07:p1"), today (true = "í dag"),
-     rose (einkunnaþáttur sem hækkaði í þessum mánuði), allMonth (fjöldi æfinga mánaðarins, allar mættar), monthName */
+     rose (einkunnaþáttur sem hækkaði í þessum mánuði), allMonth (fjöldi æfinga mánaðarins, allar mættar), monthName
+     Skilar ALLTAF íslensku, því textinn er vistaður. opts.en er aðeins notað í noteText: sömu setningar þýddar til birtingar. */
   function feedbackText(sport, posKeys, nextKeys, opts) {
     opts = opts || {};
     var c = fbCatalog(sport), seed = String(opts.seed || ""), P = fbPick(c.pos, posKeys), N = fbPick(c.next, nextKeys).slice(0, MAX_NEXT);
     if (!P.length && !N.length) return "";
-    var who = capFirst(String(opts.name || "").trim().split(/\s+/)[0]) || "Iðkandinn";
+    var who = capFirst(String(opts.name || "").trim().split(/\s+/)[0]) || "Iðkandinn", en = !!opts.en, tl = en ? t : fill;
+    if (who === "Iðkandinn") who = tl(who);
     // Sama lýsingarorð ekki tvisvar í röð ef annað afbrigði er til ("var örugg, var öruggt")
     var used = {}, nouns = P.filter(function (x) { return x.s; }).map(function (x) {
       var first = hashStr(seed + "|" + x.k) % x.s.length, ph = x.s[first];
       for (var i = 0; i < x.s.length; i++) { var cand = x.s[(first + i) % x.s.length]; if (!used[adjOf(cand)]) { ph = cand; break; } }
       used[adjOf(ph)] = true;
-      return ph;
+      return tl(ph);
     });
-    var verbs = P.filter(function (x) { return x.v; }).map(function (x) { return pickBy(x.v, seed, x.k); });
+    var verbs = P.filter(function (x) { return x.v; }).map(function (x) { return tl(pickBy(x.v, seed, x.k)); });
     var main = [];
     if (nouns.length && verbs.length === 1 && nouns.length <= 2) {
-      main.push(capFirst(listIs(nouns.concat([who + " " + verbs[0]]))) + ".");
+      main.push(capFirst(listIs(nouns.concat([who + " " + verbs[0]]), en)) + ".");
     } else {
-      if (nouns.length) main.push(capFirst(listIs(nouns)) + ".");
-      if (verbs.length) main.push(who + " " + listIs(verbs) + ".");
+      if (nouns.length) main.push(capFirst(listIs(nouns, en)) + ".");
+      if (verbs.length) main.push(who + " " + listIs(verbs, en) + ".");
     }
-    var next = N.length ? pickBy(FB_NEXT, seed, "next").replace("{t}", listIs(N.map(function (x) { return x.t; }))) : "";
+    var next = N.length ? tl(pickBy(FB_NEXT, seed, "next"), { t: listIs(N.map(function (x) { return tl(x.t); }), en) }) : "";
     var room = 3 - main.length - (next ? 1 : 0), extra = [];
     var st = opts.rose && SKILL_TXT[opts.rose];
     var said = st && (SKILL_CHIPS[opts.rose] || []).some(function (k) { return P.some(function (x) { return x.k === k; }); });
     if (st && !said && room > 0) {
-      extra.push(pickBy([capFirst(st[0]) + " " + st[1] + " í mánuðinum.", "Það sést vel að " + st[0] + " " + st[1] + " í mánuðinum."], seed, "rose"));
+      extra.push(capFirst(tl(pickBy(["{hvad} í mánuðinum.", "Það sést vel að {hvad} í mánuðinum."], seed, "rose"), { hvad: tl(st[0] + " " + st[1]) })));
       room--;
     }
     var n = Math.floor(+opts.allMonth || 0);
     if (n >= 3 && room > 0) {
-      extra.push(who + " mætti á allar " + n + " æfingar " + (opts.monthName ? "í " + opts.monthName : "mánaðarins") + ".");
+      // Mánuðurinn kemur úr viðmótinu og getur verið á ensku: vistaði textinn fær alltaf íslenska heitið
+      var mi = MONTHS.indexOf(opts.monthName), mn = mi < 0 ? opts.monthName : (en ? MONTHS : MONTHS_IS)[mi];
+      extra.push(tl(mn ? "{nafn} mætti á allar {n} æfingar í {manudur}." : "{nafn} mætti á allar {n} æfingar mánaðarins.", { nafn: who, n: n, manudur: mn }));
       room--;
     }
     var day = opts.today === false ? "annars" : "dag";
     var open = room > 0 ? [P.length ? pickBy(FB_OPEN[day], seed, "open") : FB_THANKS[day][0]] : [];
-    return open.concat(main, extra, next ? [next] : []).join(" ");
+    return open.map(function (x) { return tl(x); }).concat(main, extra, next ? [next] : []).join(" ");
   }
   // Allur textinn sem foreldrar fá: valdir hnappar sem setningar, svo eigin orð þjálfarans
   function feedbackNote(sport, tags, words, opts) {
     var t = splitTags(cleanTags(sport, tags));
     var gen = feedbackText(sport, t.pos, t.next, opts), own = String(words || "").trim();
     return (gen && own ? gen + " " + own : gen || own).slice(0, 1000);
+  }
+  /* noteText(note, childName): athugasemd þjálfara eins og foreldri les hana. Á íslensku er það alltaf note.body.
+     Á ensku eru setningarnar úr hnöppunum (note.tags) búnar til á ensku og orð þjálfarans höfð óbreytt á eftir.
+     Íslenski textinn er endurgerður með sama fræi til að finna hvar orð þjálfarans byrja. Finnist hann ekki og engin
+     orð eru skráð sér (note.words) er allur íslenski textinn sýndur, svo ekkert sem þjálfari skrifaði týnist. */
+  function noteText(note, childName) {
+    note = note || {};
+    var body = String(note.body || ""), tags = cleanTags(null, note.tags);
+    if (lang !== "en" || !tags.length) return body;
+    var sport = Object.keys(FEEDBACK).filter(function (s) { return cleanTags(s, tags).length === tags.length; })[0] || "fotbolti";
+    var g = splitTags(tags), day = noteDay(note), low = body.toLowerCase(), all = body.match(/ mætti á allar (\d+) æfingar (í|mánaðarins)/);
+    var o = { name: childName, seed: day + ":" + note.player_id, allMonth: all ? +all[1] : 0,
+      monthName: all && all[2] === "í" && day ? MONTHS_IS[parseISO(day).getMonth()] : "",
+      rose: Object.keys(SKILL_TXT).filter(function (s) { return low.indexOf(SKILL_TXT[s][0] + " " + SKILL_TXT[s][1] + " í mánuðinum") >= 0; })[0] };
+    var own = null;
+    [true, false].forEach(function (d) {
+      if (own !== null) return;
+      o.today = d;
+      var gen = feedbackText(sport, g.pos, g.next, o);
+      if (gen && body.indexOf(gen) === 0) own = body.slice(gen.length).trim();
+    });
+    if (own === null) {
+      own = String(note.words || "").trim();
+      if (!own) return body;
+      o.today = / í dag\./.test(body);
+    }
+    if (o.monthName) o.monthName = MONTHS[MONTHS_IS.indexOf(o.monthName)];
+    o.en = true;
+    var out = feedbackText(sport, g.pos, g.next, o);
+    return out && own ? out + " " + own : out || own;
   }
   /* Tillaga að mánaðarmati: algengustu hnapparnir í athugasemdum mánaðarins (2 til 3 úr hvorum flokki)
      og einkunnirnar (mesta hækkun milli mánaða, lægsti þátturinn). notes = athugasemdir iðkandans í mánuðinum.
@@ -2653,6 +2851,7 @@
   // Árangur í móti: kóði í gagnagrunni, texti og merki
   var PLACEMENT = [["", "Ekki skráð", ""], ["1", "1. sæti", "🥇"], ["2", "2. sæti", "🥈"], ["3", "3. sæti", "🥉"],
     ["undan", "Undanúrslit", "🏅"], ["atta", "8 liða úrslit", "🏅"], ["ridill", "Riðlakeppni", "⚽"], ["ekkert", "Ekki keppt um sæti", "🙌"]];
+  PLACEMENT.forEach(function (x) { x[1] = t(x[1]); });
   // Varnarmaður eða markmaður í fótbolta: þá skiptir máli að halda hreinu
   function keepsCleanSheet(sport, position) { return sport === "fotbolti" && /varnar|vörð|vord|hafsent|bakv|markm|markv/i.test(position || ""); }
   var POSITIONS = {
@@ -2664,11 +2863,11 @@
   function dateRange(a, b) {
     if (!b || a === b) return dayLabel(a);
     var x = parseISO(a), y = parseISO(b);
-    return x.getMonth() === y.getMonth() ? x.getDate() + ". til " + dayLabel(b) : dayLabel(a) + " til " + dayLabel(b);
+    return x.getMonth() === y.getMonth() ? t(lang === "en" ? "{fra} til {til}" : "{fra}. til {til}", { fra: x.getDate(), til: dayLabel(b) }) : t("{fra} til {til}", { fra: dayLabel(a), til: dayLabel(b) });
   }
 
   /* ---------- Stig: Brons, Silfur, Gull eftir meðaleinkunn mánaðarins (1 til 5) ---------- */
-  var TIERS = [[0, "brons", "Brons"], [3, "silfur", "Silfur"], [4, "gull", "Gull"]];
+  var TIERS = [[0, "brons", t("Brons")], [3, "silfur", t("Silfur")], [4, "gull", t("Gull")]];
   function tierOf(avg) {
     var a = typeof avg === "number" && isFinite(avg) ? avg : null, i = 0;
     if (a !== null) TIERS.forEach(function (t, j) { if (a >= t[0]) i = j; });
@@ -2683,33 +2882,39 @@
     return { key: t[1], name: t[2], n: i + 1, next: nx ? nx[2] : null, pct: pct, avg: a };
   }
 
+  // Hverjir sjá færslu á Veggnum: "fotbolti, 9 til 11 ára" eða "Öll Snerpa"
+  function audienceText(a) {
+    var m = String(a || "").match(/^(fotbolti|handbolti),\s*([\s\S]*)$/);
+    return m ? SPORT_LABEL[m[1]] + ", " + tx(m[2]) : tx(a);
+  }
+
   /* ---------- Innskráning: Google eða kóði í tölvupósti ---------- */
   function loginBox(gIcon) {
     var cfg = window.LEVEL_CONFIG || {};
     var google = cfg.google !== false;
     return (!google ? '' : inAppBrowser()
-        ? '<p class="lp-inapp">Google virkar ekki inni í Facebook eða Instagram. Notaðu kóða í tölvupósti hér fyrir neðan, eða opnaðu síðuna í Safari eða Chrome.</p>'
-        : '<button type="button" class="btn google lp-signin" data-signin="1">' + gIcon + 'Skrá inn með Google</button>') +
-      (google ? '<div class="or"><span>eða með netfangi</span></div>' : '') +
+        ? '<p class="lp-inapp">' + esc(t("Google virkar ekki inni í Facebook eða Instagram. Notaðu kóða í tölvupósti hér fyrir neðan, eða opnaðu síðuna í Safari eða Chrome.")) + '</p>'
+        : '<button type="button" class="btn google lp-signin" data-signin="1">' + gIcon + esc(t("Skrá inn með Google")) + '</button>') +
+      (google ? '<div class="or"><span>' + esc(t("eða með netfangi")) + '</span></div>' : '') +
       '<form class="code-form" data-step="' + (cfg.code === false ? 'pw' : 'email') + '" novalidate>' +
-        '<label class="sr" for="lg-email">Netfang</label>' +
-        '<input type="email" id="lg-email" autocomplete="email" inputmode="email" placeholder="netfang@daemi.is" required>' +
-        '<label class="sr" for="lg-pw">Lykilorð</label>' +
-        '<input type="password" id="lg-pw" autocomplete="current-password" placeholder="Lykilorð"' + (cfg.code === false ? '' : ' hidden') + '>' +
-        '<button type="submit" class="btn' + (google ? ' ghost' : '') + '">' + (cfg.code === false ? 'Skrá inn' : 'Senda kóða') + '</button>' +
-        (cfg.code === false ? '' : '<button type="button" class="link-btn pw-toggle">Ég er með lykilorð</button>') +
+        '<label class="sr" for="lg-email">' + esc(t("Netfang")) + '</label>' +
+        '<input type="email" id="lg-email" autocomplete="email" inputmode="email" placeholder="' + esc(t("netfang@daemi.is")) + '" required>' +
+        '<label class="sr" for="lg-pw">' + esc(t("Lykilorð")) + '</label>' +
+        '<input type="password" id="lg-pw" autocomplete="current-password" placeholder="' + esc(t("Lykilorð")) + '"' + (cfg.code === false ? '' : ' hidden') + '>' +
+        '<button type="submit" class="btn' + (google ? ' ghost' : '') + '">' + esc(cfg.code === false ? t("Skrá inn") : t("Senda kóða")) + '</button>' +
+        (cfg.code === false ? '' : '<button type="button" class="link-btn pw-toggle">' + esc(t("Ég er með lykilorð")) + '</button>') +
       '</form>';
   }
   function bindLogin(root, api, done) {
     var email = "";
     root.querySelectorAll("[data-signin]").forEach(function (b) {
-      b.addEventListener("click", function () { api.signIn().catch(function (err) { toast(err && err.message === "lokað" ? "Snerpa Level opnar fljótlega." : "Innskráning tókst ekki. Reyndu aftur.", true); }); });
+      b.addEventListener("click", function () { api.signIn().catch(function (err) { toast(err && err.message === "lokað" ? t("Snerpa Level opnar fljótlega.") : t("Innskráning tókst ekki. Reyndu aftur."), true); }); });
     });
-    root.querySelectorAll(".pw-toggle").forEach(function (t) {
-      t.addEventListener("click", function () {
-        var f = t.closest(".code-form"), pw = f.querySelector("#lg-pw");
+    root.querySelectorAll(".pw-toggle").forEach(function (pt) {
+      pt.addEventListener("click", function () {
+        var f = pt.closest(".code-form"), pw = f.querySelector("#lg-pw");
         f.dataset.step = "pw"; pw.hidden = false; pw.focus();
-        f.querySelector("button[type=submit]").textContent = "Skrá inn"; t.remove();
+        f.querySelector("button[type=submit]").textContent = t("Skrá inn"); pt.remove();
       });
     });
     root.querySelectorAll(".code-form").forEach(function (f) {
@@ -2718,44 +2923,45 @@
         var btn = f.querySelector("button[type=submit]");
         if (f.dataset.step === "pw") {
           var em = (f.querySelector("#lg-email").value || "").trim().toLowerCase(), pv = f.querySelector("#lg-pw").value || "";
-          if (!em || !pv) { toast("Sláðu inn netfang og lykilorð.", true); return; }
+          if (!em || !pv) { toast(t("Sláðu inn netfang og lykilorð."), true); return; }
           btn.disabled = true;
           api.signInPassword(em, pv).then(function () { done(); }).catch(function (err) {
             btn.disabled = false;
-            toast(err && err.message === "lokað" ? "Snerpa Level opnar fljótlega." : "Rangt netfang eða lykilorð.", true);
+            toast(err && err.message === "lokað" ? t("Snerpa Level opnar fljótlega.") : t("Rangt netfang eða lykilorð."), true);
           });
           return;
         }
         if (f.dataset.step === "email") {
           var v = (f.querySelector("input").value || "").trim().toLowerCase();
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { toast("Sláðu inn netfang.", true); return; }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { toast(t("Sláðu inn netfang."), true); return; }
           btn.disabled = true;
           api.sendCode(v).then(function () {
             email = v; f.dataset.step = "code";
-            f.innerHTML = '<p class="code-sent">Við sendum kóða á <b>' + esc(v) + '</b>. Hann gildir í klukkutíma.</p>' +
-              '<label class="sr" for="lg-code">Kóði</label><input type="text" id="lg-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Kóðinn úr tölvupóstinum" required>' +
-              '<button type="submit" class="btn">Skrá inn</button><button type="button" class="link-btn code-back">Annað netfang</button>';
+            f.innerHTML = '<p class="code-sent">' + t("Við sendum kóða á <b>{netfang}</b>. Hann gildir í klukkutíma.", { netfang: esc(v) }) + '</p>' +
+              '<label class="sr" for="lg-code">' + esc(t("Kóði")) + '</label><input type="text" id="lg-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="' + esc(t("Kóðinn úr tölvupóstinum")) + '" required>' +
+              '<button type="submit" class="btn">' + esc(t("Skrá inn")) + '</button><button type="button" class="link-btn code-back">' + esc(t("Annað netfang")) + '</button>';
             f.querySelector(".code-back").addEventListener("click", function () { location.reload(); });
             f.querySelector("input").focus();
-          }).catch(function (err) { btn.disabled = false; toast(err && err.message === "lokað" ? "Snerpa Level opnar fljótlega." : "Ekki tókst að senda kóða. Bíddu aðeins og reyndu aftur.", true); });
+          }).catch(function (err) { btn.disabled = false; toast(err && err.message === "lokað" ? t("Snerpa Level opnar fljótlega.") : t("Ekki tókst að senda kóða. Bíddu aðeins og reyndu aftur."), true); });
         } else {
           var c = (f.querySelector("input").value || "").replace(/\s/g, "");
-          if (!/^\d{6,10}$/.test(c)) { toast("Kóðinn er 6 tölustafir.", true); return; }
+          if (!/^\d{6,10}$/.test(c)) { toast(t("Kóðinn er 6 tölustafir."), true); return; }
           btn.disabled = true;
           api.verifyCode(email, c).then(function () { done(); })
-            .catch(function () { btn.disabled = false; toast("Rangur eða útrunninn kóði. Reyndu aftur.", true); });
+            .catch(function () { btn.disabled = false; toast(t("Rangur eða útrunninn kóði. Reyndu aftur."), true); });
         }
       });
     });
   }
 
   window.Level = {
+    lang: lang, t: t, tn: tn, tx: tx, eventName: eventName, setLang: setLang, missing: missing,
     loginBox: loginBox, bindLogin: bindLogin,
     socialAllowed: socialAllowed, MAX_VIDEO_MB: MAX_VIDEO_MB, MAX_PHOTOS: MAX_PHOTOS, PLACEMENT: PLACEMENT, keepsCleanSheet: keepsCleanSheet, POSITIONS: POSITIONS, REACTIONS: REACTIONS, FEED_PHOTOS: FEED_PHOTOS, placement: placement, dateRange: dateRange, shrinkImage: shrinkImage, cutoutImage: cutoutImage, trainingDates: trainingDates, defaultTraining: defaultTraining, longDate: longDate,
     SKILLS: SKILLS, SPORT_LABEL: SPORT_LABEL, TIPS: TIPS, MONTHS: MONTHS, SPORTS: SPORTS, sportOn: sportOn,
     // Level sem valfrjáls greidd viðbót
     LEVEL_OFFER: LEVEL_OFFER, levelOf: levelOf, levelPatch: levelPatch, seasonEnd: seasonEnd, addMonths: addMonths, addDays: addDays, kr: kr,
-    esc: esc, isoDate: isoDate, todayIS: todayIS, newId: newId, inAppBrowser: inAppBrowser, monthStart: monthStart, dayLabel: dayLabel, monthName: monthName,
+    esc: esc, isoDate: isoDate, todayIS: todayIS, newId: newId, inAppBrowser: inAppBrowser, monthStart: monthStart, dayLabel: dayLabel, dayMonth: dayMonth, dayMonthYear: dayMonthYear, monthName: monthName, resultText: resultText, audienceText: audienceText,
     initials: initials, toast: toast, makeApi: makeApi, summarize: summarize, reportHtml: reportHtml,
     // Mánaðarskýrsla (útlitið er í report.js)
     reportData: reportData,
@@ -2771,7 +2977,7 @@
     awardsFrom: awardsFrom, belowAward: belowAward, STAT_CODE: STAT_CODE, POS_CODE: POS_CODE, CARD_ENGRAVE: CARD_ENGRAVE, RADAR_GUIDE: RADAR_GUIDE, hexAt: hexAt, hexPath: hexPath,
     cardFrom: cardFrom, cardTier: cardTier, coachHistory: coachHistory, goalBest: goalBest,
     // Snögg endurgjöf þjálfara (hnappar) og tillaga að mánaðarmati
-    FEEDBACK: FEEDBACK, MAX_TAGS: MAX_TAGS, MAX_NEXT: MAX_NEXT, feedbackText: feedbackText, feedbackNote: feedbackNote, monthSuggestion: monthSuggestion, cleanTags: cleanTags, splitTags: splitTags, tagLabel: tagLabel, noteDay: noteDay,
+    FEEDBACK: FEEDBACK, MAX_TAGS: MAX_TAGS, MAX_NEXT: MAX_NEXT, feedbackText: feedbackText, feedbackNote: feedbackNote, monthSuggestion: monthSuggestion, cleanTags: cleanTags, splitTags: splitTags, tagLabel: tagLabel, noteDay: noteDay, noteText: noteText,
     // Uppsetning prófílsins (onboard.js) og beiðnir um tengingu
     SETUP_STEPS: SETUP_STEPS, CONSENT_TEXT: CONSENT_TEXT, profileFilled: profileFilled, setupDone: setupDone, setupNeeded: setupNeeded, setupStart: setupStart, linkInput: linkInput,
     laterFlag: laterFlag, demoReset: demoReset, demoLoose: demoLoose,

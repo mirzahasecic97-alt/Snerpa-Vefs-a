@@ -890,7 +890,7 @@ body.pc-open { overflow: hidden; }
 .pc-word { position: absolute; left: 50%; top: 46mm; width: 28mm; height: auto; margin-left: -14mm; }
 .pc-bt { position: absolute; left: 0; right: 0; bottom: 8mm; display: grid; gap: .6mm; text-align: center; font-size: 2.7mm; line-height: 1.3; font-weight: 600; }
 .pc-bt b { font-size: 3.8mm; font-weight: 800; color: var(--tint); }
-.pc-check { position: absolute; left: 80mm; top: 289.9mm; width: 50mm; margin: 0; font: 600 2.4mm/1.2 "Manrope", sans-serif; color: #444444; white-space: nowrap; }
+.pc-check { position: absolute; left: 80mm; top: 289.9mm; width: max-content; margin: 0; font: 600 2.4mm/1.2 "Manrope", sans-serif; color: #444444; white-space: nowrap; }
 .pc-lines .pc-50 { stroke: #000000; stroke-width: .3; }
 @media (max-width: 699.98px) {
   .pcp-o, .pcp-b { flex: 1 1 100%; }
@@ -952,7 +952,7 @@ body.pc-open { overflow: hidden; }
 /* ---------- Mánaðarskýrslur (Iðkendur) ---------- */
 .coach .c-mr { margin-bottom: 16px; }
 /* Iðkendur: spjöld, skýrslur og Level í einni línu hvert */
-.coach .c-adm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.coach .c-adm { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
 .coach .c-adm .b2 { display: grid; justify-content: start; justify-items: start; align-content: center; gap: 2px; min-height: 64px; padding: 10px 16px; text-align: left; line-height: 1.25; }
 .coach .c-adm b, .coach .c-adm span { min-width: 0; overflow-wrap: anywhere; }
 .coach .c-adm b { font-size: 16px; font-weight: 800; }
@@ -961,6 +961,13 @@ body.pc-open { overflow: hidden; }
   .coach .c-adm { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 12px; }
   .coach .c-adm .b2 { min-height: 56px; }
 }
+@media (min-width: 700px) and (max-width: 1099.98px) { .coach .c-adm { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Póstur til foreldra: tveir rofar (.rofi er í level.css) og staðan í tölum */
+.coach .c-post { margin-bottom: 16px; }
+.coach .c-post .c-h2 { font-size: 20px; }
+.coach .c-post-r { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 0 40px; margin-top: 16px; }
+.coach .c-post .c-lvnums { margin-top: 0; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.1); }
+.coach .c-post .c-hint { max-width: 76ch; margin-top: 12px; }
 .coach .c-mr-m { margin: 0; }
 .coach .c-mr-m .inp { min-height: 48px; padding-top: 0; padding-bottom: 0; font-size: 16px; font-weight: 700; }
 .coach .c-mr-b { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
@@ -1042,3 +1049,24 @@ body.pc-open { overflow: hidden; }
   .coach .c-queue .c-ch-r .c-ch-a > * { flex: 1 1 0; }
   .coach .c-lnk-a .b1 { flex-basis: 100%; }
 }
+
+/* ---------- Tungumál: IS og EN, sama útlit og á vefnum ---------- */
+.coach .c-lang { display: inline-flex; flex: none; gap: 2px; padding: 3px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: rgba(255,255,255,.04); }
+.coach .c-lang button { min-width: 40px; min-height: 34px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: #c9cdd2; font: inherit; font-size: 13px; font-weight: 800; letter-spacing: .04em; cursor: pointer; }
+.coach .c-lang button:hover { color: #fff; }
+.coach .c-lang button[aria-pressed="true"] { background: #ffff00; color: #0a0b0c; }
+.coach .c-side-foot .c-lang { margin: 0 18px 14px; }
+.coach .c-top .c-lang { order: 1; margin-block: -8px; } /* hausinn heldur sömu hæð og áður */
+.coach .c-top-who { min-width: 0; }
+@media (pointer: coarse) { .coach .c-lang button { min-width: 44px; min-height: 40px; } }
+/* "Present" og "Absent" eru breiðari en íslensku orðin */
+html[lang="en"] .coach .c-att .b2 { padding: 0 8px; }
+/* "Free month" fer í næstu línu á síma: þá er merkið í beinni línu undir nafninu */
+html[lang="en"] .coach .c-cardm-head .c-pname b { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+html[lang="en"] .coach .c-cardm-head .c-pname .c-lv { margin-left: 0; }
+@media (max-width: 360px) { html[lang="en"] .coach .c-att .b2 { padding: 0 4px; gap: 5px; } html[lang="en"] .coach .c-cardm-head { gap: 8px; } html[lang="en"] .coach .c-cardm-head .b2 { padding: 0 11px; } }
+@media (max-width: 419.98px) { html[lang="en"] .coach .c-tab { font-size: 11px; letter-spacing: -.02em; } }
+/* Boðið til foreldra: íslenska eða enska */
+.coach .c-inv-l { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
+.coach .c-inv-l .b2 { min-height: 48px; font-size: 15px; }
+.coach .c-inv-l + textarea.inp { margin-top: 6px; }

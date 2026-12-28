@@ -30,12 +30,9 @@ select cron.schedule('level-manadarskyrsla', '0 6 1 * *',
                      select status, return_message, start_time from cron.job_run_details order by start_time desc limit 5;
    Slökkva:          select cron.unschedule('level-manadarskyrsla'); */
 
-/* ===== Tölvupóstur: EKKI gert hér, enginn póstur er sendur =====
-   Til að senda foreldrum póst þegar skýrsla er tilbúin vantar:
-     1. Póstþjónustu (til dæmis Resend eða Postmark) með staðfestu léni snerpathjalfun.is (SPF og DKIM í DNS).
-     2. Lykilinn hennar sem leyndarmál í Supabase (Edge Functions, Secrets). Aldrei í level/config.js eða í þessari skrá.
-     3. Edge Function sem les læstar skýrslur mánaðarins með service role lykli og sendir á netföngin í players.parent_emails.
-     4. Töflu sem heldur utan um hvað er búið að senda (skýrsla, netfang, tími), svo enginn fái sama póstinn tvisvar.
-     5. Val foreldra um að fá póstinn eða ekki, og hlekk til að afþakka.
-   Pósturinn ætti aðeins að segja að skýrslan sé tilbúin, með hlekk í appið. Einkunnir og orð þjálfara um barn eiga
-   ekki heima í tölvupósti. */
+/* ===== Tölvupóstur =====
+   Þegar skýrsla læsist (sama hvort keyrslan hér eða þjálfari í appinu læsir henni) fer einn póstur í biðröð hjá hverju
+   foreldri, ef kveikt er á mánaðarpósti. Með leið A læsast skýrslurnar klukkan 06:00 og póstarnir fara klukkan 08:00,
+   því enginn póstur fer milli 21 og 8. Í póstinum eru aðeins fornafn og tölur (mæting, leikir, mörk, stoðsendingar og
+   heimaæfingar) og hnappur í appið, aldrei einkunnir eða orð þjálfara.
+   Slökkt er á póstinum þar til þjálfari kveikir á honum. Uppsetningin er í POSTUR-UPPSETNING.md og sendingin í postur-cron.sql. */

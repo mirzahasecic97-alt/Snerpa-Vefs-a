@@ -14,7 +14,7 @@
      svo enginn kemst inn með því að skrá sig á netfang annars foreldris
 
    Stillingar sem þarf líka (Authentication í Supabase):
-     "Confirm email" KVEIKT, og aðeins anon lykillinn fer í level/config.js.
+     "Confirm email" KVEIKT, og aðeins opinberi lykillinn (sb_publishable_...) fer í level/config.js.
 
    Byggt á 4-bakendi/1-gagnagrunnur.sql úr hönnunarvinnunni, með lagfæringum:
    staðfest auðkenni, foreldri sér aðeins eigin börn í my_players(), hópar með
@@ -29,6 +29,7 @@
    en foreldri skráir leiki, mót, markmið, myndbönd, beiðnir, prófíl og færslur á Vegginn aðeins ef barnið er með Level.
    Uppsetning prófílsins í fyrsta skipti: player_profiles.onboard_step og onboarded_at, markmiðið fer í gegnum pick_first_goal().
    Foreldri með staðfest netfang sem er ekki skráð á neitt barn sendir beiðni (link_requests) sem aðeins þjálfari afgreiðir.
+   Tölvupóstur til foreldra: email_settings, email_prefs og email_queue. Slökkt þar til þjálfari kveikir, uppsetning í POSTUR-UPPSETNING.md.
    Netföng þjálfara (rated_by, created_by, reviewed_by og fleiri) eru ekki lesanleg í appinu, my_rows() segir hvaða línur eru manns eigin.
    ============================================================ */
 begin;
@@ -424,10 +425,55 @@ create table public.link_requests (
 create index on public.link_requests (email, created_at desc);
 create unique index link_requests_ein_opin on public.link_requests (email) where status = 'bidur';
 
+/* Tölvupóstur til foreldra: stillingar, val foreldra og biðröð. Reglurnar eru við föllin (Tölvupóstur til foreldra).
+   Enginn les þessar töflur beint í appinu, hvorki foreldri né þjálfari: aðeins föllin og Table Editor.
+   email_settings: ein lína. Slökkt er á báðum tegundum þar til þjálfari kveikir (set_email_settings).
+   daily_max: hámark pósta á dag, svo innskráningarkóðar eigi alltaf eftir af 100 pósta dagskvóta Resend. Má hækka á greiddri áætlun.
+   delay_minutes: hve lengi er beðið eftir síðustu breytingu þjálfara áður en póstur fer. */
+create table public.email_settings (
+  id boolean primary key default true check (id),
+  training_on boolean not null default false,
+  monthly_on boolean not null default false,
+  delay_minutes int not null default 30 check (delay_minutes between 5 and 240),
+  daily_max int not null default 70 check (daily_max between 1 and 100000)
+);
+insert into public.email_settings default values;
+
+/* Val foreldris, ein lína á netfang. Engin lína þýðir: íslenska og báðar tegundir. token er lykillinn í hlekknum
+   neðst í póstinum: sá sem á hann getur breytt þessu vali og engu öðru. */
+create table public.email_prefs (
+  email text primary key check (email = lower(email) and position('@' in email) > 1 and length(email) <= 254),
+  lang text not null default 'is' check (lang in ('is','en')),
+  training boolean not null default true,
+  monthly boolean not null default true,
+  token uuid not null unique default gen_random_uuid(),
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+
+/* Biðröðin: ein lína á tegund, netfang og dag (ref = æfingadagur eða fyrsti dagur mánaðar), svo enginn fái sama póst tvisvar.
+   status: bidur, sendi (verið að senda), sent, sleppt (átti ekki lengur við), villa (tókst ekki eftir fimm tilraunir).
+   last_error er stutt ástæða án netfanga. touched_at: síðasta vistun þjálfara sem snerti línuna.
+   unsure_at: fyrsta tilraun sem svarið týndist úr, svo pósturinn gæti verið farinn. Línur eldri en 90 daga eru hreinsaðar (postur-cron.sql). */
+create table public.email_queue (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('training','monthly')),
+  email text not null, ref date not null, due_at timestamptz not null,
+  status text not null default 'bidur' check (status in ('bidur','sendi','sent','sleppt','villa')),
+  attempts smallint not null default 0, last_error text not null default '' check (length(last_error) <= 80),
+  provider_id text, claimed_at timestamptz, sent_at timestamptz, touched_at timestamptz not null default now(), unsure_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (kind, email, ref),
+  check (kind = 'training' or extract(day from ref) = 1)
+);
+create index on public.email_queue (status, due_at);
+
 /* ===== Hver er að spyrja =====
    Netfangið gildir aðeins ef það er staðfest: Google, eða kóði/lykilorð á netfang sem
    hefur verið staðfest. Netfangið er sótt úr auðkenninu sjálfu (auth.identities) og
-   verður að passa við auth.users og innskráninguna. Annars er skilað tómum texta. */
+   verður að passa við auth.users og innskráninguna. Annars er skilað tómum texta.
+   Innskráningin sjálf (amr) þarf líka að sanna netfangið: kóði í pósti eða Google. Lykilorð gildir aðeins á aðgangi sem
+   eigandinn hefur merkt (snerpa_adgangur í raw_app_meta_data, sem notandinn getur ekki breytt). Annars gæti einhver
+   stofnað aðgang með lykilorði á netfang foreldris og komist inn þegar foreldrið staðfestir netfangið með kóða. */
 create function public.my_email() returns text language sql stable security definer set search_path = ''
 as $$ select coalesce((
   select lower(i.identity_data ->> 'email')
@@ -437,7 +483,20 @@ as $$ select coalesce((
     and u.email_confirmed_at is not null
     and lower(i.identity_data ->> 'email') = lower(u.email)
     and lower(u.email) = lower(auth.jwt() ->> 'email')
+    and exists (select 1 from jsonb_array_elements(case when jsonb_typeof(auth.jwt() -> 'amr') = 'array' then auth.jwt() -> 'amr' else '[]'::jsonb end) a
+      where a ->> 'method' in ('otp', 'oauth', 'magiclink')
+         or (a ->> 'method' = 'password' and u.raw_app_meta_data ->> 'snerpa_adgangur' = 'true'))
   limit 1), '') $$;
+
+/* Netfangi aðgangs er aldrei breytt: appið gerir það ekki, og annars mætti skrá sig inn á eigið netfang og færa aðganginn á annað. */
+create function public.t_auth_email() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if coalesce(old.email, '') <> '' and lower(coalesce(new.email, '')) <> lower(old.email) then
+    raise exception 'Netfangi aðgangs er ekki breytt' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+create trigger snerpa_netfang before update on auth.users for each row execute function public.t_auth_email();
 
 create function public.is_staff() returns boolean language sql stable security definer set search_path = ''
 as $$ select public.my_email() <> '' and exists (select 1 from public.staff s where s.email = public.my_email()) $$;
@@ -722,6 +781,9 @@ begin
     if old.ready or old.author_email <> me then raise exception 'Færslan er frágengin' using errcode = '42501'; end if;
     foreach ph in array new.photos loop
       if ph not like new.id::text || '/%' or lower(ph) not like '%.jpg' then raise exception 'Röng mynd' using errcode = '42501'; end if;
+      /* myndin verður að vera komin, annars mætti setja aðra mynd á slóðina eftir að þjálfari samþykkir */
+      if new.ready and not exists (select 1 from storage.objects o where o.bucket_id = 'level-feed' and o.name = ph) then
+        raise exception 'Myndin er ekki komin' using errcode = '42501'; end if;
     end loop;
     if new.ready and trim(new.body) = '' and cardinality(new.photos) = 0 then raise exception 'Tóm færsla' using errcode = '23514'; end if;
   end if;
@@ -892,7 +954,8 @@ create trigger t before insert on public.link_requests for each row execute func
 /* ===== Aðgangsreglur ===== */
 do $$ declare t text; begin
   foreach t in array array['staff','groups','players','sessions','attendance','ratings','assessments','notes','goals','goal_entries','player_profiles','consents','tournaments','matches','videos','feed_posts','feed_reactions','feed_reports','point_rules','drills','drill_done',
-    'monthly_reports','addons','addon_capacity','card_awards','challenges','challenge_entries','link_requests'] loop
+    'monthly_reports','addons','addon_capacity','card_awards','challenges','challenge_entries','link_requests',
+    'email_settings','email_prefs','email_queue'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
   end loop;
@@ -986,11 +1049,11 @@ create policy eyda on public.videos for delete to authenticated using (status no
 /* Veggurinn er hluti af Level: foreldri skrifar aðeins ef barnið er með Level. approved_by (netfang þjálfara) er ekki lesanlegt. */
 grant select (id, group_id, player_id, body, photos, status, ready, author_email, author_label, audience, from_staff, created_at),
   insert, update, delete on public.feed_posts to authenticated;
-create policy les on public.feed_posts for select to authenticated using (author_email = public.my_email() or public.is_staff());
+create policy les on public.feed_posts for select to authenticated using ((public.my_email() <> '' and author_email = public.my_email()) or public.is_staff());
 create policy skra on public.feed_posts for insert to authenticated
   with check ((public.is_staff() and player_id is null) or (public.is_active_parent(player_id) and public.has_level(player_id) and (group_id is null or public.in_group(group_id))));
-create policy breyta on public.feed_posts for update to authenticated using (author_email = public.my_email() or public.is_staff());
-create policy eyda on public.feed_posts for delete to authenticated using (author_email = public.my_email() or public.is_staff());
+create policy breyta on public.feed_posts for update to authenticated using ((public.my_email() <> '' and author_email = public.my_email()) or public.is_staff());
+create policy eyda on public.feed_posts for delete to authenticated using ((public.my_email() <> '' and author_email = public.my_email()) or public.is_staff());
 
 /* viðbrögð fara eingöngu í gegnum set_reaction() og feed_list() */
 grant select, insert, delete on public.feed_reports to authenticated;
@@ -1170,13 +1233,16 @@ language sql stable security definer set search_path = '' as $$
     left join public.groups g on g.id = c.group_id
   where public.my_email() <> '' and e.chosen_at is not null and e.review = 'stadfest' and e.wall_ok
     and p.active and p.level_until >= current_date and v.status not in ('fjarlaegja','fjarlaegt')
+    /* skráin sem var skráð, ekki önnur sem var sett á sömu slóð eftir á */
+    and exists (select 1 from storage.objects o where o.bucket_id = 'level-videos' and o.name = v.path and o.created_at <= v.created_at)
     and coalesce((select k.granted from public.consents k where k.player_id = e.player_id order by k.created_at desc limit 1), false)
     and c.month between (public.this_month() - interval '1 month')::date and public.this_month()
     and (public.can_see(e.player_id) or exists (select 1 from public.players x
       where x.active and x.level_until >= current_date and public.my_email() = any (x.parent_emails) and (c.group_id is null or x.group_id = c.group_id)))
   order by c.month desc, e.chosen_at desc $$;
 
-/* Skráin sjálf: sama regla, svo slóðin fæst aðeins á meðan klippan er á Veggnum */
+/* Skráin sjálf: sama regla, svo ný slóð fæst aðeins á meðan klippan er á Veggnum.
+   Slóð sem þegar var gefin út gildir þar til hún rennur út (10 mínútur í appinu), líka eftir að leyfi er dregið til baka. */
 create function public.on_challenge_wall(obj text) returns boolean language sql stable security definer set search_path = ''
 as $$ select exists (select 1 from public.challenge_wall() w where w.path = obj) $$;
 
@@ -1217,10 +1283,10 @@ language sql stable security definer set search_path = '' as $$
 
 /* Sama regla og í appinu (Level.cardFrom), fyrir hverja færni sem fékk einkunn síðasta mánuð:
    grunnur = 35 + 10 x meðaltal síðustu 3 einkunna + 4 x framför frá fyrstu einkunn (aldrei neikvæð),
-   þak = 54 + 3 x mánuðir frá fyrstu einkunn í færninni (fyrsti mánuður = 1, hlé teljast með), mest 99,
+   þak = 54 + 3 x mánuðir frá fyrstu einkunn í færninni (fyrsti mánuður = 1, hlé teljast með), mest 95,
    tala = grunnurinn á bilinu 40 til þaks, námunduð. Þakið er 57 fyrsta mánuðinn og 90 eftir 12 mánuði,
    svo enginn nær háum tölum fyrr en eftir um ár. stats: { færni: { v, up, cap } }.
-   Spjaldið = meðaltal þjálfara + staðfest stig, mest 99. Brons undir 65, Silfur 65 til 74, Gull 75 og hærra. */
+   Spjaldið = meðaltal þjálfara + staðfest stig, mest 95. Brons undir 65, Silfur 65 til 74, Gull 75 og hærra. */
 create function public.player_card(pid uuid) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare st jsonb; coach int; pts int; raw int; bid int; mx int; total int; begin
@@ -1233,12 +1299,12 @@ declare st jsonb; coach int; pts int; raw int; bid int; mx int; total int; begin
     cross join lateral (select f.value, f.month from public.ratings f where f.player_id = pid and f.skill = x.skill order by f.month limit 1) fst
     where x.player_id = pid and x.month = last.m),
   c as (select skill, value, prev, 35 + 10 * avg3 + 4 * greatest(0, value - first) base,
-      least(99, 54 + 3 * ((extract(year from m)::int - extract(year from first_m)::int) * 12 + extract(month from m)::int - extract(month from first_m)::int + 1)) cap from cur),
+      least(95, 54 + 3 * ((extract(year from m)::int - extract(year from first_m)::int) * 12 + extract(month from m)::int - extract(month from first_m)::int + 1)) cap from cur),
   v as (select skill, round(least(cap, greatest(40, base)))::int n, cap, coalesce(value > prev, false) up from c)
   select jsonb_object_agg(skill, jsonb_build_object('v', n, 'up', up, 'cap', cap)), floor(avg(n) + 0.5)::int into st, coach from v;
   select x.points, x.raw_points, x.pending into pts, raw, bid from public.match_points(pid) x;
   select r.max_points into mx from public.point_rules r;
-  total := case when coach is null then null else least(99, coach + pts) end;
+  total := case when coach is null then null else least(95, coach + pts) end;
   return jsonb_build_object('player_id', pid, 'stats', coalesce(st, '{}'::jsonb), 'coach', coach, 'points', pts, 'raw', raw, 'max', mx,
     'pending', bid, 'ovr', total,
     'tier', case when total is null then null when total >= 75 then 'gull' when total >= 65 then 'silfur' else 'brons' end,
@@ -1409,7 +1475,7 @@ begin
       and (d.created_at at time zone 'Atlantic/Reykjavik')::date >= m and (d.created_at at time zone 'Atlantic/Reykjavik')::date < nxt),
     'cards', (select coalesce(jsonb_agg(c.tier order by c.reached_on, c.tier desc), '[]') from public.card_awards c
       where c.player_id = pid and c.reached_on >= m and c.reached_on < nxt),
-    'notes', (select coalesce(jsonb_agg(jsonb_build_object('date', n.d, 'author', n.author, 'body', n.body) order by n.d, n.created_at, n.id), '[]')
+    'notes', (select coalesce(jsonb_agg(jsonb_build_object('date', n.d, 'author', n.author, 'body', n.body, 'tags', to_jsonb(n.tags), 'words', n.words) order by n.d, n.created_at, n.id), '[]')
       from (select q.*, coalesce(q.session_date, (q.created_at at time zone 'Atlantic/Reykjavik')::date) d from public.notes q where q.player_id = pid) n
       where n.d >= m and n.d < nxt),
     'assessment', (select jsonb_build_object('strengths', a.strengths, 'next_steps', a.next_steps, 'author', a.author)
@@ -1474,20 +1540,327 @@ begin
   return o;
 end $$;
 
-/* Föll eru lokuð nema fyrir innskráða; kveikjur keyrir enginn beint og innri föll skýrslnanna ekki heldur */
+/* ===== Tölvupóstur til foreldra =====
+   Æfing: þegar þjálfari vistar mætingu eða skilaboð fer lína í biðröð hjá foreldrum barnsins. Póstur fer um 30 mínútum
+   eftir síðustu breytingu en ekki á meðan æfing er í gangi (email_earliest), einn á foreldri fyrir hvern æfingadag, systkini saman. Mánaðarskýrsla: ein lína á foreldri
+   þegar skýrslan læsist. Aldrei póstur milli 21 og 8. Aðeins þjálfari, Table Editor og tímasetta keyrslan setja í biðröð.
+   Allt er athugað aftur þegar pósturinn fer: Level, virkt barn, val foreldris, staðfest netfang og hvort eitthvað sé að segja frá.
+   Í póstinum er aldrei einkunn, orð þjálfara, mynd eða texti markmiðs, aðeins fornafn og fjöldi.
+   Edge Function level-postur sækir (email_claim), sendir og skilar niðurstöðu (email_result). Uppsetning: POSTUR-UPPSETNING.md. */
+
+/* Klukkan á einum stað, svo prófanir geti stillt hana */
+create function public.email_now() returns timestamptz language sql stable set search_path = '' as $$ select now() $$;
+create function public.email_today() returns date language sql stable set search_path = ''
+as $$ select (public.email_now() at time zone 'Atlantic/Reykjavik')::date $$;
+
+/* Færir tíma út úr nóttinni: milli 21 og 8 verður klukkan 8 næsta morgun */
+create function public.email_due(t timestamptz) returns timestamptz language sql stable set search_path = '' as $$
+  select case when h.l::time >= time '21:00' then (date_trunc('day', h.l) + interval '32 hours') at time zone 'Atlantic/Reykjavik'
+    when h.l::time < time '08:00' then (date_trunc('day', h.l) + interval '8 hours') at time zone 'Atlantic/Reykjavik' else t end
+  from (select t at time zone 'Atlantic/Reykjavik' l) h $$;
+
+/* Íþróttir í Level: sami listi og SPORTS í level.js. Ef hann breytist þarf að breyta hér líka. */
+create function public.email_sport(sp text) returns boolean language sql immutable set search_path = ''
+as $$ select sp = any (array['fotbolti']) $$;
+
+/* Er dagurinn innan marka? Æfing: í dag eða síðustu 7 daga. Mánaðarskýrsla: síðustu tveir liðnir mánuðir
+   (eldri skýrslur senda ekki póst, því biðröðin man aðeins 90 daga og enginn má fá sama póst tvisvar). */
+create function public.email_in_time(k text, d date) returns boolean language sql stable set search_path = '' as $$
+  select case k when 'training' then d between public.email_today() - 7 and public.email_today()
+    else d < date_trunc('month', public.email_today()::timestamp)::date and d >= (date_trunc('month', public.email_today()::timestamp) - interval '2 months')::date end $$;
+
+create function public.email_on(k text) returns boolean language sql stable security definer set search_path = ''
+as $$ select coalesce((select case k when 'training' then s.training_on when 'monthly' then s.monthly_on end from public.email_settings s), false) $$;
+
+create function public.email_wants(k text, e text) returns boolean language sql stable security definer set search_path = ''
+as $$ select coalesce((select case k when 'training' then p.training when 'monthly' then p.monthly end from public.email_prefs p where p.email = e), true) $$;
+
+/* Netfangið tilheyrir staðfestum aðgangi sem hefur skráð sig inn (sama regla og my_email).
+   Netfang sem þjálfari sló rangt inn fær því aldrei póst. */
+create function public.email_ready(e text) returns boolean language plpgsql stable security definer set search_path = '' as $$
+begin
+  return coalesce(e, '') <> '' and exists (select 1 from auth.identities i join auth.users u on u.id = i.user_id
+    where i.provider in ('google', 'email') and u.email_confirmed_at is not null and u.last_sign_in_at is not null
+      and lower(i.identity_data ->> 'email') = lower(u.email) and lower(u.email) = e);
+end $$;
+
+/* Það sem þetta netfang fær að sjá í póstinum, eitt stak á barn, eða null ef ekkert er að segja frá.
+   training: present, hasMessage, newRatings (fjöldi einkunna sem voru skráðar eða breytt frá æfingunni og fram að þeirri næstu), focus.
+   monthly: tölur úr læstri skýrslu. Aldrei einkunn, orð þjálfara eða eftirnafn. */
+create function public.email_children(k text, e text, d date) returns jsonb language sql stable security definer set search_path = '' as $$
+  with born as (select p.id, split_part(p.name, ' ', 1) name from public.players p join public.groups g on g.id = p.group_id
+    where p.active and p.level_until >= public.email_today() and public.email_sport(g.sport) and e = any (p.parent_emails)),
+  aef as (select b.id, b.name, coalesce(m.present, false) present, m.focus,
+      exists (select 1 from public.notes n where n.player_id = b.id and coalesce(n.session_date, (n.created_at at time zone 'Atlantic/Reykjavik')::date) = d) msg,
+      (select count(*)::int from public.ratings r cross join lateral (select (coalesce(r.updated_at, r.created_at) at time zone 'Atlantic/Reykjavik')::date dagur) t
+        where r.player_id = b.id and t.dagur >= d and t.dagur < coalesce((select min(s2.date) from public.attendance a2 join public.sessions s2 on s2.id = a2.session_id
+          where a2.player_id = b.id and s2.date > d), 'infinity'::date)) einkunnir
+    from born b left join lateral (select bool_or(a.present) present, max(s.focus_skill) filter (where a.present) focus
+      from public.attendance a join public.sessions s on s.id = a.session_id where a.player_id = b.id and s.date = d) m on true
+    where k = 'training'),
+  man as (select b.id, b.name, r.data from born b join public.monthly_reports r on r.player_id = b.id and r.month = d and r.status = 'fryst' where k = 'monthly')
+  select jsonb_agg(x.o order by x.name, x.id) from (
+    select a.id, a.name, jsonb_build_object('id', a.id, 'name', a.name, 'present', a.present, 'hasMessage', a.msg, 'newRatings', a.einkunnir, 'focus', a.focus) o
+      from aef a where a.present or a.msg
+    union all
+    select m.id, m.name, jsonb_build_object('id', m.id, 'name', m.name,
+      'attended', coalesce((m.data #>> '{attendance,present}')::int, 0), 'total', coalesce((m.data #>> '{attendance,total}')::int, 0),
+      'matches', case when jsonb_typeof(m.data -> 'matches') = 'array' then jsonb_array_length(m.data -> 'matches') else 0 end,
+      'goals', (select coalesce(sum((v ->> 'goals')::int), 0) from jsonb_array_elements(case when jsonb_typeof(m.data -> 'matches') = 'array' then m.data -> 'matches' else '[]' end) v),
+      'assists', (select coalesce(sum((v ->> 'assists')::int), 0) from jsonb_array_elements(case when jsonb_typeof(m.data -> 'matches') = 'array' then m.data -> 'matches' else '[]' end) v),
+      'drills', coalesce((m.data ->> 'drills')::int, 0))
+      from man m) x $$;
+
+/* Hvenær má pósturinn eftir æfingu dagsins fara í fyrsta lagi? Aðeins einn póstur fer á dag, svo hann bíður eftir því sem þjálfarinn
+   skrifar eftir æfingu og eftir hópum systkina. Hópur sem er búið að vista (eða er verið að vista, pids): tveimur tímum eftir að
+   æfingin byrjar samkvæmt groups.schedule. Hópur systkinis sem æfir í dag og er óvistaður: klukkan 18. Null ef ekkert þarf að bíða. */
+create function public.email_earliest(e text, pids uuid[], d date) returns timestamptz language sql stable security definer set search_path = '' as $$
+  select max(case when h.vistad then h.byrjar + interval '2 hours' else greatest(h.byrjar + interval '2 hours', d + interval '18 hours') end) at time zone 'Atlantic/Reykjavik'
+  from (select d + make_interval(hours => coalesce(substring(g.schedule from '(\d{1,2})[:.]\d{2}')::int, 0), mins => coalesce(substring(g.schedule from '\d{1,2}[:.](\d{2})')::int, 0)) byrjar,
+      exists (select 1 from public.players p2 where p2.id = any (pids) and p2.group_id = g.id)
+        or exists (select 1 from public.sessions s join public.attendance a on a.session_id = s.id where s.group_id = g.id and s.date = d) vistad
+    from public.players p join public.groups g on g.id = p.group_id
+    where d = public.email_today() and p.active and p.level_until >= d and public.email_sport(g.sport) and e = any (p.parent_emails)
+      and position((array['sunnud','mánud','þriðjud','miðvikud','fimmtud','föstud','laugard'])[extract(dow from d)::int + 1] in lower(g.schedule)) > 0) h $$;
+
+/* Setur foreldra þessara barna í biðröð, eða færir tímann ef línan bíður þegar. Það sem er sent fer aldrei aftur, en touched_at
+   segir þjálfaranum að póstur dagsins sé farinn. Lína sem var sleppt fer aftur í bið ef þjálfari vistar aftur og hún á við. */
+create function public.email_enqueue(k text, pids uuid[], d date) returns void
+language plpgsql security definer set search_path = '' set lock_timeout = '2s' as $$
+declare t timestamptz;
+begin
+  if coalesce(cardinality(pids), 0) = 0 or d is null or not public.email_on(k) or not public.email_in_time(k, d) then return; end if;
+  if auth.uid() is not null and not public.is_staff() then return; end if;
+  t := public.email_due(public.email_now() + make_interval(mins => (select s.delay_minutes from public.email_settings s)));
+  /* Lína sem bíður eftir misheppnaða tilraun eða kvóta færist aldrei fram */
+  update public.email_queue q set touched_at = public.email_now(), due_at = case when q.status <> 'bidur' then q.due_at when q.attempts = 0 and q.last_error = '' then x.due else greatest(q.due_at, x.due) end
+    from (select y.e, public.email_due(greatest(t, case when k = 'training' then public.email_earliest(y.e, pids, d) end)) due
+      from (select distinct unnest(p.parent_emails) e from public.players p where p.id = any (pids)) y) x
+    where q.kind = k and q.ref = d and q.email = x.e and q.status in ('bidur','sendi','sent');
+  insert into public.email_queue as q (kind, email, ref, due_at, touched_at)
+    select k, x.e, d, public.email_due(greatest(t, case when k = 'training' then public.email_earliest(x.e, pids, d) end)), public.email_now() from (select distinct unnest(p.parent_emails) e from public.players p where p.id = any (pids)) x
+    where public.email_wants(k, x.e) and public.email_ready(x.e) and public.email_children(k, x.e, d) is not null order by x.e
+  on conflict (kind, email, ref) do update set status = 'bidur', due_at = excluded.due_at, touched_at = excluded.touched_at, attempts = 0, last_error = '' where q.status = 'sleppt';
+end $$;
+
+/* Kveikjurnar. Villa hér má aldrei stoppa vistun þjálfarans: hún er gleypt og aðeins villukóðinn skráður. */
+create function public.t_email_attendance() returns trigger language plpgsql security definer set search_path = '' as $$
+declare r record;
+begin
+  for r in select s.date d, array_agg(distinct x.player_id) pids from breytt x join public.sessions s on s.id = x.session_id group by s.date loop
+    perform public.email_enqueue('training', r.pids, r.d);
+  end loop;
+  return null;
+exception when others then raise warning 'Póstur fór ekki í biðröð (mæting): %', sqlstate; return null;
+end $$;
+create trigger t_postur_ny after insert on public.attendance referencing new table as breytt for each statement execute function public.t_email_attendance();
+create trigger t_postur_br after update on public.attendance referencing new table as breytt for each statement execute function public.t_email_attendance();
+create trigger t_postur_eytt after delete on public.attendance referencing old table as breytt for each statement execute function public.t_email_attendance();
+
+create function public.t_email_notes() returns trigger language plpgsql security definer set search_path = '' as $$
+declare r record;
+begin
+  for r in select coalesce(x.session_date, (x.created_at at time zone 'Atlantic/Reykjavik')::date) d, array_agg(distinct x.player_id) pids from breytt x group by 1 loop
+    perform public.email_enqueue('training', r.pids, r.d);
+  end loop;
+  return null;
+exception when others then raise warning 'Póstur fór ekki í biðröð (skilaboð): %', sqlstate; return null;
+end $$;
+create trigger t_postur_ny after insert on public.notes referencing new table as breytt for each statement execute function public.t_email_notes();
+create trigger t_postur_br after update on public.notes referencing new table as breytt for each statement execute function public.t_email_notes();
+create trigger t_postur_eytt after delete on public.notes referencing old table as breytt for each statement execute function public.t_email_notes();
+
+/* Einkunnir setja engan í biðröð, en færa póst sem bíður þegar, svo hann fari ekki á meðan þjálfarinn er enn að skrá.
+   Póstur dagsins sem er farinn er líka snertur (touched_at), svo þjálfarinn frétti að annar fari ekki. */
+create function public.t_email_ratings() returns trigger language plpgsql security definer set search_path = '' as $$
+declare r record;
+begin
+  if auth.uid() is not null and not public.is_staff() then return null; end if;
+  for r in select q.ref d, array_agg(distinct p.id) pids from breytt x join public.players p on p.id = x.player_id
+      join public.email_queue q on q.kind = 'training' and (q.status = 'bidur' or (q.status = 'sent' and q.ref = public.email_today())) and q.email = any (p.parent_emails) group by q.ref loop
+    perform public.email_enqueue('training', r.pids, r.d);
+  end loop;
+  return null;
+exception when others then raise warning 'Póstur færðist ekki (einkunnir): %', sqlstate; return null;
+end $$;
+create trigger t_postur_ny after insert on public.ratings referencing new table as breytt for each statement execute function public.t_email_ratings();
+create trigger t_postur_br after update on public.ratings referencing new table as breytt for each statement execute function public.t_email_ratings();
+
+create function public.t_email_reports() returns trigger language plpgsql security definer set search_path = '' as $$
+declare r record;
+begin
+  for r in select x.month d, array_agg(distinct x.player_id) pids from breytt x where x.status = 'fryst' group by x.month loop
+    perform public.email_enqueue('monthly', r.pids, r.d);
+  end loop;
+  return null;
+exception when others then raise warning 'Póstur fór ekki í biðröð (skýrsla): %', sqlstate; return null;
+end $$;
+create trigger t_postur_ny after insert on public.monthly_reports referencing new table as breytt for each statement execute function public.t_email_reports();
+create trigger t_postur_br after update on public.monthly_reports referencing new table as breytt for each statement execute function public.t_email_reports();
+
+/* Val innskráðs foreldris. Án línu gilda sjálfgefnu gildin.
+   saved: er lína til? Ef ekki vistar appið tungumálið sem foreldrið notar við fyrstu innskráningu.
+   training_on, monthly_on: hefur þjálfari kveikt á póstinum? Svo appið lofi ekki pósti sem fer ekki út. */
+create function public.my_email_prefs() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare me text := public.my_email();
+begin
+  if me = '' then raise exception 'Netfangið er ekki staðfest' using errcode = '42501'; end if;
+  return coalesce((select jsonb_build_object('lang', p.lang, 'training', p.training, 'monthly', p.monthly, 'saved', true) from public.email_prefs p where p.email = me),
+    jsonb_build_object('lang', 'is', 'training', true, 'monthly', true, 'saved', false))
+    || jsonb_build_object('training_on', public.email_on('training'), 'monthly_on', public.email_on('monthly'));
+end $$;
+
+/* Tómt gildi breytir engu. Netfangið kemur alltaf úr innskráningunni. */
+create function public.set_email_prefs(new_lang text default null, new_training boolean default null, new_monthly boolean default null) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare me text := public.my_email();
+begin
+  if me = '' then raise exception 'Netfangið er ekki staðfest' using errcode = '42501'; end if;
+  if new_lang is not null and new_lang not in ('is', 'en') then raise exception 'Óþekkt tungumál' using errcode = '22023'; end if;
+  insert into public.email_prefs as p (email, lang, training, monthly) values (me, coalesce(new_lang, 'is'), coalesce(new_training, true), coalesce(new_monthly, true))
+  on conflict (email) do update set lang = coalesce(new_lang, p.lang), training = coalesce(new_training, p.training), monthly = coalesce(new_monthly, p.monthly), updated_at = now();
+  return public.my_email_prefs();
+end $$;
+
+/* Staðan fyrir þjálfara, aðeins tölur og engin netföng. parents_total: ólík netföng hjá virkum börnum með Level.
+   parents_ready: þau sem eiga staðfestan aðgang og geta fengið póst. failed: allt sem er í villu í biðröðinni.
+   queued: það sem vistun eða læsing á síðustu tveimur mínútum snerti, svo textinn eftir vistun segi satt. training og monthly eru
+   póstar sem bíða, training_sent og monthly_sent eru farnir og fara ekki aftur. blocked: Resend hafnar lyklinum eða léninu. */
+create function public.email_overview() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.is_staff() then raise exception 'Aðeins þjálfari' using errcode = '42501'; end if;
+  return (select jsonb_build_object('training_on', s.training_on, 'monthly_on', s.monthly_on,
+      'waiting', (select count(*) from public.email_queue q where q.status in ('bidur','sendi')),
+      'sent_7d', (select count(*) from public.email_queue q where q.status = 'sent' and q.sent_at > public.email_now() - interval '7 days'),
+      'failed', (select count(*) from public.email_queue q where q.status = 'villa'),
+      'last_sent_at', (select max(q.sent_at) from public.email_queue q where q.status = 'sent'),
+      'next_due_at', (select min(q.due_at) from public.email_queue q where q.status = 'bidur'),
+      'blocked', exists (select 1 from public.email_queue q where q.status = 'bidur' and q.last_error ~ '^40[13] '),
+      'queued', (select jsonb_build_object('training', count(*) filter (where q.kind = 'training' and q.status = 'bidur'), 'monthly', count(*) filter (where q.kind = 'monthly' and q.status = 'bidur'),
+          'training_sent', count(*) filter (where q.kind = 'training' and q.status = 'sent'), 'monthly_sent', count(*) filter (where q.kind = 'monthly' and q.status = 'sent'),
+          'due_at', min(q.due_at) filter (where q.status = 'bidur'))
+        from public.email_queue q where q.touched_at > public.email_now() - interval '2 minutes'),
+      'parents_total', f.n, 'parents_ready', f.klar)
+    from public.email_settings s cross join (select count(*) n, count(*) filter (where public.email_ready(y.e)) klar
+      from (select distinct unnest(p.parent_emails) e from public.players p join public.groups g on g.id = p.group_id
+        where p.active and p.level_until >= public.email_today() and public.email_sport(g.sport)) y) f);
+end $$;
+
+/* Kveikja og slökkva. Það sem gerðist á meðan slökkt var fer ekki í biðröð, svo enginn fær gamlan póst þegar kveikt er. */
+create function public.set_email_settings(new_training boolean default null, new_monthly boolean default null) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_staff() then raise exception 'Aðeins þjálfari' using errcode = '42501'; end if;
+  update public.email_settings s set training_on = coalesce(new_training, s.training_on), monthly_on = coalesce(new_monthly, s.monthly_on) where s.id;
+  return public.email_overview();
+end $$;
+
+/* ----- Aðeins fyrir Edge Functions (service_role) ----- */
+/* Næstu póstar sem má senda núna, merktir "sendi" um leið. Tvær keyrslur í einu fá aldrei sömu línuna (for update skip locked).
+   Lína sem festist (keyrsla dó) losnar eftir 10 mínútur. Resend man Idempotency-Key í 24 klst, svo lína sem gæti hafa farið fyrir meira
+   en 20 klst (unsure_at) er merkt villa frekar en að hætta á tvo eins pósta. Aldrei fara fleiri en daily_max á dag (UTC, eins og kvóti
+   Resend), hinir bíða næsta morguns. Allt er athugað aftur hér og línu sem á ekki lengur við er sleppt. */
+create function public.email_claim(max int default 20) returns table (id uuid, kind text, email text, ref date, lang text, token uuid, children jsonb)
+language plpgsql security definer set search_path = '' as $$
+#variable_conflict use_column
+declare r record; n int := 0; mest int := least(greatest(coalesce(max, 20), 1), 100); born jsonb; af text; nu timestamptz := public.email_now();
+begin
+  if public.email_due(nu) <> nu then return; end if; /* nótt */
+  update public.email_queue q set status = case when q.attempts >= 5 then 'villa' else 'bidur' end, last_error = 'fastur', unsure_at = coalesce(q.unsure_at, q.claimed_at)
+    where q.id in (select x.id from public.email_queue x where x.status = 'sendi' and x.claimed_at < nu - interval '10 minutes' for update skip locked);
+  update public.email_queue q set status = 'villa', last_error = 'ovist'
+    where q.id in (select x.id from public.email_queue x where x.status = 'bidur' and x.unsure_at < nu - interval '20 hours' for update skip locked);
+  mest := least(mest, (select s.daily_max from public.email_settings s) - (select count(*)::int from public.email_queue q
+    where q.status = 'sendi' or (q.status = 'sent' and q.sent_at >= date_trunc('day', nu at time zone 'UTC') at time zone 'UTC')));
+  if mest <= 0 then return; end if;
+  for r in select q.id, q.kind, q.email, q.ref from public.email_queue q where q.status = 'bidur' and q.due_at <= nu order by q.due_at, q.id limit 500 for update skip locked loop
+    exit when n >= mest;
+    born := null;
+    af := case when not public.email_on(r.kind) then 'slokkt' when not public.email_in_time(r.kind, r.ref) then 'of gamalt'
+      when not public.email_wants(r.kind, r.email) then 'afthakkad' when not public.email_ready(r.email) then 'enginn adgangur' end;
+    if af is null then
+      born := public.email_children(r.kind, r.email, r.ref);
+      if born is null then af := 'ekkert'; end if;
+    end if;
+    if af is not null then
+      update public.email_queue q set status = 'sleppt', last_error = af where q.id = r.id;
+      continue;
+    end if;
+    insert into public.email_prefs (email) values (r.email) on conflict do nothing;
+    update public.email_queue q set status = 'sendi', attempts = q.attempts + 1, claimed_at = nu, last_error = '' where q.id = r.id;
+    return query select r.id, r.kind, r.email, r.ref, p.lang, p.token, born from public.email_prefs p where p.email = r.email;
+    n := n + 1;
+  end loop;
+end $$;
+
+/* Niðurstaðan úr sendingu. outcome:
+     sent    Resend tók við póstinum (provider = auðkennið þar)
+     dagur   kvótinn er búinn: allt sem bíður fer aftur af stað eftir miðnætti UTC. Telst ekki tilraun.
+     hradi   of margir á sekúndu, eða lykill eða lén í ólagi: aftur eftir wait_seconds, minnst mínútu. Telst ekki tilraun.
+     laus    ekki reynt: línan bíður eins og áður. Telst ekki tilraun.
+     villa   mistókst: aftur eftir 10, 30, 120 og 360 mínútur, eftir fimmtu tilraun er línan merkt villa
+   Týndist svarið eða bilaði þjónustan (net, 5xx) er óvíst hvort pósturinn fór: tíminn er geymdur í unsure_at.
+   err er stutt villuheiti. Allt nema bókstafir, tölur og strik er tekið út, svo netfang geti aldrei endað hér. */
+create function public.email_result(item uuid, outcome text, provider text default null, err text default null, wait_seconds int default null) returns void
+language plpgsql security definer set search_path = '' as $$
+declare q public.email_queue; nu timestamptz := public.email_now(); naest timestamptz;
+  e text := left(regexp_replace(coalesce(err, ''), '[^A-Za-z0-9_ ]', '', 'g'), 80);
+begin
+  if outcome is null or outcome not in ('sent','dagur','hradi','laus','villa') then raise exception 'Óþekkt niðurstaða' using errcode = '22023'; end if;
+  select * into q from public.email_queue x where x.id = item and x.status = 'sendi' for update;
+  if not found then return; end if;
+  if outcome = 'sent' then
+    update public.email_queue x set status = 'sent', sent_at = nu, provider_id = left(provider, 100), last_error = e where x.id = item;
+  elsif outcome = 'villa' then
+    update public.email_queue x set status = case when q.attempts >= 5 then 'villa' else 'bidur' end, last_error = e,
+      unsure_at = case when e = 'net' or e ~ '^5' then coalesce(q.unsure_at, q.claimed_at) else q.unsure_at end,
+      due_at = public.email_due(nu + make_interval(mins => (array[10, 30, 120, 360, 360])[least(greatest(q.attempts, 1), 5)])) where x.id = item;
+  else
+    naest := case outcome when 'laus' then nu when 'hradi' then nu + make_interval(secs => least(greatest(coalesce(wait_seconds, 60), 60), 3600))
+      else (date_trunc('day', nu at time zone 'UTC') + interval '1 day 5 minutes') at time zone 'UTC' end;
+    naest := public.email_due(naest);
+    update public.email_queue x set status = 'bidur', attempts = greatest(x.attempts - 1, 0), last_error = e, due_at = naest where x.id = item;
+    if outcome = 'dagur' then
+      update public.email_queue x set due_at = naest where x.id in (select y.id from public.email_queue y where y.status = 'bidur' and y.due_at < naest for update skip locked);
+    end if;
+  end if;
+end $$;
+
+/* Hlekkurinn í póstinum. Án what er aðeins lesið. what: training, monthly eða allt. turn_on: false slekkur, true kveikir.
+   Skilar { lang, training, monthly } en aldrei netfanginu, og null ef lykillinn er ekki til. */
+create function public.email_unsubscribe(tok uuid, what text default null, turn_on boolean default false) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+begin
+  if what is not null then
+    if what not in ('training','monthly','allt') then raise exception 'Óþekkt tegund' using errcode = '22023'; end if;
+    update public.email_prefs p set training = case when what in ('training','allt') then coalesce(turn_on, false) else p.training end,
+      monthly = case when what in ('monthly','allt') then coalesce(turn_on, false) else p.monthly end, updated_at = now() where p.token = tok;
+  end if;
+  return (select jsonb_build_object('lang', p.lang, 'training', p.training, 'monthly', p.monthly) from public.email_prefs p where p.token = tok);
+end $$;
+
+/* Föll eru lokuð nema fyrir innskráða; kveikjur keyrir enginn beint og innri föll skýrslnanna og póstsins ekki heldur.
+   Þrjú föll póstsins eru aðeins fyrir Edge Functions (service_role). */
 do $$ declare f record; begin
-  for f in select p.oid::regprocedure sig, p.prorettype = 'trigger'::regtype or p.proname in ('report_data','make_reports','monthly_report_job') lokad from pg_proc p where p.pronamespace = 'public'::regnamespace
-    and p.proname in ('my_email','is_staff','is_owner','is_parent','is_active_parent','can_see','has_level','has_level_folder','in_group','sees_sport','social_allowed','can_see_post','can_see_post_id',
+  for f in select p.oid::regprocedure sig, p.prorettype = 'trigger'::regtype or p.proname in ('report_data','make_reports','monthly_report_job',
+      'email_now','email_today','email_due','email_sport','email_in_time','email_on','email_wants','email_ready','email_children','email_earliest','email_enqueue','email_claim','email_result','email_unsubscribe') lokad from pg_proc p where p.pronamespace = 'public'::regnamespace
+    and p.proname in ('my_email','tags_ok','is_staff','is_owner','is_parent','is_active_parent','can_see','has_level','has_level_folder','in_group','sees_sport','social_allowed','can_see_post','can_see_post_id',
       'can_see_feed_object','owns_open_post','media_locked','can_see_folder','can_upload_folder','old_photo','my_players','player_attendance','staff_players','feed_list','set_reaction',
       'count_points','match_points','player_card','player_cards','sync_cards','review_queue','review_item',
       'my_rows','pick_first_goal','request_groups','answer_link_request',
       'this_month','sees_challenge','challenge_wall','on_challenge_wall','choose_winner',
       'report_data','make_reports','build_reports','lock_reports','monthly_report_job',
       't_players','t_goals','t_entries','t_consent','t_consent_after','t_result','t_videos','t_posts','t_reports','t_drills',
-      't_ratings','t_monthly','t_addons','t_cards','t_card_ratings','t_card_results','t_challenges','t_challenge_entries','t_profiles','t_link_requests') loop
+      't_ratings','t_monthly','t_addons','t_cards','t_card_ratings','t_card_results','t_challenges','t_challenge_entries','t_profiles','t_link_requests',
+      'email_now','email_today','email_due','email_sport','email_in_time','email_on','email_wants','email_ready','email_children','email_earliest','email_enqueue','email_claim','email_result','email_unsubscribe',
+      'my_email_prefs','set_email_prefs','email_overview','set_email_settings',
+      't_auth_email','t_email_attendance','t_email_notes','t_email_ratings','t_email_reports') loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
     if not f.lokad then execute format('grant execute on function %s to authenticated', f.sig); end if;
   end loop;
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    grant execute on function public.email_claim(int), public.email_result(uuid, text, text, text, int), public.email_unsubscribe(uuid, text, boolean) to service_role;
+  end if;
 end $$;
 
 /* ===== Skráageymsla: allt lokað, opnað með slóð sem rennur út =====

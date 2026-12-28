@@ -6,10 +6,9 @@
   "use strict";
   var L = window.Level, esc = L.esc;
 
+  // Textarnir eru þýddir þegar blaðið er teiknað (L.t í level.js). Gögnin í skýrslunni eru alltaf á íslensku.
+  function T(is, vars) { return esc(L.t(is, vars)); }
   function monthYear(m) { var x = L.monthName(m); return x.charAt(0).toUpperCase() + x.slice(1) + " " + String(m).slice(0, 4); }
-  // Tala sem endar á 1 (nema 11) er í eintölu
-  function plur(n, one, many) { return n + " " + (n % 10 === 1 && n % 100 !== 11 ? one : many); }
-  function day(iso) { var p = String(iso).slice(0, 10).split("-"); return (+p[2]) + ". " + L.MONTHS[+p[1] - 1]; }
   function sum(list, k) { return (list || []).reduce(function (a, x) { return a + (x[k] || 0); }, 0); }
   function part(title, body) { return body ? '<section class="mr-s"><h3>' + title + '</h3>' + body + '</section>' : ''; }
 
@@ -17,25 +16,25 @@
   function numbers(d) {
     var a = d.attendance || { present: 0, total: 0 }, ms = d.matches || [], goals = sum(ms, "goals"), ass = sum(ms, "assists");
     var clean = ms.filter(function (m) { return m.clean_sheet; }).length, rows = [];
-    if (a.total) rows.push([a.present + " af " + a.total, "æfingum mætt"]);
-    if (ms.length) rows.push([ms.length, plur(ms.length, "leikur", "leikir").replace(/^\d+ /, "")]);
-    if ((d.tournaments || []).length) rows.push([d.tournaments.length, "mót"]);
-    if (goals) rows.push([goals, plur(goals, "mark", "mörk").replace(/^\d+ /, "")]);
-    if (ass) rows.push([ass, plur(ass, "stoðsending", "stoðsendingar").replace(/^\d+ /, "")]);
-    if (clean) rows.push([clean, plur(clean, "leikur", "leikir").replace(/^\d+ /, "") + " án marks á okkur"]);
-    if (d.drills) rows.push([d.drills, plur(d.drills, "heimaæfing", "heimaæfingar").replace(/^\d+ /, "")]);
+    if (a.total) rows.push([L.t("{a} af {b}", { a: a.present, b: a.total }), L.t("æfingum mætt||skýrsla")]);
+    if (ms.length) rows.push([ms.length, L.tn(ms.length, "leikur||skýrsla", "leikir||skýrsla")]);
+    if ((d.tournaments || []).length) rows.push([d.tournaments.length, L.tn(d.tournaments.length, "mót||eitt", "mót||fleiri")]);
+    if (goals) rows.push([goals, L.tn(goals, "mark||skýrsla", "mörk||skýrsla")]);
+    if (ass) rows.push([ass, L.tn(ass, "stoðsending||skýrsla", "stoðsendingar||skýrsla")]);
+    if (clean) rows.push([clean, L.tn(clean, "leikur án marks á okkur", "leikir án marks á okkur")]);
+    if (d.drills) rows.push([d.drills, L.tn(d.drills, "heimaæfing||skýrsla", "heimaæfingar||skýrsla")]);
     return rows.length ? '<ul class="mr-n">' + rows.map(function (x) { return '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>'; }).join("") + '</ul>' : '';
   }
   function change(x) {
-    if (x.prev === null || x.prev === undefined) return "Fyrsta einkunn";
-    return x.value > x.prev ? "Hækkar úr " + x.prev : x.value < x.prev ? "Lækkar úr " + x.prev : "Óbreytt";
+    if (x.prev === null || x.prev === undefined) return L.t("Fyrsta einkunn");
+    return L.t(x.value > x.prev ? "Hækkar úr {n}" : x.value < x.prev ? "Lækkar úr {n}" : "Óbreytt", { n: x.prev });
   }
   function skills(d) {
     var order = L.SKILLS[d.sport] || [], list = (d.skills || []).slice().sort(function (a, b) { return order.indexOf(a.skill) - order.indexOf(b.skill); });
     if (!list.length) return '';
-    return '<table class="mr-t"><thead class="sr"><tr><th scope="col">Færni</th><th scope="col">Einkunn</th><th scope="col">Breyting</th></tr></thead><tbody>' + list.map(function (x) {
+    return '<table class="mr-t"><thead class="sr"><tr><th scope="col">' + T("Færni") + '</th><th scope="col">' + T("Einkunn") + '</th><th scope="col">' + T("Breyting") + '</th></tr></thead><tbody>' + list.map(function (x) {
       var bars = ""; for (var i = 1; i <= 5; i++) bars += '<i' + (i <= x.value ? ' class="on"' : '') + '></i>';
-      return '<tr><th scope="row">' + esc(x.skill) + '</th><td class="mr-v"><span class="mr-b" aria-hidden="true">' + bars + '</span><span>' + esc(x.value) + ' af 5</span></td>' +
+      return '<tr><th scope="row">' + T(x.skill) + '</th><td class="mr-v"><span class="mr-b" aria-hidden="true">' + bars + '</span><span>' + T("{a} af {b}", { a: x.value, b: 5 }) + '</span></td>' +
         '<td class="mr-c' + (x.prev !== null && x.value > x.prev ? ' up' : '') + '">' + esc(change(x)) + '</td></tr>';
     }).join("") + '</tbody></table>';
   }
@@ -44,38 +43,38 @@
       var pl = t.placement ? L.placement(t.placement)[1] : "";
       return [t.start_date, L.dateRange(t.start_date, t.end_date), t.name, [t.place, pl].filter(Boolean).join(", ")];
     }).concat((d.matches || []).map(function (m) {
-      var res = m.score_us !== null && m.score_us !== undefined && m.score_them !== null && m.score_them !== undefined ? L.matchResult(m.score_us, m.score_them) : m.result;
-      return [m.date, L.dayLabel(m.date), m.opponent || m.event, [m.opponent ? m.event : "", res, m.goals ? plur(m.goals, "mark", "mörk") : "",
-        m.assists ? plur(m.assists, "stoðsending", "stoðsendingar") : "", m.clean_sheet ? "hélt hreinu" : ""].filter(Boolean).join(", ")];
+      return [m.date, L.dayLabel(m.date), m.opponent || L.eventName(m.event), [m.opponent ? L.eventName(m.event) : "", L.resultText(m), m.goals ? L.tn(m.goals, "{n} mark", "{n} mörk") : "",
+        m.assists ? L.tn(m.assists, "{n} stoðsending", "{n} stoðsendingar") : "", m.clean_sheet ? L.t("hélt hreinu") : ""].filter(Boolean).join(", ")];
     })).map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { return a.x[0] < b.x[0] ? -1 : a.x[0] > b.x[0] ? 1 : a.i - b.i; });
     return rows.length ? '<ul class="mr-l">' + rows.map(function (r) { return '<li><span>' + esc(r.x[1]) + '</span><div><b>' + esc(r.x[2]) + '</b>' + (r.x[3] ? '<p>' + esc(r.x[3]) + '</p>' : '') + '</div></li>'; }).join("") + '</ul>' : '';
   }
   function goals(d) {
     var list = (d.goals || []).slice().sort(function (a, b) { return (b.done ? 1 : 0) - (a.done ? 1 : 0); });
     return list.length ? '<ul class="mr-l">' + list.map(function (g) {
-      var sub = [g.target ? "Best " + (g.best || 0) + " af " + g.target : "", g.entries ? plur(g.entries, "færsla", "færslur") + " í dagbók" : ""].filter(Boolean).join(", ");
-      return '<li><span>' + (g.done ? 'Náð' : 'Í gangi') + '</span><div><b>' + esc(g.body) + '</b>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div></li>';
+      var sub = [g.target ? L.t("Best {a} af {b}", { a: g.best || 0, b: g.target }) : "", g.entries ? L.tn(g.entries, "{n} færsla í dagbók", "{n} færslur í dagbók") : ""].filter(Boolean).join(", ");
+      return '<li><span>' + T(g.done ? "Náð||markmið" : "Í gangi||markmið") + '</span><div><b>' + esc(L.tx(g.body)) + '</b>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div></li>';
     }).join("") + '</ul>' : '';
   }
-  function words(d) {
-    var a = d.assessment, out = "";
-    if (a && a.strengths) out += '<h4>Styrkleikar</h4><p>' + esc(a.strengths) + '</p>';
-    if (a && a.next_steps) out += '<h4>Næstu skref</h4><p>' + esc(a.next_steps) + '</p>';
-    if (a && a.author && out) out += '<p class="mr-by">' + esc(a.author) + ' þjálfari</p>';
-    if (d.notes && d.notes.length) out += '<h4>Eftir æfingar</h4><ul class="mr-l">' + d.notes.map(function (n) {
-      return '<li><span>' + esc(L.dayLabel(n.date)) + '</span><div><p class="mr-q">' + esc(n.body) + '</p>' + (n.author ? '<p class="mr-by">' + esc(n.author) + ' þjálfari</p>' : '') + '</div></li>';
+  function by(author) { return '<p class="mr-by">' + T("{nafn} þjálfari", { nafn: author }) + '</p>'; }
+  function words(d, pid) {
+    var a = d.assessment, out = "", child = String(d.name || "").trim().split(/\s+/)[0];
+    if (a && a.strengths) out += '<h4>' + T("Styrkleikar") + '</h4><p>' + esc(a.strengths) + '</p>';
+    if (a && a.next_steps) out += '<h4>' + T("Næstu skref") + '</h4><p>' + esc(a.next_steps) + '</p>';
+    if (a && a.author && out) out += by(a.author);
+    if (d.notes && d.notes.length) out += '<h4>' + T("Eftir æfingar") + '</h4><ul class="mr-l">' + d.notes.map(function (n) {
+      return '<li><span>' + esc(L.dayLabel(n.date)) + '</span><div><p class="mr-q">' + esc(n.tags && n.tags.length ? L.noteText({ player_id: pid, session_date: n.date, body: n.body, tags: n.tags, words: n.words }, child) : n.body) + '</p>' + (n.author ? by(n.author) : '') + '</div></li>';
     }).join("") + '</ul>';
     return out;
   }
   function cards(d) {
-    return (d.cards || []).map(function (t) { return '<p class="mr-card">' + (L.CARD_TIERS[t] ? esc(L.CARD_TIERS[t].label) : '') + ' í fyrsta sinn</p>'; }).join("");
+    return (d.cards || []).map(function (t) { return '<p class="mr-card">' + T("{spjald} í fyrsta sinn", { spjald: L.CARD_TIERS[t] ? L.CARD_TIERS[t].label : "" }) + '</p>'; }).join("");
   }
   function html(row) {
     var d = row.data || {};
-    return '<article class="mr"><header class="mr-h"><div><p class="mr-k">Snerpa Level</p><h2>' + esc(d.name) + '</h2><p>' + esc((L.SPORT_LABEL[d.sport] || "") + ", " + (d.group || "")) + '</p></div>' +
-        '<p class="mr-m">Mánaðarskýrsla<b>' + esc(monthYear(row.month)) + '</b></p></header>' +
-      numbers(d) + cards(d) + part("Orð frá þjálfara", words(d)) + part("Færni", skills(d)) + part("Leikir og mót", games(d)) + part("Markmið", goals(d)) +
-      '<footer class="mr-f">Skýrslan sýnir það sem var skráð í mánuðinum. Leikir og mót telja þegar þjálfari hefur staðfest þau.</footer></article>';
+    return '<article class="mr"><header class="mr-h"><div><p class="mr-k">Snerpa Level</p><h2>' + esc(d.name) + '</h2><p>' + esc((L.SPORT_LABEL[d.sport] || "") + ", " + L.tx(d.group || "")) + '</p></div>' +
+        '<p class="mr-m">' + T("Mánaðarskýrsla") + '<b>' + esc(monthYear(row.month)) + '</b></p></header>' +
+      numbers(d) + cards(d) + part(T("Orð frá þjálfara"), words(d, row.player_id)) + part(T("Færni"), skills(d)) + part(T("Leikir og mót"), games(d)) + part(T("Markmið"), goals(d)) +
+      '<footer class="mr-f">' + T("Skýrslan sýnir það sem var skráð í mánuðinum. Leikir og mót telja þegar þjálfari hefur staðfest þau.") + '</footer></article>';
   }
 
   /* ---------- Prentun ---------- */
@@ -83,7 +82,8 @@
     var old = document.getElementById("mr-print"); if (old) old.remove();
     var el = document.createElement("section"); el.id = "mr-print"; el.className = "mr-print"; el.setAttribute("aria-hidden", "true"); el.innerHTML = html(row);
     document.body.appendChild(el); document.body.classList.add("printing-report");
-    var title = document.title; document.title = "Mánaðarskýrsla, " + (row.data && row.data.name || "") + ", " + monthYear(row.month).toLowerCase(); // heiti á PDF skjali
+    var title = document.title; var when = monthYear(row.month);
+    document.title = L.t("Mánaðarskýrsla") + ", " + (row.data && row.data.name || "") + ", " + (L.lang === "en" ? when : when.toLowerCase()); // heiti á PDF skjali
     var clean = function () { document.body.classList.remove("printing-report"); el.remove(); document.title = title; window.removeEventListener("afterprint", clean); };
     window.addEventListener("afterprint", clean);
     // Beðið eftir letrinu, en prentað samt eftir 2 sekúndur
@@ -97,10 +97,10 @@
   function draw(focus) {
     var r = root(), row = O.rows[O.i], n = O.rows.length, lock = row.status === "fryst";
     r.innerHTML = '<div class="mrd-bar"><div class="mrd-t"><h2 class="c-h2" id="mrd-h" tabindex="-1">' + esc(row.data.name) + '</h2>' +
-        '<p>' + (O.i + 1) + ' af ' + n + '. ' + (lock ? 'Læst, foreldrar sjá skýrsluna.' : 'Drög, foreldrar sjá þetta ekki.') + '</p></div>' +
-      '<div class="mrd-b">' + (n > 1 ? '<button type="button" class="b2" data-mrgo="-1"' + (O.i ? '' : ' disabled') + '>Fyrri</button><button type="button" class="b2" data-mrgo="1"' + (O.i < n - 1 ? '' : ' disabled') + '>Næsta</button>' : '') +
-        '<button type="button" class="b2" data-mrprint="1">Prenta</button>' + (lock && O.reopen ? '<button type="button" class="b2" data-mropen="1">Opna aftur</button>' : '') +
-        '<button type="button" class="b2" data-mrclose="1">Loka</button></div></div><div class="mrd-s">' + html(row) + '</div>';
+        '<p>' + T("{a} af {b}", { a: O.i + 1, b: n }) + '. ' + T(lock ? "Læst, foreldrar sjá skýrsluna." : "Drög, foreldrar sjá þetta ekki.") + '</p></div>' +
+      '<div class="mrd-b">' + (n > 1 ? '<button type="button" class="b2" data-mrgo="-1"' + (O.i ? '' : ' disabled') + '>' + T("Fyrri") + '</button><button type="button" class="b2" data-mrgo="1"' + (O.i < n - 1 ? '' : ' disabled') + '>' + T("Næsta") + '</button>' : '') +
+        '<button type="button" class="b2" data-mrprint="1">' + T("Prenta") + '</button>' + (lock && O.reopen ? '<button type="button" class="b2" data-mropen="1">' + T("Opna aftur") + '</button>' : '') +
+        '<button type="button" class="b2" data-mrclose="1">' + T("Loka") + '</button></div></div><div class="mrd-s">' + html(row) + '</div>';
     r.scrollTop = 0;
     var f = focus && r.querySelector(focus + ":not(:disabled)");
     (f || r.querySelector("#mrd-h")).focus({ preventScroll: true });
@@ -112,9 +112,9 @@
     else if (b.dataset.mrclose) close();
     else if (b.dataset.mropen) {
       var row = O.rows[O.i], mine = O;
-      if (!confirm("Opna skýrsluna aftur? " + row.data.name + " og foreldrar sjá hana ekki fyrr en henni er læst á ný.")) return;
+      if (!confirm(L.t("Opna skýrsluna aftur? {nafn} og foreldrar sjá hana ekki fyrr en henni er læst á ný.", { nafn: row.data.name }))) return;
       b.disabled = true;
-      O.reopen(row).then(function () { row.status = "drog"; if (O === mine) draw(); }, function () { b.disabled = false; L.toast("Ekki tókst að opna skýrsluna.", true); });
+      O.reopen(row).then(function () { row.status = "drog"; if (O === mine) draw(); }, function () { b.disabled = false; L.toast(L.t("Ekki tókst að opna skýrsluna."), true); });
     }
   }
   function onKey(e) { if (e.key === "Escape") { e.preventDefault(); close(); } }
