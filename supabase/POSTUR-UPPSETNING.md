@@ -25,7 +25,7 @@ Aðeins foreldrar sem hafa skráð sig inn með staðfestu netfangi fá fyrri tv
 `schema.sql` þarf að vera komin upp og appið tengt (`level/config.js`). Skráin er aðeins fyrir nýtt, tómt verkefni.
 
 ### 2. Resend aðgangur
-1. Eigandinn fer á resend.com og stofnar aðgang á tveir@tveir.is.
+1. Eigandinn fer á resend.com og stofnar aðgang á info@snerpacoaching.is.
 2. Ókeypis áætlunin leyfir 100 pósta á dag og 3.000 á mánuði. Innskráningarkóðar telja líka með, og **ef kvótinn klárast kemst enginn inn með kóða fyrr en eftir miðnætti**. Þess vegna sendir Level mest 70 pósta á dag og hinir bíða til næsta morguns. Ef allar fjölskyldurnar 46 eru með (allt að 92 foreldrar) þarf greidda áætlun svo allir fái póstinn samdægurs. Athugið verðið hjá Resend fyrst. Eftir það má hækka: `update public.email_settings set daily_max = 1000;`
 3. Domains, Add domain: `snerpathjalfun.is`. Veljið svæðið **Ireland (eu-west-1)**. Því er ekki hægt að breyta eftir á.
 4. Hafið **slökkt** á Open tracking og Click tracking. Við mælum ekki hverjir opna.
@@ -85,7 +85,7 @@ Eigandinn setur svo Resend lykilinn `level-postur` í Edge Functions, Secrets, u
 3. Styttið biðina í SQL Editor: `update public.email_settings set delay_minutes = 5;` Annars er hún 30 mínútur.
 4. Kveikið á pósti eftir æfingu í þjálfarasýninni (Iðkendur, Póstur til foreldra).
 5. Skráið mætingu á prufubarnið á degi sem hópurinn þess æfir ekki venjulega (annars bíður pósturinn þar til tveir tímar eru frá byrjun æfingar). Bíðið í 5 til 10 mínútur, á milli 8 og 21.
-6. Sendið póst á **info@snerpathjalfun.is** og athugið að hann berist. Þangað fara svör foreldra. Vefurinn notar annars info@snerpacoaching.is. Berist hann ekki þarf að stofna netfangið eða breyta `REPLY_TO` í `functions/_shared/postur.js` áður en kveikt er.
+6. Sendið póst á **info@snerpacoaching.is** og athugið að hann berist. Þangað fara svör foreldra. Vefurinn notar sama netfang. Berist hann ekki þarf að stofna netfangið eða breyta `REPLY_TO` í `functions/_shared/postur.js` áður en kveikt er.
 7. Skoðið póstinn í Gmail, á iPhone og í Outlook. Prófið hnappinn, "Breyta eða hætta að fá póst" og "Unsubscribe" hnappinn í Gmail.
 8. Stöðuna má sjá svona: `select kind, status, last_error, count(*) from public.email_queue group by 1, 2, 3;`
 9. Setjið tímann aftur í 30: `update public.email_settings set delay_minutes = 30;`

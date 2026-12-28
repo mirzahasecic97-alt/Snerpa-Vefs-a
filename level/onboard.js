@@ -409,7 +409,7 @@
     }
     function acts(extra) { return '<div class="solo-acts">' + (extra || '') + '<button type="button" class="b2" data-bdout>' + ic("out") + T("Skrá inn með öðru netfangi") + '</button></div>'; }
     function gName(g) { return (L.SPORT_LABEL[g.sport] || "") + ", " + L.tx(g.name); }
-    var mail = '<a href="mailto:info@snerpathjalfun.is">info@snerpathjalfun.is</a>', me = '<b>' + esc(ctx.email) + '</b>';
+    var mail = '<a href="mailto:info@snerpacoaching.is">info@snerpacoaching.is</a>', me = '<b>' + esc(ctx.email) + '</b>';
     function sent(r, groups) {
       var g = groups.filter(function (x) { return x.id === r.group_id; })[0];
       wrap('<h1 class="dsp h1" id="bd-h" tabindex="-1">' + T("Beiðnin er komin") + '</h1>' +

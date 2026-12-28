@@ -43,7 +43,7 @@
   var token = ((new URLSearchParams(location.search).get("t") || "").match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i) || [""])[0];
   var base = String((window.LEVEL_CONFIG || {}).supabaseUrl || "").replace(/\/+$/, ""), local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   var demo = !base && local, now = null, busy = false, fake = { lang: L.lang, training: true, monthly: true };
-  var MAIL = '<a href="mailto:info@snerpathjalfun.is">info@snerpathjalfun.is</a>';
+  var MAIL = '<a href="mailto:info@snerpacoaching.is">info@snerpacoaching.is</a>';
   if (demo) { var bar = document.getElementById("demo"); bar.textContent = T("Prufuútgáfa, ekkert er vistað"); bar.hidden = false; }
 
   // Skilar { lang, training, monthly }. Villan "lykill" þýðir að hlekkurinn er ekki lengur til.

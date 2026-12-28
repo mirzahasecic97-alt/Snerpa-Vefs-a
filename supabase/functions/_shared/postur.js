@@ -12,7 +12,7 @@
 
 const SITE = "https://www.snerpathjalfun.is";
 export const FROM = "Snerpa Þjálfun <level@snerpathjalfun.is>";
-export const REPLY_TO = "info@snerpathjalfun.is";
+export const REPLY_TO = "info@snerpacoaching.is";
 
 const MONTHS = {
   is: ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember", "desember"],

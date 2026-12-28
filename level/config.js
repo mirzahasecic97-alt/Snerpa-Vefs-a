@@ -5,8 +5,8 @@
    google: Google innskráning (kveikt þegar Google hefur verið tengt í Supabase)
    code:   kóði í tölvupósti (kveikt þegar póstþjónn hefur verið tengdur í Supabase) */
 window.LEVEL_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://wjpsoegrvwjqiziqhvqs.supabase.co",
+  supabaseAnonKey: "sb_publishable_oJ_tN8gAH8-jrBLQYb1fYA_DaY2KN4I",
   google: false,
   code: false
 };

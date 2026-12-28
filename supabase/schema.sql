@@ -1900,7 +1900,7 @@ create policy "level eyda vegg" on storage.objects for delete to authenticated u
    Allir í staff sjá ALLA iðkendur. Bættu við þjálfurum hér eða í Table Editor.
    Laugardagshópur: schedule verður að byrja á "Laugardaga" (æfingadagatalið í appinu). */
 insert into public.staff (email, name, role) values
-  ('tveir@tveir.is', 'Mirza', 'eigandi')
+  ('info@snerpacoaching.is', 'Mirza', 'eigandi')
 on conflict (email) do nothing;
 
 insert into public.groups (sport, name, schedule, place, sort) values
