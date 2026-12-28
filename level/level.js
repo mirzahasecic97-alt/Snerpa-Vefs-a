@@ -76,15 +76,16 @@
   function sportOn(sport) { return SPORTS.indexOf(sport) >= 0; }
 
   /* ===== Level tilboðið: verð og skilmálar á einum stað =====
-     Level er valfrjáls viðbót við æfingagjaldið. Greitt er í Abler (shop = vefverslun Snerpu þar).
+     Level er valfrjáls viðbót við æfingagjaldið. Greitt er hjá Repeat (shop = greiðslusíðan þar).
+     Fríi mánuðurinn er stilltur á vörunni í Repeat (Frestun fyrstu greiðslu í dögum). Verðið hér og þar þarf að vera það sama.
      Breyttu tölunum eða slóðinni hér, þá breytist textinn alls staðar í appinu. */
   var LEVEL_OFFER = {
-    month: null,                 // kr á mánuði. null: verðið er ekki ákveðið og sést hvergi (tillaga: 2490)
-    season: null,                // kr fyrir tímabilið (tillaga: 19900)
+    month: 3490,                 // kr á mánuði, sama og á vörunni Snerpa Level í Repeat
+    season: null,                // kr fyrir tímabilið, ekki ákveðið. null: sést hvergi
     seasonText: t("september til maí"),
     trialMonths: 1,              // fyrsti mánuðurinn er frír
-    siblingText: t("Hálft verð fyrir annað barn."),
-    shop: "https://www.abler.io/shop/sp123"
+    siblingText: "",             // afsláttur fyrir annað barn, ekki ákveðinn
+    shop: "https://repeat.is/repeat_checkout/934f1f30-b8af-4a5a-8cfb-a5b3abd59e94/?products.0.uuid=4c7359dd-ca23-4bfc-aec9-8559c10ade87&products.0.quantity=1&products.0.pl=ef8a62b9-de74-4450-a5d4-43b83659fa0f&currency=ISK&interval_type=MONTH&interval_count=1&language=" + (lang === "en" ? "en" : "is")
   };
   var TIPS = {
     "Fyrsta snerting": "Kastið bolta upp og takið á móti honum með innanfótar, 20 sinnum með hvorum fæti.",
@@ -1250,6 +1251,27 @@
         next_due_at: iso(Math.min.apply(null, q.map(function (x) { return x.due; }))), queued: { training: n("training"), monthly: n("monthly"), training_sent: 0, monthly_sent: 0, due_at: iso(Math.min.apply(null, now.map(function (x) { return x.due; }))) },
         parents_total: t.all.length, parents_ready: t.ready.length };
     }
+    function demoPay(m) {
+      var end = addMonths(m, 1), rate = (D.rates || []).filter(function (r) { return r.m <= m; }).sort(function (a, b) { return a.m < b.m ? 1 : -1; })[0], amount = rate ? rate.amount : 1000;
+      var kids = D.players.filter(function (p) {
+        var g = D.groups.filter(function (x) { return x.id === p.group_id; })[0];
+        return g && sportOn(g.sport) && p.active && p.level_until && p.level_until >= m;
+      }).map(function (p) {
+        var g = D.groups.filter(function (x) { return x.id === p.group_id; })[0];
+        var rs = D.ratings.filter(function (r) { return r.player_id === p.id && r.month === m && SKILLS[g.sport].indexOf(r.skill) >= 0; }), n = {};
+        rs.forEach(function (r) { var e = r.rated_by || (g.sort === 1 ? "Andri" : "Nihad"); n[e] = (n[e] || 0) + 1; });
+        return { name: p.name, group: g.name, ratings: SKILLS[g.sport].length - rs.length, who: Object.keys(n).sort(function (a, b) { return n[b] - n[a]; })[0],
+          words: !D.notes.some(function (x) { var d = noteDay(x) || ""; return x.player_id === p.id && d >= m && d < end; }) &&
+            !D.assessments.some(function (a) { return a.player_id === p.id && a.month === m && ((a.strengths || "") + (a.next_steps || "")).trim(); }) };
+      });
+      var done = kids.filter(function (k) { return !k.ratings && !k.words; });
+      var coaches = ["Nihad", "Andri", user.email].map(function (e) {
+        var own = done.filter(function (k) { return k.who === e; }).map(function (k) { return k.name; }), boss = e === user.email;
+        return { name: boss ? t("Prufuþjálfari") : e, owner: boss, children: own.length, names: own, pay: boss ? 0 : own.length * amount };
+      });
+      return { month: m, amount: amount, kids: kids.length, done: done.length, total: coaches.reduce(function (a, c) { return a + c.pay; }, 0), coaches: coaches,
+        missing: kids.filter(function (k) { return k.ratings || k.words; }).map(function (k) { return { name: k.name, group: k.group, ratings: k.ratings, words: k.words }; }) };
+    }
     function nameOfDemo(pid) { return (D.players.filter(function (p) { return p.id === pid; })[0] || {}).name; }
     var api = {
       mode: "demo",
@@ -1261,6 +1283,10 @@
       signInPassword: function () { demoIn(true); return ok(true); },
       signOut: function () { demoIn(false); return ok(null); },
       isStaff: function () { return ok(!demoLoose()); },
+      // Greiðslur til þjálfara, sama svar og coach_pay(). Aðeins í minni.
+      isOwner: function () { return ok(!demoLoose()); },
+      coachPay: function (m) { return ok(demoPay(m)); },
+      setCoachRate: function (m, amount) { D.rates = (D.rates || []).filter(function (r) { return r.m !== m; }).concat({ m: m, amount: amount }); return ok(demoPay(m)); },
       // Póstur til foreldra, sama svar og my_email_prefs() og email_overview(). Aðeins í minni og ekkert er sent.
       emailPrefs: function () { return ok(mailPrefs()); },
       setEmailPrefs: function (o) {
@@ -1311,6 +1337,7 @@
           // Eins og kveikjan t_ratings: created_at er fyrsta skráning, prev_value gildið sem var fyrir mánudag
           var now = new Date().toISOString(), upd = old && old.updated_at || null;
           r.created_at = old ? old.created_at : now; r.updated_at = upd; r.prev_value = old && old.prev_value || null;
+          r.rated_by = old && old.value === r.value ? old.rated_by : user.email;
           if (old && old.value !== r.value) { if (!upd || upd.slice(0, 10) < weekOf(now.slice(0, 10)).mon) r.prev_value = old.value; r.updated_at = now; }
           D.ratings = D.ratings.filter(function (x) { return !same(x); });
           D.ratings.push(r);
@@ -1880,6 +1907,10 @@
         return sb.auth.signInWithPassword({ email: email, password: pw }).then(function (r) { if (r.error) throw r.error; return true; });
       },
       isStaff: function () { return run(sb.from("staff").select("email").limit(1)).then(function (d) { return d.length > 0; }); },
+      // Eigandi: sér greiðslur til þjálfara (coach_pay í schema.sql). Þjálfari les aðeins eigin línu í staff.
+      isOwner: function () { return run(sb.from("staff").select("role").limit(1)).then(function (d) { return !!d[0] && d[0].role === "eigandi"; }); },
+      coachPay: function (m) { return run(sb.rpc("coach_pay", { m: m })); },
+      setCoachRate: function (m, amount) { return run(sb.rpc("set_coach_rate", { m: m, new_amount: amount })); },
       // Póstur til foreldra: val innskráðs foreldris, og staðan og rofarnir fyrir þjálfara (schema.sql)
       emailPrefs: function () { return run(sb.rpc("my_email_prefs")); },
       setEmailPrefs: function (o) {

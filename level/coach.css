@@ -1070,3 +1070,21 @@ html[lang="en"] .coach .c-cardm-head .c-pname .c-lv { margin-left: 0; }
 /* Merkið (.lk) er í level.css */
 .coach .c-top .c-word { margin-right: auto; }
 @media (max-width: 430px) { .coach .c-top .lk { --lk: 18px; } .coach .c-top-who { font-size: 13px; line-height: 1.25; } }
+/* Greiðslur til þjálfara */
+@media (min-width: 1100px) { .coach .c-adm5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } .coach .c-adm5 .b2 { padding: 10px 14px; } }
+@media (min-width: 700px) and (max-width: 1099.98px) { .coach .c-adm5 > :last-child { grid-column: 1 / -1; } }
+.coach .c-pay summary { cursor: pointer; list-style: none; }
+.coach .c-pay summary::-webkit-details-marker { display: none; }
+.coach .c-pay summary:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+.coach .c-pay-l details p { margin: 0; padding: 10px 14px 12px; background: #1b1f23; font-size: 15px; line-height: 1.5; color: #c9cdd2; overflow-wrap: anywhere; }
+.coach .c-pay-l .c-mrr:is(div):hover { background: #23282d; }
+.coach .c-pay-m { margin-top: 14px; }
+.coach .c-pay-m summary { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.coach .c-pay-m li { font-size: 15px; line-height: 1.45; }
+.coach .c-pay-m li span { color: #c9cdd2; }
+.coach .c-pay-r { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.1); }
+.coach .c-pay-r > div { display: flex; gap: 8px; max-width: 340px; margin-top: 6px; }
+.coach .c-pay-r .inp { flex: 1 1 0; min-width: 0; margin: 0; }
+.coach .c-pay-r .b2 { flex: none; }
+.coach .c-pay .c-lvnums b { margin: 0 6px; }
+.coach .c-pay .c-lvnums b:first-child { margin-left: 0; }

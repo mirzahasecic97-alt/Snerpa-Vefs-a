@@ -672,7 +672,7 @@
   /* ==========================================================================
      Level tilboðið: barnið er ekki með Level (valfrjáls greidd viðbót)
      Kemur í stað appsins fyrir þetta barn. Mætingin er skráð hvort sem er.
-     Verð, skilmálar og slóð í Abler koma úr Level.LEVEL_OFFER.
+     Verð, skilmálar og slóð á greiðslusíðuna koma úr Level.LEVEL_OFFER.
      ========================================================================== */
   var OFFER_PERKS = [
     [T("Spjaldið og framfarir"), T("Þjálfarinn gefur einkunn í hverri færni einu sinni í mánuði. Þú sérð spjaldið og hvernig tölurnar þróast.")],
@@ -705,8 +705,8 @@
       '<p class="of-lead">' + esc(T("Level er valfrjáls viðbót við æfingarnar. {nafn} er ekki með Level eins og er.", { nafn: name })) + '</p>' + ended +
       '<ul class="of-list">' + OFFER_PERKS.map(function (x) { return '<li>' + ic("check", 22, 2.8) + '<div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div></li>'; }).join("") + '</ul>' +
       '<div class="of-price">' + (terms.length ? '<p class="of-p">' + terms.join('<br>') + '</p>' : '') + '<p class="of-terms">' + notes.map(esc).join(' ') + '</p>' +
-        '<a class="b1 of-cta" href="' + esc(o.shop) + '" target="_blank" rel="noopener">' + T("Skrá í Level í Abler") + '</a>' +
-        '<p class="of-small">' + esc(T("Þegar skráningin hefur borist opnar þjálfari Level fyrir {nafn}.", { nafn: name })) + '</p></div>' +
+        '<a class="b1 of-cta" href="' + esc(o.shop) + '" target="_blank" rel="noopener">' + T("Kaupa Level") + '</a>' +
+        '<p class="of-small">' + esc(T("Notaðu sama netfang og hér. Þegar skráningin hefur borist opnar þjálfari Level fyrir {nafn}.", { nafn: name })) + '</p></div>' +
       '<div id="of-leyfi"></div>' +
       '<p class="of-att">' + ic("check", 18, 2.8) + esc(T("Mætingin er áfram skráð á hverri æfingu, hvort sem {nafn} er með Level eða ekki.", { nafn: name })) + '</p>' +
       '<div class="solo-acts">' + (state.staff ? '<a class="b2" href="/level/thjalfari">' + ic("grid") + T("Opna þjálfarasýn") + '</a>' : '') +
@@ -758,7 +758,7 @@
     var lv = L.levelOf(state.d.p);
     if (!lv.trial) return "";
     return '<p class="of-trial">' + esc(T("Frír prufumánuður til {dagur}.", { dagur: longD(lv.until) })) + ' ' +
-      '<a href="' + esc(L.LEVEL_OFFER.shop) + '" target="_blank" rel="noopener">' + T("Skrá í Level í Abler") + '</a></p>';
+      '<a href="' + esc(L.LEVEL_OFFER.shop) + '" target="_blank" rel="noopener">' + T("Kaupa Level") + '</a></p>';
   }
 
   /* ==========================================================================

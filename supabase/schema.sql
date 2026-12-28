@@ -71,8 +71,8 @@ create table public.players (
   joined_on date not null default current_date,
   left_at date,
   left_reason text check (left_reason in ('timi','onnur_ithrott','flutti','verd','ahugi','hle','veit_ekki')),
-  /* Level er valfrjáls viðbót sem foreldrar greiða fyrir í Abler. level_until = síðasti dagurinn sem Level gildir
-     (tómt = ekkert Level). level_plan: prufa = frír prufumánuður, greitt = greitt í Abler (tómt ef ekkert Level).
+  /* Level er valfrjáls viðbót sem foreldrar greiða fyrir hjá Repeat. level_until = síðasti dagurinn sem Level gildir
+     (tómt = ekkert Level). level_plan: prufa = frír prufumánuður, greitt = greitt hjá Repeat (tómt ef ekkert Level).
      level_trial_used: prufumánuðurinn hefur verið notaður (einn á barn). Foreldrar sjá þetta í my_players(),
      aðeins þjálfarar breyta (kveikjan t_players).
      level_from: hvenær Level byrjaði (stimplað af t_players). Mánaðarskýrsla er aðeins gerð fyrir mánuði þar sem Level gilti. */
@@ -438,6 +438,15 @@ create table public.email_settings (
   daily_max int not null default 70 check (daily_max between 1 and 100000)
 );
 insert into public.email_settings default values;
+
+/* Greiðslur til þjálfara: upphæð í krónum fyrir hvert barn sem þjálfari klárar í mánuði (coach_pay).
+   Upphæð gildir frá og með from_month þar til ný tekur við, svo eldri mánuðir breytast ekki. Lokað nema í gegnum
+   coach_pay() og set_coach_rate(), sem aðeins eigandi getur notað. */
+create table public.coach_rates (
+  from_month date primary key check (extract(day from from_month) = 1),
+  amount int not null check (amount between 0 and 50000)
+);
+insert into public.coach_rates (from_month, amount) values ('2026-09-01', 1000);
 
 /* Val foreldris, ein lína á netfang. Engin lína þýðir: íslenska og báðar tegundir. token er lykillinn í hlekknum
    neðst í póstinum: sá sem á hann getur breytt þessu vali og engu öðru. */
@@ -829,6 +838,8 @@ begin
     new.created_at := now(); new.updated_at := null; new.prev_value := null;
     return new;
   end if;
+  /* Sama einkunn vistuð aftur: sá sem gaf hana á hana áfram (greiðslur til þjálfara fara eftir rated_by) */
+  if new.value is not distinct from old.value and old.rated_by <> '' then new.rated_by := old.rated_by; end if;
   new.created_at := old.created_at; new.updated_at := old.updated_at; new.prev_value := old.prev_value;
   if new.value is distinct from old.value then
     if old.updated_at is null or (old.updated_at at time zone 'Atlantic/Reykjavik') < date_trunc('week', now() at time zone 'Atlantic/Reykjavik') then
@@ -967,7 +978,7 @@ create trigger t before insert on public.link_requests for each row execute func
 
 /* ===== Aðgangsreglur ===== */
 do $$ declare t text; begin
-  foreach t in array array['staff','groups','players','sessions','attendance','ratings','assessments','notes','goals','goal_entries','player_profiles','consents','tournaments','matches','videos','feed_posts','feed_reactions','feed_reports','point_rules','drills','drill_done',
+  foreach t in array array['staff','coach_rates','groups','players','sessions','attendance','ratings','assessments','notes','goals','goal_entries','player_profiles','consents','tournaments','matches','videos','feed_posts','feed_reactions','feed_reports','point_rules','drills','drill_done',
     'monthly_reports','addons','addon_capacity','card_awards','challenges','challenge_entries','link_requests',
     'email_settings','email_prefs','email_queue'] loop
     execute format('alter table public.%I enable row level security', t);
@@ -1853,6 +1864,59 @@ begin
   return (select jsonb_build_object('lang', p.lang, 'training', p.training, 'monthly', p.monthly) from public.email_prefs p where p.token = tok);
 end $$;
 
+/* ===== Greiðslur til þjálfara (aðeins eigandi) =====
+   Barn er klárt í mánuði þegar allar sex einkunnirnar eru komnar og þjálfari hefur skrifað skilaboð eða mánaðarmat.
+   Eitt barn er ein greiðsla og fer til þess sem gaf flestar einkunnirnar (ef jafnt: þess sem gaf þá síðustu).
+   Börnin eru þau sem voru með Level í mánuðinum (sama regla og í make_reports) eða eiga skýrslu fyrir hann.
+   Eigandinn sést á listanum en fær ekki greitt. */
+create function public.coach_pay(m date) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare rate int;
+begin
+  if not public.is_owner() then raise exception 'Aðeins eigandi' using errcode = '42501'; end if;
+  if m is null or extract(day from m) <> 1 or m > public.this_month() then raise exception 'Rangur mánuður' using errcode = '22023'; end if;
+  select c.amount into rate from public.coach_rates c where c.from_month <= m order by c.from_month desc limit 1;
+  return (
+    with kids as (
+      select p.id, p.name, g.name gname, g.sort,
+        case g.sport when 'fotbolti' then array['Fyrsta snerting','Sendingar','Knattrak','Skot','Leikskilningur','Vinnusemi']
+          else array['Grip og sendingar','Skottækni','Fótavinna','Varnarleikur','Leikskilningur','Vinnusemi'] end skills
+      from public.players p join public.groups g on g.id = p.group_id
+      where public.email_sport(g.sport) and (
+        (p.level_from < (m + interval '1 month')::date and p.level_until >= greatest(m, p.level_from) and (p.active or p.left_at >= m))
+        or exists (select 1 from public.monthly_reports r where r.player_id = p.id and r.month = m))
+    ), st as (
+      select k.*,
+        6 - (select count(*)::int from public.ratings r where r.player_id = k.id and r.month = m and r.skill = any (k.skills)) left_n,
+        exists (select 1 from public.notes n where n.player_id = k.id
+            and coalesce(n.session_date, (n.created_at at time zone 'Atlantic/Reykjavik')::date) >= m
+            and coalesce(n.session_date, (n.created_at at time zone 'Atlantic/Reykjavik')::date) < (m + interval '1 month')::date)
+          or exists (select 1 from public.assessments a where a.player_id = k.id and a.month = m and trim(a.strengths || a.next_steps) <> '') words,
+        (select r.rated_by from public.ratings r where r.player_id = k.id and r.month = m and r.skill = any (k.skills)
+          group by r.rated_by order by count(*) desc, max(coalesce(r.updated_at, r.created_at)) desc, r.rated_by limit 1) who
+      from kids k
+    ), ok as (select * from st where left_n = 0 and words),
+    co as (
+      select e.email, coalesce(nullif(s.name, ''), e.email) label, coalesce(s.role = 'eigandi', false) boss,
+        (select count(*)::int from ok where ok.who = e.email) n,
+        (select coalesce(jsonb_agg(ok.name order by ok.sort, ok.name), '[]') from ok where ok.who = e.email) names
+      from (select s0.email from public.staff s0 union select ok.who from ok) e left join public.staff s on s.email = e.email
+    )
+    select jsonb_build_object('month', m, 'amount', rate, 'kids', (select count(*) from st), 'done', (select count(*) from ok),
+      'total', (select coalesce(sum(co.n), 0) * coalesce(rate, 0) from co where not co.boss),
+      'coaches', (select coalesce(jsonb_agg(jsonb_build_object('name', co.label, 'owner', co.boss, 'children', co.n, 'names', co.names,
+          'pay', case when co.boss then 0 else co.n * coalesce(rate, 0) end) order by co.boss, co.n desc, co.label), '[]') from co),
+      'missing', (select coalesce(jsonb_agg(jsonb_build_object('name', st.name, 'group', st.gname, 'ratings', st.left_n, 'words', not st.words) order by st.sort, st.name), '[]')
+        from st where st.left_n > 0 or not st.words)));
+end $$;
+create function public.set_coach_rate(m date, new_amount int) returns jsonb language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_owner() then raise exception 'Aðeins eigandi' using errcode = '42501'; end if;
+  if m is null or extract(day from m) <> 1 or m > public.this_month() then raise exception 'Rangur mánuður' using errcode = '22023'; end if;
+  if new_amount is null or new_amount not between 0 and 50000 then raise exception 'Röng upphæð' using errcode = '22023'; end if;
+  insert into public.coach_rates as c (from_month, amount) values (m, new_amount) on conflict (from_month) do update set amount = excluded.amount;
+  return public.coach_pay(m);
+end $$;
+
 /* Föll eru lokuð nema fyrir innskráða; kveikjur keyrir enginn beint og innri föll skýrslnanna og póstsins ekki heldur.
    Þrjú föll póstsins eru aðeins fyrir Edge Functions (service_role). */
 do $$ declare f record; begin
@@ -1867,7 +1931,7 @@ do $$ declare f record; begin
       't_players','t_goals','t_entries','t_consent','t_consent_after','t_result','t_videos','t_posts','t_reports','t_drills',
       't_ratings','t_monthly','t_addons','t_cards','t_card_ratings','t_card_results','t_challenges','t_challenge_entries','t_profiles','t_link_requests',
       'email_now','email_today','email_due','email_sport','email_in_time','email_on','email_wants','email_ready','email_children','email_earliest','email_enqueue','email_claim','email_result','email_unsubscribe',
-      'my_email_prefs','set_email_prefs','email_overview','set_email_settings',
+      'my_email_prefs','set_email_prefs','email_overview','set_email_settings','coach_pay','set_coach_rate',
       't_auth_email','t_auth_new','t_email_attendance','t_email_notes','t_email_ratings','t_email_reports') loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
     if not f.lokad then execute format('grant execute on function %s to authenticated', f.sig); end if;

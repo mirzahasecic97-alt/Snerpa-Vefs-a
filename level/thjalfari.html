@@ -128,7 +128,8 @@
     ch: { form: null, from: "", drills: null, busy: false, more: {}, top: {} },
     adm: null, // hvaða yfirlit er opið efst á Iðkendum: aw (spjöld), mr (skýrslur), po (póstur) eða lv (Level)
     mail: null, mailErr: false, mailBusy: false, // póstur til foreldra: staðan úr email_overview()
-    mr: { month: null, list: null, err: false, busy: false, more: false }
+    mr: { month: null, list: null, err: false, busy: false, more: false },
+    owner: false, pay: { month: null, data: null, err: false, busy: false } // greiðslur til þjálfara, aðeins eigandi
   };
   var TODAY = L.todayIS();
   if (api.mode === "demo") document.getElementById("demo").hidden = false;
@@ -1231,7 +1232,7 @@
   function loadCards() {
     app.innerHTML = loadingHtml();
     var ids = S.allPlayers.map(function (p) { return p.id; });
-    return Promise.all([api.playerCards(ids), api.listConsents(ids), loadAwards().then(loadReports), loadMail()]).then(function (r) {
+    return Promise.all([api.playerCards(ids), api.listConsents(ids), loadAwards().then(loadReports), loadMail(), loadPay()]).then(function (r) {
       S.cards = r[0] || {}; S.pcons = r[1] || [];
       if (S.psel && !S.hist[S.psel]) loadHist(S.psel);
       if (S.tab === "idkendur") render();
@@ -1288,6 +1289,49 @@
     });
   }
   function mrFail(e) { S.mr.busy = false; if (S.tab === "idkendur" && S.cards) render(); L.toast(errMsg(e, T("Ekki tókst að vista.")), true); }
+  /* ----- Greiðslur til þjálfara (aðeins eigandi) -----
+     Gagnagrunnurinn telur börnin og reiknar (coach_pay), hér er það aðeins sýnt. Sjálfgefið er mánuðurinn sem er að líða. */
+  function payMonth() { return S.pay.month || L.thisMonth(); }
+  function loadPay() {
+    if (!S.owner) return Promise.resolve();
+    var m = payMonth();
+    return Promise.resolve().then(function () { return api.coachPay(m); }).then(function (o) { if (m === payMonth()) { S.pay.data = o || null; S.pay.err = !o; } })
+      .catch(function () { if (m === payMonth()) { S.pay.data = null; S.pay.err = true; } });
+  }
+  function payDone(pr, sel, msg) {
+    S.pay.busy = true; render();
+    return pr().then(function () { if (msg) L.toast(msg); }, function (e) { L.toast(errMsg(e, T("Ekki tókst að vista.")), true); }).then(function () {
+      S.pay.busy = false; if (S.tab !== "idkendur" || !S.cards) return;
+      render(); refocus(sel);
+    });
+  }
+  function savePayRate() {
+    var el = app.querySelector("[data-payamt]"), raw = el ? el.value.replace(/[\s.,]|kr/gi, "") : "", m = payMonth();
+    if (!/^\d{1,5}$/.test(raw) || +raw > 50000) { L.toast(T("Skrifaðu upphæð í krónum, mest {mest}.", { mest: L.kr(50000) }), true); if (el) el.focus(); return; }
+    payDone(function () { return api.setCoachRate(m, +raw).then(function (o) { S.pay.data = o; S.pay.err = !o; }); }, "[data-payamt]", T("Upphæðin er vistuð."));
+  }
+  function payPanel() {
+    var m = payMonth(), o = S.pay.data, opts = "", dis = S.pay.busy ? ' disabled' : '';
+    for (var i = 0; i <= 6; i++) { var x = L.addMonths(L.thisMonth(), -i); opts += '<option value="' + x + '"' + (x === m ? ' selected' : '') + '>' + esc(L.Report.monthYear(x)) + '</option>'; }
+    var h = '<section class="p c-mr c-pay" aria-labelledby="pay-h"><div class="c-aw-h"><h2 class="c-h2" id="pay-h">' + H("Greiðslur til þjálfara") + '</h2>' +
+      '<label class="c-mr-m"><span class="sr">' + H("Mánuður") + '</span><select class="inp" data-paymonth="1"' + dis + '>' + opts + '</select></label></div>';
+    if (!o) return h + '<p class="c-aw-x">' + H("Ekki tókst að sækja greiðslurnar.") + '</p><button type="button" class="b2 c-aw-more" data-payretry="1"' + dis + '>' + H("Reyna aftur") + '</button></section>';
+    var names = function (c) { return c.names.map(esc).join(", "); };
+    return h + '<p class="c-aw-x">' + H("Barn er klárt þegar allar einkunnir mánaðarins eru komnar og þjálfari hefur skrifað skilaboð eða mánaðarmat. Aðeins þú sérð þetta.") + '</p>' +
+      '<div class="c-lvnums" role="status"><span>' + H("Búið með {n} af {alls} börnum", { alls: o.kids }).replace("{n}", '<b class="c-num">' + o.done + '</b>') + '</span>' +
+        '<span>' + H("{kr} samtals").replace("{kr}", '<b class="c-num">' + esc(L.kr(o.total)) + '</b>') + '</span></div>' +
+      '<ul class="c-pay-l">' + o.coaches.map(function (c) {
+        var line = '<b>' + esc(c.name) + '</b><span>' + (c.children ? HN(c.children, "{n} barn klárt, sjá nafn", "{n} börn klár, sjá nöfn") : H("Ekkert barn klárt")) + '</span><span class="c-num">' + (c.owner ? H("Eigandi") : esc(L.kr(c.pay))) + '</span>';
+        return '<li>' + (c.children ? '<details><summary class="c-mrr">' + line + '</summary><p>' + names(c) + '</p></details>' : '<div class="c-mrr">' + line + '</div>') + '</li>';
+      }).join("") + '</ul>' +
+      (o.missing.length ? '<details class="c-pay-m"><summary>' + HN(o.missing.length, "{n} barn er ekki klárt", "{n} börn eru ekki klár") + '</summary><ul>' + o.missing.map(function (k) {
+        var w = [k.ratings ? TN(k.ratings, "vantar {n} einkunn", "vantar {n} einkunnir") : "", k.words ? T("vantar orð frá þjálfara") : ""].filter(Boolean).join(", ");
+        return '<li><b>' + esc(k.name) + '</b> <span>' + esc(L.tx(k.group)) + ', ' + esc(w) + '</span></li>';
+      }).join("") + '</ul></details>' : '') +
+      '<div class="c-pay-r"><label class="c-lbl" for="pay-amt">' + H("Krónur fyrir hvert barn") + '</label><div><input class="inp" id="pay-amt" type="text" inputmode="numeric" autocomplete="off" maxlength="9" data-payamt="1" value="' + (o.amount === null || o.amount === undefined ? '' : esc(String(o.amount))) + '"' + dis + '>' +
+        '<button type="button" class="b2" data-paysave="1"' + dis + '>' + H("Vista") + '</button></div>' +
+        '<p class="c-hint">' + H("Gildir frá og með {man}, þar til þú breytir upphæðinni.", { man: EN ? L.Report.monthYear(m) : L.Report.monthYear(m).toLowerCase() }) + (m === L.thisMonth() ? ' ' + H("Mánuðurinn er ekki búinn, svo talan getur hækkað.") : '') + '</p></div></section>';
+  }
   /* ----- Póstur til foreldra -----
      Þjálfari kveikir og slekkur á hvorri tegund. Pósturinn sjálfur fer úr gagnagrunninum (level-postur), aldrei héðan. */
   function loadMail() {
@@ -1438,7 +1482,7 @@
         '<button type="button" class="b2" data-pclose="1">' + H("Loka") + '</button></div></section>';
   }
   /* Level hjá einu barni: prufumánuður (einu sinni), greitt til dags, eða taka af.
-     Greiðslan sjálf fer fram í Abler; hér er aðeins merkt hvað hefur verið greitt.
+     Greiðslan sjálf fer fram hjá Repeat; hér er aðeins merkt hvað hefur verið greitt.
      Í eigin kassa, því hnapparnir vista strax en Vista neðst á aðeins við nafn og netföng.
      Aldrei fleiri en tveir hnappar: prufumánuður sést aðeins meðan hann er í boði. */
   function lvPanel(p) {
@@ -1522,9 +1566,10 @@
       ["po", T("Póstur til foreldra"), mailState()],
       ["lv", T("Level í öllum hópum"), T("{n} með Level", { n: on.length }) + (exp ? ", " + TN(exp, "{n} rennur út", "{n} renna út") : "")]
     ];
-    return '<div class="c-adm">' + rows.map(function (r) {
+    if (S.owner) rows.push(["pay", T("Greiðslur til þjálfara"), S.pay.data ? cap(L.monthName(payMonth())) + ": " + L.kr(S.pay.data.total) : T("Náðist ekki")]);
+    return '<div class="c-adm' + (S.owner ? ' c-adm5' : '') + '">' + rows.map(function (r) {
       return '<button type="button" class="b2" data-adm="' + r[0] + '" aria-expanded="' + (S.adm === r[0]) + '"><b>' + esc(r[1]) + '</b><span>' + esc(r[2]) + '</span></button>';
-    }).join("") + '</div>' + (S.adm === "aw" ? awardPanel() : S.adm === "mr" ? reportPanel() : S.adm === "po" ? mailPanel() : S.adm === "lv" ? lvOverview() : '');
+    }).join("") + '</div>' + (S.adm === "aw" ? awardPanel() : S.adm === "mr" ? reportPanel() : S.adm === "po" ? mailPanel() : S.adm === "lv" ? lvOverview() : S.adm === "pay" && S.owner ? payPanel() : '');
   }
   function renderRoster() {
     if (!S.cards) return loadCards();
@@ -1859,6 +1904,8 @@
     if (d.poset) { setMail(d.poset); return; }
     if (d.poretry) { loadMail().then(function () { if (S.tab === "idkendur" && S.cards) render(); }); return; }
     /* Mánaðarskýrslur */
+    if (d.payretry) { payDone(loadPay, '[data-adm="pay"]'); return; }
+    if (d.paysave) { savePayRate(); return; }
     if (d.mrmore) { S.mr.more = !S.mr.more; render(); return; }
     if (d.mrsee) {
       var mi = (S.mr.list || []).map(function (x) { return x.id; }).indexOf(d.mrsee);
@@ -1976,6 +2023,7 @@
   }
   app.addEventListener("input", function (e) {
     var t = e.target, d = t.dataset;
+    if (d.paymonth) { S.pay.month = e.target.value; S.pay.data = null; payDone(loadPay, "[data-paymonth]"); return; }
     if (d.mrmonth) {
       S.mr.month = t.value; S.mr.more = false; S.mr.list = []; S.mr.busy = true;
       mrDone("", "[data-mrmonth]"); return;
@@ -2046,8 +2094,9 @@
     return api.isStaff().then(function (staff) {
       if (!staff) { showNoAccess(); return; }
       var nameJob = api.staffName ? api.staffName().catch(function () { return ""; }) : Promise.resolve("");
-      return Promise.all([api.listGroups(), nameJob]).then(function (r) {
-        var gs = r[0] || [];
+      var ownJob = api.isOwner ? api.isOwner().catch(function () { return false; }) : Promise.resolve(false);
+      return Promise.all([api.listGroups(), nameJob, ownJob]).then(function (r) {
+        var gs = r[0] || []; S.owner = !!r[2];
         S.groups = gs;
         S.name = String(r[1] || "").trim().split(/\s+/)[0] || "";
         setWho();
