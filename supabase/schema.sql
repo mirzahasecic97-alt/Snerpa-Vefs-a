@@ -28,7 +28,7 @@
    Level er valfrjáls greidd viðbót: players.level_until og has_level(). Mæting er skráð hjá öllum,
    en foreldri skráir leiki, mót, markmið, myndbönd, beiðnir, prófíl og færslur á Vegginn aðeins ef barnið er með Level.
    Uppsetning prófílsins í fyrsta skipti: player_profiles.onboard_step og onboarded_at, markmiðið fer í gegnum pick_first_goal().
-   Foreldri með staðfest netfang sem er ekki skráð á neitt barn sendir beiðni (link_requests) sem aðeins þjálfari afgreiðir.
+   Netfang sem er hvorki skráð á barn né í staff getur ekki stofnað aðgang (t_auth_new). Beiðnir (link_requests) eru lokaðar.
    Tölvupóstur til foreldra: email_settings, email_prefs og email_queue. Slökkt þar til þjálfari kveikir, uppsetning í POSTUR-UPPSETNING.md.
    Netföng þjálfara (rated_by, created_by, reviewed_by og fleiri) eru ekki lesanleg í appinu, my_rows() segir hvaða línur eru manns eigin.
    ============================================================ */
@@ -497,6 +497,19 @@ begin
   return new;
 end $$;
 create trigger snerpa_netfang before update on auth.users for each row execute function public.t_auth_email();
+
+/* Aðeins netföng sem Snerpa hefur skráð geta stofnað aðgang: á iðkanda (players.parent_emails) eða í staff.
+   Gildir um allar leiðir: lykilorð, kóða, Google og aðganga sem eru stofnaðir í Supabase. */
+create function public.t_auth_new() returns trigger language plpgsql security definer set search_path = '' as $$
+declare e text := lower(trim(coalesce(new.email, '')));
+begin
+  if e = '' or not (exists (select 1 from public.staff s where s.email = e)
+      or exists (select 1 from public.players p where e = any (p.parent_emails))) then
+    raise exception 'Netfangið er ekki skráð hjá Snerpu' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+create trigger snerpa_skrad before insert on auth.users for each row execute function public.t_auth_new();
 
 create function public.is_staff() returns boolean language sql stable security definer set search_path = ''
 as $$ select public.my_email() <> '' and exists (select 1 from public.staff s where s.email = public.my_email()) $$;
@@ -1111,9 +1124,9 @@ create policy skra on public.challenge_entries for insert to authenticated with 
 create policy breyta on public.challenge_entries for update to authenticated using (public.can_see(player_id)) with check (public.can_see(player_id));
 
 /* Beiðni um tengingu: sendandinn sér aðeins sínar eigin og þjálfarar sjá allar. Enginn breytir beint, aðeins answer_link_request(). */
-grant select (id, email, child_name, group_id, message, status, created_at), insert (child_name, group_id, message) on public.link_requests to authenticated;
+/* Lokað fyrir nýjar beiðnir: netfang sem Snerpa hefur ekki skráð kemst ekki inn (t_auth_new). Þjálfari skráir netfangið á iðkandann. */
+grant select (id, email, child_name, group_id, message, status, created_at) on public.link_requests to authenticated;
 create policy les on public.link_requests for select to authenticated using (public.is_staff() or (email <> '' and email = public.my_email()));
-create policy skra on public.link_requests for insert to authenticated with check (email <> '' and email = public.my_email());
 
 /* ===== Föll sem appið kallar á ===== */
 /* Línurnar sem innskráður notandi skráði sjálfur hjá þessum börnum (markmið, dagbók, leikir, mót og myndbönd).
@@ -1854,7 +1867,7 @@ do $$ declare f record; begin
       't_ratings','t_monthly','t_addons','t_cards','t_card_ratings','t_card_results','t_challenges','t_challenge_entries','t_profiles','t_link_requests',
       'email_now','email_today','email_due','email_sport','email_in_time','email_on','email_wants','email_ready','email_children','email_earliest','email_enqueue','email_claim','email_result','email_unsubscribe',
       'my_email_prefs','set_email_prefs','email_overview','set_email_settings',
-      't_auth_email','t_email_attendance','t_email_notes','t_email_ratings','t_email_reports') loop
+      't_auth_email','t_auth_new','t_email_attendance','t_email_notes','t_email_ratings','t_email_reports') loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
     if not f.lokad then execute format('grant execute on function %s to authenticated', f.sig); end if;
   end loop;

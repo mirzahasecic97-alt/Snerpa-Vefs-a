@@ -397,56 +397,22 @@
   }
 
   /* ==========================================================================
-     Netfang sem er ekki tengt neinu barni: foreldri sendir beiðni og þjálfari tengir.
-     Skilaboðin eru þau sömu hvort sem barnið er til í kerfinu eða ekki.
+     Netfang sem er ekki skráð á neitt barn kemst ekki inn í Level. Þjálfari skráir netföngin.
      ctx: api, email, staff, onOut()
      ========================================================================== */
   function unlinked(root, ctx) {
-    var api = ctx.api;
-    function wrap(inner) {
-      root.innerHTML = '<section class="solo bd"><div class="solo-in inn"><span class="lv-brand"><img class="lv-brand-word" src="/assets/img/lvl-wordmark-yellow.png" alt="Snerpa Level" width="705" height="241"></span>' + inner + '</div></section>';
-      root.querySelector("[data-bdout]").addEventListener("click", ctx.onOut);
-    }
-    function acts(extra) { return '<div class="solo-acts">' + (extra || '') + '<button type="button" class="b2" data-bdout>' + ic("out") + T("Skrá inn með öðru netfangi") + '</button></div>'; }
-    function gName(g) { return (L.SPORT_LABEL[g.sport] || "") + ", " + L.tx(g.name); }
     var mail = '<a href="mailto:info@snerpacoaching.is">info@snerpacoaching.is</a>', me = '<b>' + esc(ctx.email) + '</b>';
-    function sent(r, groups) {
-      var g = groups.filter(function (x) { return x.id === r.group_id; })[0];
-      wrap('<h1 class="dsp h1" id="bd-h" tabindex="-1">' + T("Beiðnin er komin") + '</h1>' +
-        '<p>' + H("Þjálfari fer yfir hana og tengir netfangið þitt. Skráðu þig svo inn aftur með {netfang}.", { netfang: me }) + '</p>' +
-        '<dl class="bd-dl"><dt>' + T("Barn") + '</dt><dd>' + esc(r.child_name) + '</dd>' + (g ? '<dt>' + T("Hópur") + '</dt><dd>' + esc(gName(g)) + '</dd>' : '') + (r.message ? '<dt>' + T("Skilaboð") + '</dt><dd>' + esc(r.message) + '</dd>' : '') + '<dt>' + T("Staða||beiðni") + '</dt><dd>' + ic("clock", 18) + T("Bíður þjálfara") + '</dd></dl>' +
-        '<p>' + H("Liggur á? Skrifaðu okkur á {netfang}.", { netfang: mail }) + '</p>' + acts());
-      document.getElementById("bd-h").focus({ preventScroll: true });
-    }
-    function form(groups, last) {
-      wrap('<h1 class="dsp h1" id="bd-h">' + T("Tengjum ykkur við Level") + '</h1>' +
-        (last && last.status === "hafnad" ? '<p class="bd-nei">' + H("Við gátum ekki afgreitt síðustu beiðni. Sendu nýja eða skrifaðu okkur á {netfang}.", { netfang: mail }) + '</p>' : '') +
-        '<p>' + H("Netfangið {netfang} er ekki tengt við barn. Fylltu þetta út og þjálfari tengir ykkur.", { netfang: me }) + '</p>' +
-        '<form class="frm bd-frm" novalidate><label for="bd-nafn">' + T("Nafn barnsins") + '</label><input class="inp" id="bd-nafn" type="text" maxlength="80" autocomplete="off" required>' +
-          '<label for="bd-hopur">' + T("Hópur") + '</label><select class="inp" id="bd-hopur"><option value="">' + T("Ég veit það ekki") + '</option>' + groups.map(function (g) {
-            return '<option value="' + esc(g.id) + '">' + esc(gName(g)) + '</option>'; }).join("") + '</select>' +
-          '<label for="bd-texti">' + T("Skilaboð til þjálfara, ef þú vilt") + '</label><textarea class="inp" id="bd-texti" rows="3" maxlength="300"></textarea>' +
-          '<button type="submit" class="b1">' + T("Senda beiðni") + '</button></form>' +
-        '<p class="bd-smatt">' + H("Er barnið ekki í Snerpu? {hlekkur}.", { hlekkur: '<a href="' + (L.lang === "en" ? '/en' : '') + '/skraning-fotbolti">' + T("Skráðu það á æfingar") + '</a>' }) + '</p>' + acts());
-      root.querySelector("form").addEventListener("submit", function (e) {
-        e.preventDefault(); e.stopPropagation();
-        var f = e.target, b = f.querySelector("button[type=submit]"), row = L.linkInput({ child_name: f.querySelector("#bd-nafn").value, group_id: f.querySelector("#bd-hopur").value || null, message: f.querySelector("#bd-texti").value });
-        if (!row) { L.toast(L.t("Skrifaðu nafn barnsins."), true); f.querySelector("#bd-nafn").focus(); return; }
-        b.disabled = true;
-        api.sendLinkRequest(row).then(function () { return api.myLinkRequest(); }).then(function (r) { sent(r || row, groups); }).catch(function (err) {
-          b.disabled = false;
-          L.toast(L.t(err && err.message === "ofmargar" ? "Þú hefur sent nokkrar beiðnir í dag. Reyndu aftur á morgun." : err && err.message === "ostadfest" ? "Netfangið er ekki staðfest. Skráðu þig inn með kóða í tölvupósti." : "Ekki tókst að senda beiðnina. Reyndu aftur."), true);
-        });
-      });
-    }
-    // Þjálfari án barns: engin beiðni, aðeins leiðin í þjálfarasýn
-    if (ctx.staff) {
-      wrap('<h1 class="dsp h1">' + T("Ekkert barn tengt") + '</h1><p>' + H("Netfangið {netfang} er skráð sem þjálfari og er ekki tengt við barn.", { netfang: me }) + '</p>' + acts('<a class="b1" href="/level/thjalfari">' + ic("grid") + T("Opna þjálfarasýn") + '</a>'));
-      return Promise.resolve();
-    }
-    return Promise.all([api.requestGroups().catch(function () { return []; }), api.myLinkRequest().catch(function () { return null; })]).then(function (r) {
-      if (r[1] && r[1].status === "bidur") sent(r[1], r[0] || []); else form(r[0] || [], r[1]);
-    });
+    root.innerHTML = '<section class="solo bd"><div class="solo-in inn"><span class="lv-brand"><img class="lv-brand-word" src="/assets/img/lvl-wordmark-yellow.png" alt="Snerpa Level" width="705" height="241"></span>' +
+      (ctx.staff
+        ? '<h1 class="dsp h1">' + T("Ekkert barn tengt") + '</h1><p>' + H("Netfangið {netfang} er skráð sem þjálfari og er ekki tengt við barn.", { netfang: me }) + '</p>'
+        : '<h1 class="dsp h1">' + T("Netfangið er ekki skráð") + '</h1>' +
+          '<p>' + H("Level er aðeins fyrir iðkendur Snerpu og {netfang} er ekki skráð hjá okkur.", { netfang: me }) + '</p>' +
+          '<p>' + H("Æfir barnið hjá Snerpu? Skrifaðu okkur á {netfang} og við skráum netfangið þitt.", { netfang: mail }) + '</p>' +
+          '<p class="bd-smatt">' + H("Er barnið ekki í Snerpu? {hlekkur}.", { hlekkur: '<a href="' + (L.lang === "en" ? '/en' : '') + '/skraning-fotbolti">' + T("Skráðu það á æfingar") + '</a>' }) + '</p>') +
+      '<div class="solo-acts">' + (ctx.staff ? '<a class="b1" href="/level/thjalfari">' + ic("grid") + T("Opna þjálfarasýn") + '</a>' : '') +
+        '<button type="button" class="b2" data-bdout>' + ic("out") + T("Skrá inn með öðru netfangi") + '</button></div></div></section>';
+    root.querySelector("[data-bdout]").addEventListener("click", ctx.onOut);
+    return Promise.resolve();
   }
 
   L.Setup = { mount: mount, unlinked: unlinked, cardHtml: cardHtml, pickedGoal: pickedGoal, dreamValue: dreamValue, CLUBS: CLUBS, DREAMS: DREAMS, GOALS: GOALS, SPOTS: SPOTS };

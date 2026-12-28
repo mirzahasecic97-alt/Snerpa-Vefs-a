@@ -2905,8 +2905,16 @@
         (cfg.code === false ? '' : '<button type="button" class="link-btn pw-toggle">' + esc(t("Ég er með lykilorð")) + '</button>') +
       '</form>';
   }
+  // Gagnagrunnurinn hafnar nýjum aðgangi ef netfangið er ekki skráð hjá Snerpu (t_auth_new í schema.sql)
+  var AUTH_ERR = location.search + location.hash;
+  try { AUTH_ERR = decodeURIComponent(AUTH_ERR.replace(/\+/g, " ")); } catch (e) { /* skemmd slóð: notuð eins og hún er */ }
+  function notListed(m) { return /saving new user|ekki skráð hjá Snerpu/i.test(m || ""); }
   function bindLogin(root, api, done) {
-    var email = "";
+    var email = "", NOT = t("Netfangið er ekki skráð hjá Snerpu. Skrifaðu okkur á {netfang}.", { netfang: "info@snerpacoaching.is" });
+    if (/[?&#]error(_description)?=/.test(AUTH_ERR)) {
+      toast(notListed(AUTH_ERR) ? NOT : t("Innskráning tókst ekki. Reyndu aftur."), true);
+      AUTH_ERR = ""; history.replaceState(null, "", location.pathname);
+    }
     root.querySelectorAll("[data-signin]").forEach(function (b) {
       b.addEventListener("click", function () { api.signIn().catch(function (err) { toast(err && err.message === "lokað" ? t("Snerpa Level opnar fljótlega.") : t("Innskráning tókst ekki. Reyndu aftur."), true); }); });
     });
@@ -2942,7 +2950,7 @@
               '<button type="submit" class="btn">' + esc(t("Skrá inn")) + '</button><button type="button" class="link-btn code-back">' + esc(t("Annað netfang")) + '</button>';
             f.querySelector(".code-back").addEventListener("click", function () { location.reload(); });
             f.querySelector("input").focus();
-          }).catch(function (err) { btn.disabled = false; toast(err && err.message === "lokað" ? t("Snerpa Level opnar fljótlega.") : t("Ekki tókst að senda kóða. Bíddu aðeins og reyndu aftur."), true); });
+          }).catch(function (err) { btn.disabled = false; toast(err && err.message === "lokað" ? t("Snerpa Level opnar fljótlega.") : notListed(err && err.message) ? NOT : t("Ekki tókst að senda kóða. Bíddu aðeins og reyndu aftur."), true); });
         } else {
           var c = (f.querySelector("input").value || "").replace(/\s/g, "");
           if (!/^\d{6,10}$/.test(c)) { toast(t("Kóðinn er 6 tölustafir."), true); return; }
