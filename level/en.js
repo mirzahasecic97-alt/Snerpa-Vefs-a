@@ -1648,5 +1648,13 @@ window.LEVEL_EN = {
  "Já, fela": "Yes, hide",
  "Áskriftin er áfram virk í Repeat. Feldu hana aðeins ef hún er prufa.": "The subscription stays active in Repeat. Only hide it if it is a test.",
  "50% systkinaafsláttur er kominn á.": "The 50% sibling discount is applied.",
- "Annað barn er á 50% afslætti.": "The second child is 50% off."
+ "Annað barn er á 50% afslætti.": "The second child is 50% off.",
+ "Takk fyrir! Skráðu þig inn og þá opnast Level.": "Thank you! Sign in and Level will open.",
+ "Takk fyrir!": "Thank you!",
+ "Áskriftin er ekki komin til okkar ennþá. Notaðir þú annað netfang í kaupunum en {netfang}? Skrifaðu okkur þá á {snerpa} og við opnum Level.": "Your subscription hasn't reached us yet. Did you use a different email than {netfang} when buying? Then write to us at {snerpa} and we will open Level.",
+ "Athuga aftur": "Check again",
+ "Við erum að opna Level fyrir {nafn}. Það tekur nokkrar sekúndur.": "We are opening Level for {nafn}. It takes a few seconds.",
+ "Notaðu sama netfang og hér: {netfang}. Eftir kaupin ferðu beint til baka og Level opnast.": "Use the same email as here: {netfang}. After buying you come straight back and Level opens.",
+ "Áskriftin er komin": "Your subscription is here",
+ "Veldu barnið sem áskriftin er fyrir og opnaðu Level.": "Choose the child the subscription is for and open Level."
 };

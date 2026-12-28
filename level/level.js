@@ -79,6 +79,8 @@
      Level er valfrjáls viðbót við æfingagjaldið. Greitt er hjá Repeat (shop = greiðslusíðan þar).
      Fríi mánuðurinn er stilltur á vörunni í Repeat (Frestun fyrstu greiðslu í dögum). Verðið hér og þar þarf að vera það sama.
      Breyttu tölunum eða slóðinni hér, þá breytist textinn alls staðar í appinu. */
+  // Eftir kaup sendir Repeat foreldrið aftur hingað. Lénið þarf að vera skráð í Repeat undir Stillingar, annars situr það eftir hjá þeim.
+  var SHOP_BACK = "&return_url=" + encodeURIComponent("https://www.snerpathjalfun.is/level?keypt=1");
   var LEVEL_OFFER = {
     month: 3490,                 // kr á mánuði, sama og á vörunni Snerpa Level í Repeat
     season: null,                // kr fyrir tímabilið, ekki ákveðið. null: sést hvergi
@@ -86,8 +88,8 @@
     trialMonths: 1,              // fyrsti mánuðurinn er frír
     siblingMonth: 1745,          // annað barn: 50% afsláttur, sér vara í Repeat
     // Varan "Snerpa Level, systkini" í Repeat. Ef þetta er tómt sést afslátturinn hvergi og fullt verð gildir
-    siblingShop: "https://repeat.is/repeat_checkout/934f1f30-b8af-4a5a-8cfb-a5b3abd59e94/?products.0.uuid=ff068e57-1026-47a3-ae11-fc155bc32453&products.0.quantity=1&currency=ISK&interval_type=MONTH&interval_count=1&language=" + (lang === "en" ? "en" : "is"),
-    shop: "https://repeat.is/repeat_checkout/934f1f30-b8af-4a5a-8cfb-a5b3abd59e94/?products.0.uuid=4c7359dd-ca23-4bfc-aec9-8559c10ade87&products.0.quantity=1&products.0.pl=ef8a62b9-de74-4450-a5d4-43b83659fa0f&currency=ISK&interval_type=MONTH&interval_count=1&language=" + (lang === "en" ? "en" : "is")
+    siblingShop: "https://repeat.is/repeat_checkout/934f1f30-b8af-4a5a-8cfb-a5b3abd59e94/?products.0.uuid=ff068e57-1026-47a3-ae11-fc155bc32453&products.0.quantity=1&currency=ISK&interval_type=MONTH&interval_count=1&language=" + (lang === "en" ? "en" : "is") + SHOP_BACK,
+    shop: "https://repeat.is/repeat_checkout/934f1f30-b8af-4a5a-8cfb-a5b3abd59e94/?products.0.uuid=4c7359dd-ca23-4bfc-aec9-8559c10ade87&products.0.quantity=1&products.0.pl=ef8a62b9-de74-4450-a5d4-43b83659fa0f&currency=ISK&interval_type=MONTH&interval_count=1&language=" + (lang === "en" ? "en" : "is") + SHOP_BACK
   };
   var TIPS = {
     "Fyrsta snerting": "Kastið bolta upp og takið á móti honum með innanfótar, 20 sinnum með hvorum fæti.",
