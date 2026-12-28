@@ -33,6 +33,19 @@ export function toEvents(b) {
   if (!b || typeof b !== "object") return [];
   if (b.webhook_type === "subscription_created") return b.active === false ? [] : one("stofnud", b, b.created);
   if (b.webhook_type === "subscription_deactivated") return one("haett", b, b.cancelled_at || b.updated);
+  /* Uppsögn móttekin. Notuð í stað subscription_deactivated, því sá vefkrókur er upptekinn í Repeat og hver atburður tekur aðeins eina slóð.
+     Level gildir áfram út greidda tímann. Hætti foreldrið við uppsögnina opnar næsta rukkun áskriftina aftur. */
+  if (b.webhook_type === "cancellation_requested") {
+    if (!b.subscription) throw new Error("sniðið");
+    return b.revoked_at ? [] : one("haett", b.subscription, b.created);
+  }
+  /* Nýr mánuður rukkaður, með korti eða kröfu í heimabanka. Repeat lætur aðeins vita af kortagreiðslum, ekki þegar krafa er greidd,
+     svo rukkunin sjálf lengir Level. Repeat hættir að rukka þegar of margir mánuðir eru ógreiddir og þá rennur Level út. */
+  if (b.webhook_type === "subscription_transaction_created") {
+    if (b.is_free === true || b.is_deleted === true || b.is_refunded === true || !(Number(b.amount) > 0) || (b.subscription && b.subscription.active === false)) return [];
+    if (!b.subscription) throw new Error("sniðið");
+    return one("greitt", b.subscription, b.created);
+  }
   if (b.webhook_type === "payment_attempt") {
     if (b.success !== true || b.is_refunded === true || !(Number(b.amount) > 0)) return []; // frír mánuður er ekki greiðsla
     const list = Array.isArray(b.subscriptions) && b.subscriptions.length ? b.subscriptions : [b.subscription];

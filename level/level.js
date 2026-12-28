@@ -1320,7 +1320,9 @@
       // Sama og my_players(): aðeins börn prufuforeldrisins, með Level dálkunum
       myPlayers: function () {
         return ok(D.players.filter(function (p) { return (p.parent_emails || []).indexOf(demoLoose() ? LOOSE_EMAIL : DEMO_PARENT) >= 0; })
-          .sort(function (a, b) { return (b.active - a.active) || a.name.localeCompare(b.name, "is"); }));
+          .sort(function (a, b) { return (b.active - a.active) || a.name.localeCompare(b.name, "is"); })
+          // Nafnið sem fjölskyldan skrifaði sjálf, annars nafnið úr skráningunni
+          .map(function (p) { var pr = D.profiles.filter(function (x) { return x.player_id === p.id; })[0], n = String(pr && pr.card_name || "").trim(); return n ? Object.assign({}, p, { name: n }) : p; }));
       },
       listPlayers: function (gid, all) { return ok(D.players.filter(function (p) { return p.group_id === gid && (all || p.active); }).sort(function (a, b) { return a.name.localeCompare(b.name, "is"); })); },
       listSessions: function (gid) { return ok(D.sessions.filter(function (s) { return s.group_id === gid; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; })); },

@@ -32,6 +32,7 @@
 <script src="/level/feed.js"></script>
 <script src="/level/report.js"></script>
 <script src="/level/onboard.js"></script>
+<script src="/level/install.js"></script>
 <script>
 (function () {
   "use strict";
@@ -368,7 +369,7 @@
         '<div class="lv-hero-foot"><p class="lv-lead">' + T("Hér sérðu hvernig iðkandanum gengur í fótboltanum hjá Snerpu: mætingu, einkunnir frá þjálfara, markmið og leiki.") + '</p>' +
           '<div class="lv-login" id="innskraning">' +
             (state.buy && Date.now() - state.buy.back < 6e5 ? '<p class="lv-login-link">' + T("Takk fyrir! Skráðu þig inn og þá opnast Level.") + '</p>' : '') + (state.link ? '<p class="lv-login-link">' + (state.link.skyrsla ? T("Skráðu þig inn til að lesa mánaðarskýrsluna.") : T("Skráðu þig inn til að sjá nýjustu æfinguna.")) + '</p>' : '') + L.loginBox(G_ICON) +
-            '<p class="lv-login-note">' + T("Fyrir foreldra fótboltaiðkenda í Snerpu. Notaðu netfangið sem þú gafst upp við skráningu.") + '</p></div></div>' +
+            '<p class="lv-login-note">' + T("Fyrir foreldra fótboltaiðkenda í Snerpu. Notaðu netfangið sem þú gafst upp við skráningu.") + '</p>' + '<div class="lv-login-links"><a class="link-btn" href="/level/thjalfari">' + T("Þjálfarar: skrá inn hér") + '</a>' + appButton("link-btn") + '</div></div></div>' +
       '</section>' +
 
       '<section id="spjaldid" class="lv-wide lv-sec-cards"><div class="lv-sec-head"><h2 class="lv-h2">' + T("Brons,{br} silfur og gull", {br:'<br class="lv-dk">'}) + '</h2>' +
@@ -669,6 +670,8 @@
     queue();
   }
 
+  // Leiðbeiningar um að setja Level á heimaskjáinn (install.js), ekkert ef Level er þegar opið sem app
+  function appButton(cls) { return L.Install ? L.Install.button(cls) : ""; }
   // Netfang sem er ekki skráð á neitt barn: engin leið inn, aðeins skilaboð (onboard.js)
   function showNoChild(email) {
     document.body.classList.remove("landing");
@@ -707,8 +710,13 @@
       return '<button type="button" class="' + cls + '" data-child="' + esc(k.id) + '" aria-pressed="' + (k.id === state.childId) + '">' + esc(k.name) + '</button>';
     }).join("") + '</div>' : '';
   }
+  /* Fyrstu kaup: ekkert barn á netfanginu hefur verið með Level. Þá sjást engin nöfn fyrr en áskriftin er komin:
+     eitt barn opnast sjálfkrafa, en séu þau fleiri velur foreldri barnið. Annars sjást nöfnin, svo foreldri geti skipt á milli barna, keypt fyrir annað barn og dregið leyfi til baka. */
+  function firstBuy() {
+    return !state.visit && !(state.lvSub && state.lvSub.kids.length) && !state.players.some(function (k) { return k.level_until || k.level_trial_used; });
+  }
   function showOffer(p, lv) {
-    var o = L.LEVEL_OFFER, name = first(p), sub = !state.visit && state.lvSub ? state.lvSub.open[0] : null;
+    var o = L.LEVEL_OFFER, name = first(p), sub = !state.visit && state.lvSub ? state.lvSub.open[0] : null, fresh = firstBuy() && !sub;
     // Systkinaverð sést aðeins foreldri sem er með virka áskrift fyrir annað barn
     var sib = !!o.siblingShop && !state.visit && !!state.lvSub && state.lvSub.kids.length > 0, month = sib ? o.siblingMonth : o.month, shop = sib ? o.siblingShop : o.shop;
     document.body.classList.remove("landing");
@@ -724,21 +732,20 @@
     var ended = lv.until && !lv.on ? '<p class="of-ended">' + esc(T("Level rann út {dagur}.", { dagur: fullDate(lv.until) })) + '</p>' : '';
     app.innerHTML = '<section class="solo of"><div class="solo-in of-in inn">' +
       '<div class="of-top">' + logo() + langSwitch() + '</div>' +
-      kidButtons("b2 barn") +
-      '<p class="of-k">' + esc(name) + '</p>' +
+      (fresh ? '' : kidButtons("b2 barn") + '<p class="of-k">' + esc(name) + '</p>') +
       '<h1 class="dsp h1 of-h1">' + (wait ? T("Takk fyrir!") : sub ? T("Áskriftin er komin") : T("Fylgstu með framförunum")) + '</h1>' + (wait || sub ? '' :
-      '<p class="of-lead">' + esc(T("Level er valfrjáls viðbót við æfingarnar. {nafn} er ekki með Level eins og er.", { nafn: name })) + '</p>' + ended +
+      '<p class="of-lead">' + esc(fresh ? T("Level er valfrjáls viðbót við æfingarnar.") : T("Level er valfrjáls viðbót við æfingarnar. {nafn} er ekki með Level eins og er.", { nafn: name })) + '</p>' + ended +
       '<ul class="of-list">' + OFFER_PERKS.map(function (x) { return '<li>' + ic("check", 22, 2.8) + '<div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div></li>'; }).join("") + '</ul>') +
       (wait ? '<div class="of-price" role="status">' + (wait.slow
         ? '<p class="of-small">' + esc(T("Áskriftin er ekki komin til okkar ennþá. Notaðir þú annað netfang í kaupunum en {netfang}? Skrifaðu okkur þá á {snerpa} og við opnum Level.", { netfang: state.user.email, snerpa: "info@snerpacoaching.is" })) + '</p><button type="button" class="b1 of-cta" data-lvagain>' + T("Athuga aftur") + '</button>' +
           '<p class="of-small">' + esc(T("Kláraðir þú ekki kaupin eða hættir við?")) + '</p><a class="b2 of-cta" data-kaupa href="' + esc(shop) + '">' + T("Kaupa Level") + '</a>'
-        : '<p class="of-small">' + esc(T("Við erum að opna Level fyrir {nafn}. Það tekur nokkrar sekúndur.", { nafn: name })) + '</p>') + '</div>'
+        : '<p class="of-small">' + esc(fresh ? T("Við erum að opna Level. Það tekur nokkrar sekúndur.") : T("Við erum að opna Level fyrir {nafn}. Það tekur nokkrar sekúndur.", { nafn: name })) + '</p>') + '</div>'
       : '<div class="of-price">' + (sub ? '' : (terms.length ? '<p class="of-p">' + terms.join('<br>') + '</p>' : '') + '<p class="of-terms">' + notes.map(esc).join(' ') + '</p>') +
         (sub ? '<p class="of-small">' + esc(T("Veldu barnið sem áskriftin er fyrir og opnaðu Level.")) + '</p><button type="button" class="b1 of-cta" data-claim="' + esc(sub) + '">' + esc(T("Opna Level fyrir {nafn}", { nafn: name })) + '</button>'
           : '<a class="b1 of-cta" data-kaupa href="' + esc(shop) + '">' + T("Kaupa Level") + '</a>' +
             '<p class="of-small">' + esc(T("Notaðu sama netfang og hér: {netfang}. Eftir kaupin ferðu beint til baka og Level opnast.", { netfang: state.user.email })) + '</p>') + '</div>') +
       '<div id="of-leyfi"></div>' +
-      '<p class="of-att">' + ic("check", 18, 2.8) + esc(T("Mætingin er áfram skráð á hverri æfingu, hvort sem {nafn} er með Level eða ekki.", { nafn: name })) + '</p>' +
+      '<p class="of-att">' + ic("check", 18, 2.8) + esc(fresh ? T("Mætingin er áfram skráð á hverri æfingu, með eða án Level.") : T("Mætingin er áfram skráð á hverri æfingu, hvort sem {nafn} er með Level eða ekki.", { nafn: name })) + '</p>' +
       '<div class="solo-acts">' + (state.staff ? '<a class="b2" href="/level/thjalfari">' + ic("grid") + T("Opna þjálfarasýn") + '</a>' : '') +
         '<a class="b2" href="' + site("/") + '">' + ic("heim") + 'snerpathjalfun.is</a>' +
         '<button type="button" class="b2" data-signout>' + ic("out") + T("Skrá út") + '</button></div>' +
@@ -928,7 +935,7 @@
     function openChild(id) { state.setup = null; state.d = null; state.childId = id; state.flip = false; state.stat = null; state.bar = ""; loadChild(); }
     state.setup = L.Setup.mount(app, {
       api: api, child: p, group: d.g, profile: d.profile, goals: d.sum.goals || [], consents: d.consents, card: d.card, photoUrl: d.photoUrl, rerun: !!rerun,
-      lang: rerun ? "" : langSwitch(), kids: state.players, next: state.players.filter(function (k) { return k.id !== p.id && needsSetup(k); })[0] || null,
+      lang: rerun ? "" : langSwitch(), kids: state.players.filter(function (k) { return L.levelOf(k).on; }), next: state.players.filter(function (k) { return k.id !== p.id && needsSetup(k); })[0] || null,
       onChild: openChild,
       onClose: function () { if (!rerun) L.laterFlag(p.id, true); state.setup = null; loadChild(); },
       // Mynd sem kláraðist eftir að farið var úr uppsetningunni
@@ -945,6 +952,7 @@
         loadChild();
       }
     });
+    if (!rerun && L.Install) L.Install.onSetup();
   }
   // Lítill borði í appinu ef fjölskyldan valdi að klára uppsetninguna seinna
   function setupBanner() {
@@ -1933,7 +1941,7 @@
             }).join("") + '</ul>' : '') + '<p><a href="' + site("/personuvernd#level") + '">' + T("Persónuvernd í Level: hvað er skráð og hver sér það") + '</a></p></details></section>' + langPanel() + mailPanel() +
       '</div></div>';
     html += mediaSection();
-    html += '<div class="prof-out nmb">' + (state.staff ? '<a class="b2 wide" href="/level/thjalfari">' + ic("grid") + T("Opna þjálfarasýn") + '</a>' : '') +
+    html += '<div class="prof-out nmb">' + appButton("b2 wide") + (state.staff ? '<a class="b2 wide" href="/level/thjalfari">' + ic("grid") + T("Opna þjálfarasýn") + '</a>' : '') +
       '<a class="b2 wide" href="' + site("/") + '">' + ic("heim") + T("Aftur á snerpathjalfun.is") + '</a>' +
       '<button type="button" class="b2 wide" data-signout>' + ic("out") + T("Skrá út") + '</button></div>';
     return html;
@@ -2065,7 +2073,7 @@
   }
 
   app.addEventListener("click", function (e) {
-    if (e.target.closest("[data-kaupa]")) { state.buy = buyMark({ barn: state.childId, t: Date.now() }); return; }
+    if (e.target.closest("[data-kaupa]")) { state.buy = buyMark({ barn: firstBuy() && state.players.length > 1 ? "" : state.childId, t: Date.now() }); return; }
     var b = e.target.closest("button"); if (!b || b.disabled || !app.contains(b) || b.closest("#feed-root")) return;
     var d = b.dataset;
     // Barn og útskráning virka líka á Level tilboðinu (þá er state.d tómt)

@@ -67,6 +67,7 @@
 <script src="/level/cardprint.js"></script>
 <script src="/level/report.js"></script>
 <script src="/level/abler.js"></script>
+<script src="/level/install.js"></script>
 <script>
 (function () {
   "use strict";
@@ -257,7 +258,7 @@
   function showLogin() {
     nonav(true);
     app.innerHTML = '<section class="p c-login inn"><p class="c-eyebrow">' + H("Þjálfarar Snerpu") + '</p><h1 class="c-h1">' + H("Skrá æfingu") + '</h1>' +
-      '<p>' + H("Skráðu þig inn með netfanginu sem Snerpa hefur skráð sem þjálfara.") + '</p><div class="c-login-box">' + L.loginBox(G_ICON) + '</div></section>';
+      '<p>' + H("Skráðu þig inn með netfanginu sem Snerpa hefur skráð sem þjálfara.") + '</p><div class="c-login-box">' + L.loginBox(G_ICON) + (L.Install ? L.Install.button("link-btn ap-link") : '') + '</div></section>';
     L.bindLogin(app, api, function () { location.href = location.pathname; });
   }
   function showNoAccess() {
@@ -1471,7 +1472,7 @@
       var pr = {}, miss = 0; (profs || []).forEach(function (x) { pr[x.player_id] = x; });
       return Promise.all(list.map(function (a) {
         var x = pr[a.player_id] || {}, c = a.card || {};
-        var o = { tier: a.tier, name: nameOf(a.player_id), sport: kidGroup(a.player_id).sport, position: x.position, number: x.shirt_number,
+        var o = { tier: a.tier, name: String(x.card_name || "").trim() || nameOf(a.player_id), sport: kidGroup(a.player_id).sport, position: x.position, number: x.shirt_number,
           ovr: c.ovr, stats: c.stats, date: fullDay(a.reached_on), photo: "", cut: /\.png$/i.test(x.photo_path || "") };
         return x.photo_path ? api.photoUrl(x.photo_path).then(function (u) { o.photo = u || ""; return o; }, function () { miss++; return o; }) : o;
       })).then(function (cards) {
@@ -1652,7 +1653,7 @@
       '<div class="c-two c-narrow">' + (empty || '<div class="c-cards">' + cards.join("") + '</div>') +
       (W ? (sel ? editPanel(sel) : addPanel()) : '') + '</div>' +
       (W ? '' : addPanel(' style="margin-top:12px"')) +
-      '<a class="b2 c-signout-m" href="' + (EN ? "/en" : "/") + '">' + ic("heim", 22, 2.3) + H("Aftur á snerpathjalfun.is") + '</a>' + '<button type="button" class="b2 c-signout-m" data-signout="1">' + ic("out", 22, 2.3) + H("Skrá út") + '</button></div>';
+      (L.Install ? L.Install.button("b2 c-signout-m") : '') + '<a class="b2 c-signout-m" href="' + (EN ? "/en" : "/") + '">' + ic("heim", 22, 2.3) + H("Aftur á snerpathjalfun.is") + '</a>' + '<button type="button" class="b2 c-signout-m" data-signout="1">' + ic("out", 22, 2.3) + H("Skrá út") + '</button></div>';
     // Spjald iðkandans er með eigin skrun í tveimur dálkum: staðan helst á meðan sama spjald er opið
     var ep = app.querySelector(".c-editp"), eTop = ep && ep.dataset.pid === S.psel ? ep.scrollTop : 0;
     app.innerHTML = h;

@@ -96,6 +96,7 @@
     var st = { step: ctx.rerun ? 1 : L.setupStart(saved), busy: "", up: false, photo: ctx.photoUrl || "", cut: /\.png$/i.test(saved.photo_path || ""), consent: null, fresh: "", flip: false,
       club: saved.club || "", number: has(saved.shirt_number) ? String(saved.shirt_number) : "", position: saved.position || "", dream: saved.dream || "",
       goal: pickedGoal(saved, ctx.goals, sport), savedGoal: "" };
+    st.name = p.name; // nafnið úr skráningunni er komið í reitinn, fjölskyldan má breyta því
     st.savedGoal = st.goal;
     var opened = st.step; // fyrsti skjárinn sem sést: þar er líka hægt að skipta um barn í síma
 
@@ -104,6 +105,7 @@
     // Er skrefinu svarað? Þá er Áfram virkt og Sleppa hverfur
     function answered() {
       switch (key()) {
+        case "byrja": return !!st.name.trim();
         case "mynd": return !!saved.photo_path;
         case "felag": return !!st.club.trim() || st.number !== "" || changed();
         case "stada": return !!st.position;
@@ -115,7 +117,8 @@
     }
     // Svörin á einu skrefi (k), eða öll ef k vantar
     function fields(k) {
-      var o = {};
+      var o = {}, nm = st.name.trim().replace(/\s+/g, " ").slice(0, 80);
+      if ((!k || k === "byrja") && nm && nm !== p.name) o.card_name = nm;
       if (!k || k === "felag") { o.club = st.club.trim().slice(0, 80); o.shirt_number = st.number === "" ? null : +st.number; }
       if (!k || k === "stada") o.position = st.position;
       if (!k || k === "draumur") o.dream = st.dream.trim().slice(0, 200);
@@ -131,10 +134,10 @@
     function save(extra) {
       var o = Object.assign({ player_id: p.id }, changedFields(), extra || {});
       if (Object.keys(o).length === 1) return Promise.resolve();
-      return api.saveProfile(o).then(function () { Object.keys(o).forEach(function (f) { saved[f] = o[f]; }); });
+      return api.saveProfile(o).then(function () { Object.keys(o).forEach(function (f) { saved[f] = o[f]; }); if (o.card_name) p.name = o.card_name; });
     }
     function cardView() {
-      return { name: st.step > 1 ? p.name : "", photo: st.photo, cut: st.cut, club: st.club.trim(), number: st.number, position: st.position, dream: st.dream.trim(),
+      return { name: st.name.trim() || (st.step > 1 ? p.name : ""), photo: st.photo, cut: st.cut, club: st.club.trim(), number: st.number, position: st.position, dream: st.dream.trim(),
         goal: st.goal && st.step >= 6 && st.step < N ? st.goal : "", fresh: st.fresh };
     }
 
@@ -149,7 +152,6 @@
         return '<label class="' + cls + ' file fn-file' + off + '">' + ic(icon, 26) + text + '<input type="file" class="sr" data-foto id="' + id + '" accept="image/jpeg,image/png,image/webp,image/heic"' + (cap ? ' capture="environment"' : '') + dis + '></label>';
       }
       return h(T("Settu mynd á spjaldið"), T("Best er mynd þar sem {nafn} sést vel. Bakgrunnurinn er klipptur burt.", { nafn: first(p.name) })) +
-        '<p class="fn-nafnl"><span>' + T("Nafn á spjaldinu") + '</span><b>' + esc(p.name) + '</b><small>' + T("Nafnið kemur úr skráningunni hjá þjálfara.") + '</small></p>' +
         '<div class="fn-tveir">' + (touch ? file("fn-taka", "camera", T("Taka mynd"), true, "b2") : '') + file("fn-velja", "image", T(saved.photo_path ? "Skipta um mynd" : "Velja mynd"), false, "b2") + '</div>' +
         '<p class="fn-s1" role="status">' + (st.busy ? esc(st.busy) : T(saved.photo_path ? "Myndin er komin á spjaldið." : "Aðeins þú og þjálfarar Snerpu sjáið myndina.")) + '</p>';
     }
@@ -201,7 +203,8 @@
     }
     function body() {
       switch (key()) {
-        case "byrja": return h(T("Búum til spjaldið þitt"), T("Hæ {nafn}! Svaraðu nokkrum spurningum og horfðu á spjaldið fyllast út. Best er að gera þetta með foreldri.", { nafn: first(p.name) }));
+        case "byrja": return h(T("Búum til spjaldið þitt"), T("Hæ! Svaraðu nokkrum spurningum og horfðu á spjaldið fyllast út. Best er að gera þetta með foreldri.")) +
+          '<div class="fn-reitir fn-einn"><div><label for="fn-name">' + T("Nafn iðkanda") + '</label><input class="inp" id="fn-name" type="text" maxlength="80" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="' + esc(st.name) + '"></div></div>';
         case "mynd": return photoStep();
         case "felag": return clubStep();
         case "stada": return pitchStep();
@@ -262,7 +265,7 @@
       var vv = window.visualViewport, bar = document.getElementById("demo"), bh = bar && !bar.hidden ? bar.offsetHeight : 0;
       var top = Math.max(bh - window.scrollY, vv ? vv.offsetTop : 0), end = vv ? vv.offsetTop + vv.height : window.innerHeight;
       fn.style.top = top + "px"; fn.style.height = Math.max(200, end - top) + "px";
-      var typing = document.activeElement && /^fn-(club|num|dream)$/.test(document.activeElement.id || "") && window.innerWidth < 1000;
+      var typing = document.activeElement && /^fn-(name|club|num|dream)$/.test(document.activeElement.id || "") && window.innerWidth < 1000;
       fn.classList.toggle("skrifa", !!(typing && end - top < 620));
       var stage = root.querySelector(".fn-stage"), box = root.querySelector(".fn-kort");
       var s = Math.min(1.12, (stage.clientHeight - 8) / 470, (stage.clientWidth - 8) / 340);
@@ -347,6 +350,8 @@
     function click(e) {
       var b = e.target.closest("button"); if (!b || b.disabled || !root.contains(b)) return;
       var d = b.dataset;
+      // Skipt um tungumál hleður síðunni aftur: nafnið er vistað fyrst svo það tapist ekki
+      if (d.lang && d.lang !== L.lang && changed()) { e.stopPropagation(); save().then(function () { b.click(); }, bad); return; }
       if (d.fn || d.fnkid || d.felag || d.stada || d.draumur || d.mark || d.leyfi) e.stopPropagation(); else return;
       if (d.fnkid) { if (d.fnkid !== p.id) leave(function () { ctx.onChild(d.fnkid); }); return; }
       if (d.fn && d.fn !== "back" && d.fn !== "later" && Date.now() < ready) return;
@@ -366,7 +371,8 @@
     }
     function input(e) {
       var t = e.target;
-      if (t.id === "fn-club") { st.club = t.value; press("[data-felag]", function (x) { return x.dataset.felag === t.value.trim(); }); }
+      if (t.id === "fn-name") st.name = t.value;
+      else if (t.id === "fn-club") { st.club = t.value; press("[data-felag]", function (x) { return x.dataset.felag === t.value.trim(); }); }
       else if (t.id === "fn-num") { t.value = t.value.replace(/\D/g, "").slice(0, 2); st.number = t.value === "" ? "" : String(+t.value); }
       else if (t.id === "fn-dream") { st.dream = dreamValue(t.value); press("[data-draumur]", function (x) { return x.dataset.draumur === st.dream.trim(); }); }
       else return;

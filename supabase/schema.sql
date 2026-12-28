@@ -181,6 +181,7 @@ create table public.player_profiles (
   onboard_step smallint not null default 0 check (onboard_step between 0 and 8),
   onboarded_at timestamptz,
   first_goal uuid references public.goals(id) on delete set null,
+  card_name text check (length(card_name) <= 80), /* nafn á spjaldinu ef fjölskyldan breytir því. players.name er áfram skráning þjálfara (og tengingin við Abler) */
   check (photo_path is null or photo_path like player_id::text || '/%')
 );
 
@@ -1210,7 +1211,8 @@ end $$;
    Level dálkarnir fylgja, svo appið sýni tilboðið ef barnið er ekki með Level og prufumánuðinn ef hann er í gangi. */
 create function public.my_players() returns table (id uuid, group_id uuid, name text, active boolean, level_until date, level_plan text, level_trial_used boolean)
 language sql stable security definer set search_path = '' as $$
-  select p.id, p.group_id, p.name, p.active, p.level_until, p.level_plan, p.level_trial_used from public.players p
+  select p.id, p.group_id, coalesce(nullif(trim(r.card_name), ''), p.name), p.active, p.level_until, p.level_plan, p.level_trial_used
+  from public.players p left join public.player_profiles r on r.player_id = p.id
   where public.is_parent(p.id) order by p.active desc, p.name $$;
 
 /* Öll mæting eins barns, líka úr eldri hópum. Foreldri les ekki sessions hóps sem barnið er farið úr,
@@ -1940,6 +1942,9 @@ begin
   perform pg_advisory_xact_lock(hashtext('level_subs'));
   select * into s from public.level_subs x where x.id = sid;
   if not found then return; end if;
+  /* Repeat lætur ekki alltaf vita þegar áskrift stöðvast (vanskil, lokað handvirkt). Útrunnin áskrift má ekki halda barninu,
+     annars opnast ekki Level þegar foreldri kaupir aftur. */
+  update public.level_subs x set active = false, ended_at = x.paid_until + 5 where x.active and x.player_id is not null and x.id <> sid and x.paid_until + 5 < current_date;
   if s.player_id is null and s.active and not s.hidden then
     select array_agg(p.id) into born from public.players p join public.groups g on g.id = p.group_id
       where p.active and public.email_sport(g.sport) and s.email = any (p.parent_emails)
@@ -2003,10 +2008,11 @@ create trigger t_level after insert or update of parent_emails, active, group_id
 create function public.my_level() returns jsonb language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
     'open', (select coalesce(jsonb_agg(x.id order by x.created_at), '[]') from public.level_subs x where public.my_email() <> '' and x.email = public.my_email() and x.active and not x.hidden and x.player_id is null),
-    'kids', (select coalesce(jsonb_agg(x.player_id), '[]') from public.level_subs x where x.active and x.player_id is not null and public.is_parent(x.player_id))) $$;
+    'kids', (select coalesce(jsonb_agg(x.player_id), '[]') from public.level_subs x where x.active and x.player_id is not null and x.paid_until + 5 >= current_date and public.is_parent(x.player_id))) $$;
 create function public.level_sub_link(sub uuid, pid uuid) returns void language plpgsql security definer set search_path = '' as $$
 begin
   perform pg_advisory_xact_lock(hashtext('level_subs'));
+  update public.level_subs x set active = false, ended_at = x.paid_until + 5 where x.active and x.player_id = pid and x.paid_until + 5 < current_date;
   if not exists (select 1 from public.level_subs x where x.id = sub and x.active and x.player_id is null)
     or not exists (select 1 from public.players p join public.groups g on g.id = p.group_id where p.id = pid and p.active and public.email_sport(g.sport))
     or exists (select 1 from public.level_subs x where x.player_id = pid and x.active) then

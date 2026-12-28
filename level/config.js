@@ -8,5 +8,5 @@ window.LEVEL_CONFIG = {
   supabaseUrl: "https://wjpsoegrvwjqiziqhvqs.supabase.co",
   supabaseAnonKey: "sb_publishable_oJ_tN8gAH8-jrBLQYb1fYA_DaY2KN4I",
   google: false,
-  code: false
+  code: true
 };

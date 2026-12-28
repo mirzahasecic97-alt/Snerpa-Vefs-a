@@ -2265,14 +2265,11 @@ html.fn-on, html.fn-on body { overflow: hidden; }
 .fn-form label:not(.b2) { display: block; margin: 0 0 6px; font-size: 16px; font-weight: 700; }
 .fn-form .fn-chips + label + .inp { margin-top: 12px; }
 .fn-reitir { display: grid; grid-template-columns: minmax(0, 1fr) 124px; gap: 10px; margin-top: 14px; }
+.fn-reitir.fn-einn { grid-template-columns: minmax(0, 1fr); }
 .fn-num .inp { text-align: center; font-weight: 800; }
 .fn-tveir { display: flex; gap: 8px; margin-top: 14px; }
 .fn-file { flex: 1; min-height: 64px; padding: 0 12px; }
 .fn-file:focus-within { outline: 3px solid #ffffff; outline-offset: 2px; }
-.fn-nafnl { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: baseline; margin: 12px 0 0; padding: 10px 14px; background: rgba(255,255,255,.07); font-size: 16px; }
-.fn-nafnl span, .fn-nafnl small { color: #cfd3d8; }
-.fn-nafnl b { font-size: 18px; }
-.fn-nafnl small { grid-column: 1 / -1; font-size: 14px; }
 
 /* Völlurinn: teikningin er SVG, staðirnir eru hnappar ofan á henni */
 .fn-vollur { position: relative; height: 176px; margin-top: 12px; }
@@ -2515,3 +2512,28 @@ table.sr { table-layout: fixed; white-space: normal; }
 @media (max-width: 699.98px) { .of-top .lk { --lk: 20px; } .fn-top .lk { --lk: 16px; } }
 @media (max-width: 430px) { .fn-top .lk { --lk: 14px; } .ph-top .lk { --lk: 18px; } }
 @media print { .lk img { filter: grayscale(1) brightness(0); } }
+
+/* ---------- Level á heimaskjáinn (install.js) ---------- */
+html.ap-on { overflow: hidden; }
+.app-gl { width: 100%; max-width: 560px; height: fit-content; max-height: 100dvh; margin: auto auto 0; padding: 0; border: 0; border-top: 4px solid var(--signal); background: #15181b; color: #ffffff; overflow: auto; overscroll-behavior: contain; }
+.app-gl::backdrop { background: rgba(5,6,6,.78); }
+.ap-in { padding: 18px max(18px, env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
+.ap-top { display: grid; grid-template-columns: 60px minmax(0, 1fr) 48px; gap: 14px; align-items: center; }
+.ap-top img { display: block; }
+.ap-top h2 { margin: 0; font-size: 24px; line-height: 1.1; letter-spacing: -.02em; text-transform: uppercase; }
+.ap-top h2:focus { outline: none; }
+.ap-x { width: 48px; height: 48px; padding: 0; border: 0; border-radius: 0; background: none; color: #ffffff; display: grid; place-items: center; cursor: pointer; }
+.ap-lead { margin: 12px 0 14px; font-size: 16px; line-height: 1.5; color: #dfe4e8; }
+.ap-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ap-tabs .b2 { min-height: 46px; padding: 0 8px; font-size: 15px; }
+.ap-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.ap-list li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 14px; background: rgba(255,255,255,.06); }
+.ap-list p { margin: 0; font-size: 16px; line-height: 1.45; color: #dfe4e8; }
+.ap-list b, .ap-warn b { color: #ffffff; font-weight: 800; }
+.ap-ic { width: 44px; height: 44px; display: grid; place-items: center; background: #30363c; }
+.ap-warn { margin: 12px 0 0; padding: 12px 14px; background: rgba(255,255,0,.12); font-size: 16px; line-height: 1.45; }
+.ap-go, .ap-close { width: 100%; margin-top: 12px; }
+.lv-login-links { display: flex; flex-wrap: wrap; column-gap: 28px; }
+.lv-login-links a.link-btn { display: inline-flex; align-items: center; }
+.c-login-box .ap-link { min-height: 44px; margin-top: 6px; padding: 0; border: 0; border-radius: 0; background: none; color: #dfe4e8; font: inherit; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+@media (min-width: 700px) { .app-gl { margin: auto; } .ap-in { padding: 26px; } }
