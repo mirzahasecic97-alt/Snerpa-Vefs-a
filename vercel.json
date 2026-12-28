@@ -1,4 +1,16 @@
 {
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/fjarthjalfun",
+      "destination": "/einkathjalfun#fjarthjalfun",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(en|pl)/fjarthjalfun",
+      "destination": "/:lang/einkathjalfun#fjarthjalfun",
+      "permanent": true
+    }
+  ]
 }

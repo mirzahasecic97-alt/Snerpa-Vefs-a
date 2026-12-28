@@ -400,6 +400,18 @@
         var pakki = btn.getAttribute("data-pick-pakki");
         if (label) label.textContent = pakki;
         if (field) field.value = pakki;
+        // Einkaþjálfun: aðeins nafn, aldur, sími og netfang. Íþrótt og kennitala fylgja fjarþjálfun.
+        var einka = btn.getAttribute("data-pick-kind") === "einka";
+        box.querySelectorAll("[data-only-online]").forEach(function (d) {
+          d.hidden = einka;
+          d.querySelectorAll("input").forEach(function (i) { i.disabled = einka; });
+        });
+        // Efnislína póstsins segir hvor þjónustan var valin
+        var subject = box.querySelector("input[name='_subject']");
+        if (subject) subject.value = subject.value.replace(/:.*$/, einka ? ": Einkaþjálfun" : ": Fjarþjálfun");
+        // Eldri skilaboð um sendingu eiga ekki við nýtt val
+        var status = box.querySelector("[data-form-status]");
+        if (status) status.hidden = true;
         box.hidden = false;
         box.scrollIntoView({ behavior: "smooth", block: "start" });
         var nameField = box.querySelector("input[type='text']");

@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fjarþjálfun fyrir íþróttafólk á netinu | Snerpa Þjálfun</title>
-<meta name="description" content="Fjarþjálfun á netinu fyrir íþróttafólk: persónuleg æfinga- og næringarþjálfun frá íþróttafræðingi. Pakkar frá 18.990 kr á mánuði, engin binding.">
-<link rel="canonical" href="https://www.snerpathjalfun.is/fjarthjalfun">
+<title>Einkaþjálfun í Sporthúsinu og fjarþjálfun | Snerpa Þjálfun</title>
+<meta name="description" content="Einkaþjálfun með Hauki Leifi Eiríkssyni íþróttafræðingi í Sporthúsinu, eða fjarþjálfun hvar sem er á landinu. Fjarþjálfun frá 18.990 kr á mánuði.">
+<link rel="canonical" href="https://www.snerpathjalfun.is/einkathjalfun">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Snerpa Þjálfun">
 <meta property="og:locale" content="is_IS">
-<meta property="og:url" content="https://www.snerpathjalfun.is/fjarthjalfun">
-<meta property="og:title" content="Fjarþjálfun fyrir íþróttafólk á netinu | Snerpa Þjálfun">
-<meta property="og:description" content="Fjarþjálfun á netinu fyrir íþróttafólk: persónuleg æfinga- og næringarþjálfun frá íþróttafræðingi. Pakkar frá 18.990 kr á mánuði, engin binding.">
+<meta property="og:url" content="https://www.snerpathjalfun.is/einkathjalfun">
+<meta property="og:title" content="Einkaþjálfun í Sporthúsinu og fjarþjálfun | Snerpa Þjálfun">
+<meta property="og:description" content="Einkaþjálfun með Hauki Leifi Eiríkssyni íþróttafræðingi í Sporthúsinu, eða fjarþjálfun hvar sem er á landinu. Fjarþjálfun frá 18.990 kr á mánuði.">
 <meta property="og:image" content="https://www.snerpathjalfun.is/assets/img/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Fjarþjálfun fyrir íþróttafólk á netinu | Snerpa Þjálfun">
-<meta name="twitter:description" content="Fjarþjálfun á netinu fyrir íþróttafólk: persónuleg æfinga- og næringarþjálfun frá íþróttafræðingi. Pakkar frá 18.990 kr á mánuði, engin binding.">
+<meta name="twitter:title" content="Einkaþjálfun í Sporthúsinu og fjarþjálfun | Snerpa Þjálfun">
+<meta name="twitter:description" content="Einkaþjálfun með Hauki Leifi Eiríkssyni íþróttafræðingi í Sporthúsinu, eða fjarþjálfun hvar sem er á landinu. Fjarþjálfun frá 18.990 kr á mánuði.">
 <meta name="twitter:image" content="https://www.snerpathjalfun.is/assets/img/og-image.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png">
@@ -29,11 +29,26 @@
   "@graph": [
     {
       "@type": "Service",
-      "@id": "https://www.snerpathjalfun.is/fjarthjalfun#service",
+      "@id": "https://www.snerpathjalfun.is/einkathjalfun#service",
+      "name": "Einkaþjálfun hjá Snerpu",
+      "serviceType": "Einkaþjálfun",
+      "description": "Einkaþjálfun með Hauki Leifi Eiríkssyni íþróttafræðingi í Sporthúsinu.",
+      "url": "https://www.snerpathjalfun.is/einkathjalfun",
+      "provider": {
+        "@id": "https://www.snerpathjalfun.is/#organization"
+      },
+      "areaServed": {
+        "@type": "Country",
+        "name": "Ísland"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://www.snerpathjalfun.is/einkathjalfun#fjarthjalfun",
       "name": "Fjarþjálfun hjá Snerpu",
       "serviceType": "Fjarþjálfun",
       "description": "Persónuleg æfingaáætlun send rafrænt, sniðin að íþrótt og markmiðum, ásamt eftirfylgni frá þjálfara. Hentar hvar sem er á landinu.",
-      "url": "https://www.snerpathjalfun.is/fjarthjalfun",
+      "url": "https://www.snerpathjalfun.is/einkathjalfun#fjarthjalfun",
       "provider": {
         "@id": "https://www.snerpathjalfun.is/#organization"
       },
@@ -85,8 +100,8 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "Fjarþjálfun",
-      "item": "https://www.snerpathjalfun.is/fjarthjalfun"
+      "name": "Einkaþjálfun",
+      "item": "https://www.snerpathjalfun.is/einkathjalfun"
     }
   ]
 }
@@ -98,18 +113,26 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Hvað er fjarþjálfun?",
+      "name": "Hver er munurinn á einkaþjálfun og fjarþjálfun?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Þú færð persónulega æfingaáætlun senda rafrænt, sniðna að þinni íþrótt og markmiðum, ásamt reglulegri eftirfylgni og stuðningi frá þjálfara. Þú æfir hvar og hvenær sem hentar."
+        "text": "Í einkaþjálfun æfir þú með Hauki í Sporthúsinu. Í fjarþjálfun færðu persónulega æfingaáætlun senda rafrænt og æfir hvar og hvenær sem hentar þér."
       }
     },
     {
       "@type": "Question",
-      "name": "Hvaða pakkar eru í boði og hvað kosta þeir?",
+      "name": "Hvað kostar fjarþjálfun?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Æfingapakki 18.990 kr á mánuði, næringarþjálfun 18.990 kr á mánuði, og æfinga- og næringarpakki 28.990 kr á mánuði."
+        "text": "Æfingapakki kostar 18.990 kr á mánuði, næringarþjálfun 18.990 kr á mánuði og æfinga- og næringarpakki 28.990 kr á mánuði."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Hvað kostar einkaþjálfun í Sporthúsinu?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Skráðu þig á síðunni og við höfum samband með verð og lausa tíma."
       }
     },
     {
@@ -130,7 +153,7 @@
     },
     {
       "@type": "Question",
-      "name": "Er binding?",
+      "name": "Er binding í fjarþjálfun?",
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "Nei. Hægt er að segja upp áskrift hvenær sem er og byrja aftur síðar, enginn uppsagnarfrestur."
@@ -141,16 +164,16 @@
       "name": "Hvernig skrái ég mig?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Veldu pakka á síðunni og fylltu út skráningarformið. Við höfum samband til að ganga frá skráningu."
+        "text": "Veldu einkaþjálfun eða fjarþjálfunarpakka á síðunni og fylltu út formið. Við höfum samband til að ganga frá skráningu."
       }
     }
   ]
 }
 </script>
-<link rel="alternate" hreflang="is" href="https://www.snerpathjalfun.is/fjarthjalfun">
-<link rel="alternate" hreflang="en" href="https://www.snerpathjalfun.is/en/fjarthjalfun">
-<link rel="alternate" hreflang="pl" href="https://www.snerpathjalfun.is/pl/fjarthjalfun">
-<link rel="alternate" hreflang="x-default" href="https://www.snerpathjalfun.is/fjarthjalfun">
+<link rel="alternate" hreflang="is" href="https://www.snerpathjalfun.is/einkathjalfun">
+<link rel="alternate" hreflang="en" href="https://www.snerpathjalfun.is/en/einkathjalfun">
+<link rel="alternate" hreflang="pl" href="https://www.snerpathjalfun.is/pl/einkathjalfun">
+<link rel="alternate" hreflang="x-default" href="https://www.snerpathjalfun.is/einkathjalfun">
 </head>
 <body>
 <a class="skip-link" href="#main">Fara í meginefni</a>
@@ -179,7 +202,7 @@
         <div class="nav-dropdown-menu">
           <div class="nav-dropdown-menu-inner">
             <a href="/felog">Fyrir félög</a>
-            <a href="/fjarthjalfun">Fyrir íþróttafólk</a>
+            <a href="/einkathjalfun">Fyrir íþróttafólk</a>
             <a href="/skraning-60-plus">Eldri borgarar (60+)</a>
             <a href="/golf-styrkur">Golfarar</a>
           </div>
@@ -189,7 +212,7 @@
     </div>
     <a class="nav-level" href="/level" aria-label="Snerpa Level fyrir meðlimi"><img src="/assets/img/lvl-wordmark-yellow.png" alt="" width="50" height="17"></a>
     <a class="nav-cta" href="/thjalfun">Okkar þjálfun</a>
-    <nav class="lang-switch" aria-label="Tungumál / Language"><a href="/fjarthjalfun" hreflang="is" lang="is" aria-current="true">IS</a><a href="/en/fjarthjalfun" hreflang="en" lang="en">EN</a><a href="/pl/fjarthjalfun" hreflang="pl" lang="pl">PL</a></nav>
+    <nav class="lang-switch" aria-label="Tungumál / Language"><a href="/einkathjalfun" hreflang="is" lang="is" aria-current="true">IS</a><a href="/en/einkathjalfun" hreflang="en" lang="en">EN</a><a href="/pl/einkathjalfun" hreflang="pl" lang="pl">PL</a></nav>
     <button class="menu-toggle" id="menuToggle" aria-label="Opna valmynd" aria-expanded="false" aria-controls="mobileMenu">
       <span></span><span></span><span></span>
     </button>
@@ -205,7 +228,7 @@
       <a href="/fotbolti">- Knattspyrnu Akademía</a>
       <a href="/handbolti">- Handbolta Akademía</a>
       <a href="/skraning-60-plus">- 60+ Æfingar</a>
-      <a href="/fjarthjalfun" class="is-current">- Fjarþjálfun</a>
+      <a href="/einkathjalfun" class="is-current">- Einkaþjálfun</a>
     </div>
     <a href="/#thjalfarar">Þjálfarar<span class="chevron">›</span></a>
     <a href="/aefingaprogram">Æfingaprógram<span class="chevron">›</span></a>
@@ -217,7 +240,7 @@
     <a href="/thjalfun">Prógröm<span class="chevron">›</span></a>
     <div class="mobile-sublinks">
       <a href="/felog">- Fyrir félög</a>
-      <a href="/fjarthjalfun">- Fyrir íþróttafólk</a>
+      <a href="/einkathjalfun">- Fyrir íþróttafólk</a>
       <a href="/skraning-60-plus">- Eldri borgarar (60+)</a>
       <a href="/golf-styrkur">- Golfarar</a>
     </div>
@@ -234,15 +257,53 @@
     <div class="container">
       <a class="back-link" href="/thjalfun">← Til baka í íþróttirnar okkar</a>
       <span class="eyebrow">SNERPA ÞJÁLFUN</span>
-      <h1>Fjarþjálfun</h1>
-      <div class="coming-soon-badge">Laus pláss</div>
-      <p class="lead">Fjarþjálfun á netinu fyrir íþróttafólk sem vill verða betra í sinni íþrótt. Persónuleg æfinga- og næringarþjálfun - æfðu hvar og hvenær sem hentar þér.</p>
+      <h1>Einkaþjálfun</h1>
+      <p class="lead">Æfðu með Hauki Leifi í Sporthúsinu eða fáðu áætlun og eftirfylgni í fjarþjálfun.</p>
+      <div class="pill-strip" id="velja">
+        <a class="pill" href="#sporthusid">Einkaþjálfun í Sporthúsinu</a>
+        <a class="pill" href="#fjarthjalfun">Fjarþjálfun</a>
+      </div>
     </div>
   </section>
 
-
-  <section class="section bg-white">
+  <div data-pakki-picker>
+  <section class="section bg-white" id="sporthusid">
     <div class="container" style="max-width:760px">
+      <h2>Einkaþjálfun í Sporthúsinu</h2>
+      <div style="display:flex;align-items:center;gap:16px;padding:16px;margin-bottom:22px;border:1px solid var(--border-on-light);border-radius:var(--radius-lg)">
+        <img src="assets/img/coach-haukur-leifur.jpg" alt="Haukur Leifur Eiríksson, þjálfari hjá Snerpu" width="675" height="900" loading="lazy" style="width:80px;height:107px;object-fit:cover;border-radius:10px;flex:none">
+        <div>
+          <div style="font:800 16px/1.3 var(--font)">Haukur Leifur Eiríksson</div>
+          <div style="font:600 13px/1.3 var(--font);color:var(--text-on-light-faint)">Þjálfari og íþróttafræðingur</div>
+        </div>
+      </div>
+      <div class="info-list">
+        <div class="info-list-row">
+          <div class="info-list-label">STAÐSETNING</div>
+          <div class="info-list-value">Sporthúsið</div>
+        </div>
+        <div class="info-list-row">
+          <div class="info-list-label">ÞJÁLFARI</div>
+          <div class="info-list-value">Haukur Leifur Eiríksson, íþróttafræðingur með sérhæfingu í styrktar- og þrekþjálfun</div>
+        </div>
+        <div class="info-list-row">
+          <div class="info-list-label">UPPBYGGING</div>
+          <div class="info-list-value">Haukur er með þér á æfingunni, setur upp æfingarnar og leiðbeinir þér allan tímann. Æfingarnar miðast við þig og markmiðin þín.</div>
+        </div>
+        <div class="info-list-row">
+          <div class="info-list-label">VERÐ OG TÍMAR</div>
+          <div class="info-list-value">Sendu okkur nafn og síma. Við höfum samband með verð og lausa tíma.</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-available btn-block" data-pick-pakki="Einkaþjálfun í Sporthúsinu" data-pick-kind="einka">Ég vil einkaþjálfun</button>
+    </div>
+  </section>
+
+  <section class="section bg-cream" id="fjarthjalfun">
+    <div class="container" style="max-width:760px">
+      <h2>Fjarþjálfun</h2>
+      <div class="coming-soon-badge">Laus pláss</div>
+      <p class="section-lead">Fyrir íþróttafólk sem vill verða betra í sinni íþrótt. Þú æfir hvar og hvenær sem hentar þér.</p>
       <div class="info-list">
         <div class="info-list-row">
           <div class="info-list-label">FYRIR HVERN</div>
@@ -262,8 +323,8 @@
         </div>
       </div>
 
-      <h2 style="font-size:20px;margin-bottom:14px">Æfingapakkar</h2>
-      <div data-pakki-picker style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px">
+      <h3 style="font-size:18px;margin-bottom:14px">Æfingapakkar</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px">
         <div class="price-block" style="margin-bottom:0;display:flex;flex-direction:column">
           <div class="label">ÆFINGA- OG NÆRINGARPAKKI</div>
           <div class="amount">28.990 kr <span class="unit">/ mán</span></div>
@@ -283,35 +344,39 @@
           <button type="button" class="btn btn-available btn-block" style="margin-top:auto" data-pick-pakki="Næringarþjálfun (18.990 kr/mán)">Skrá mig</button>
         </div>
       </div>
+    </div>
+  </section>
 
+  <section class="section bg-white" id="skraning">
+    <div class="container" style="max-width:760px">
       <div id="pakki-form-box" hidden style="background:var(--near-black);border-radius:var(--radius-lg);padding:26px 24px;margin-bottom:22px">
-        <div style="font:700 11px/1 var(--mono);letter-spacing:.14em;color:var(--yellow);margin-bottom:10px">VALINN PAKKI</div>
+        <div style="font:700 11px/1 var(--mono);letter-spacing:.14em;color:var(--yellow);margin-bottom:10px">ÞÚ VALDIR</div>
         <h3 data-selected-pakki style="margin:0 0 18px;font-size:19px;color:var(--white)">-</h3>
 
         <form id="pakki-form" action="https://formspree.io/f/xvkorkdj" method="POST">
-          <input type="hidden" name="_subject" value="Snerpa - Fjarþjálfun skráning">
+          <input type="hidden" name="_subject" value="Snerpa, skráning: Einkaþjálfun og fjarþjálfun">
           <input type="hidden" name="Pakki" data-pakki-field value="">
           <div class="form-field on-dark">
             <label for="pakki-name" style="color:var(--white)">Nafn</label>
-            <input id="pakki-name" type="text" name="Nafn" autocomplete="name">
+            <input id="pakki-name" type="text" name="Nafn" autocomplete="name" required>
           </div>
           <div class="form-field on-dark">
             <label for="pakki-age" style="color:var(--white)">Aldur</label>
             <input id="pakki-age" type="number" inputmode="numeric" name="Aldur" min="1" max="120">
           </div>
-          <div class="form-field on-dark">
+          <div class="form-field on-dark" data-only-online>
             <label for="pakki-sport" style="color:var(--white)">Hvaða íþrótt stundar þú?</label>
             <input id="pakki-sport" type="text" name="Íþrótt" autocomplete="off">
           </div>
           <div class="form-field on-dark">
             <label for="pakki-tel" style="color:var(--white)">Sími</label>
-            <input id="pakki-tel" type="tel" inputmode="tel" name="Sími" autocomplete="tel">
+            <input id="pakki-tel" type="tel" inputmode="tel" name="Sími" autocomplete="tel" required>
           </div>
           <div class="form-field on-dark">
             <label for="pakki-email" style="color:var(--white)">Netfang</label>
             <input id="pakki-email" type="email" inputmode="email" name="Netfang" autocomplete="email">
           </div>
-          <div class="form-field on-dark">
+          <div class="form-field on-dark" data-only-online>
             <label for="pakki-kennitala" style="color:var(--white)">Kennitala</label>
             <input id="pakki-kennitala" type="text" inputmode="numeric" name="Kennitala" placeholder="XXXXXX-XXXX" autocomplete="off" required>
           </div>
@@ -319,19 +384,18 @@
           <p class="form-status" data-form-status hidden></p>
         </form>
 
-        <p style="margin:16px 0 0;font:400 13px/1.5 var(--font);color:var(--text-on-dark-faint)">Þetta eyðublað er ekki greiðsla - við höfum samband við þig til að ganga frá skráningu.</p>
+        <p style="margin:16px 0 0;font:400 13px/1.5 var(--font);color:var(--text-on-dark-faint)">Þetta er ekki greiðsla. Við höfum samband við þig til að ganga frá skráningu.</p>
+      </div>
+
+      <div class="text-center">
+        <span class="eyebrow">HAFÐU SAMBAND</span>
+        <h2>Ertu ekki viss hvað hentar þér?</h2>
+        <p class="section-lead">Sendu okkur línu og við hjálpum þér að velja á milli einkaþjálfunar í Sporthúsinu og fjarþjálfunar.</p>
+        <a class="btn btn-available" href="/hafa-samband">Hafa samband</a>
       </div>
     </div>
   </section>
-
-  <section class="section bg-cream text-center" id="skraning">
-    <div class="container" style="max-width:600px">
-      <span class="eyebrow">SKRÁNING</span>
-      <h2>Skráðu þig í fjarþjálfun</h2>
-      <p class="section-lead">Hafðu samband við okkur til að velja rétta pakkann fyrir þig og hefja fjarþjálfun hjá Hauki. Hægt er að segja upp áskrift hvenær sem er og byrja aftur síðar - engin binding fyrir allt tímabilið, enginn uppsagnarfrestur.</p>
-      <a class="btn btn-available" href="/hafa-samband">Hafa samband - Skrá mig</a>
-    </div>
-  </section>
+  </div>
 
   <section class="section bg-cream" id="spurningar">
     <div class="container" style="max-width:760px">
@@ -339,57 +403,66 @@
       <h2>Algengar spurningar</h2>
       <div class="accordion" data-accordion-group data-accordion-single>
         <div class="accordion-item">
-          <h3><button class="accordion-trigger" data-accordion-trigger aria-expanded="false" aria-controls="fj-faq-1">
-            Hvað er fjarþjálfun?
+          <h3><button class="accordion-trigger" data-accordion-trigger aria-expanded="false" aria-controls="ek-faq-1">
+            Hver er munurinn á einkaþjálfun og fjarþjálfun?
             <span class="accordion-sign" data-accordion-sign>+</span>
           </button></h3>
-          <div class="accordion-panel" id="fj-faq-1">
-            <p>Þú færð persónulega æfingaáætlun senda rafrænt, sniðna að þinni íþrótt og markmiðum, ásamt reglulegri eftirfylgni og stuðningi frá þjálfara. Þú æfir hvar og hvenær sem hentar.</p>
+          <div class="accordion-panel" id="ek-faq-1">
+            <p>Í einkaþjálfun æfir þú með Hauki í Sporthúsinu. Í fjarþjálfun færðu persónulega æfingaáætlun senda rafrænt og æfir hvar og hvenær sem hentar þér.</p>
           </div>
         </div>
         <div class="accordion-item">
-          <h3><button class="accordion-trigger" data-accordion-trigger aria-expanded="false" aria-controls="fj-faq-2">
-            Hvaða pakkar eru í boði og hvað kosta þeir?
+          <h3><button class="accordion-trigger" data-accordion-trigger aria-expanded="false" aria-controls="ek-faq-2">
+            Hvað kostar fjarþjálfun?
             <span class="accordion-sign" data-accordion-sign>+</span>
           </button></h3>
-          <div class="accordion-panel" id="fj-faq-2">
-            <p>Æfingapakki 18.990 kr á mánuði, næringarþjálfun 18.990 kr á mánuði, og æfinga- og næringarpakki 28.990 kr á mánuði.</p>
+          <div class="accordion-panel" id="ek-faq-2">
+            <p>Æfingapakki kostar 18.990 kr á mánuði, næringarþjálfun 18.990 kr á mánuði og æfinga- og næringarpakki 28.990 kr á mánuði.</p>
           </div>
         </div>
         <div class="accordion-item">
-          <h3><button class="accordion-trigger" data-accordion-trigger aria-expanded="false" aria-controls="fj-faq-3">
+          <h3><button class="accordion-trigger" data-accordion-trigger aria-expanded="false" aria-controls="ek-faq-3">
+            Hvað kostar einkaþjálfun í Sporthúsinu?
+            <span class="accordion-sign" data-accordion-sign>+</span>
+          </button></h3>
+          <div class="accordion-panel" id="ek-faq-3">
+            <p>Skráðu þig á síðunni og við höfum samband með verð og lausa tíma.</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h3><button class="accordion-trigger" data-accordion-trigger aria-expanded="false" aria-controls="ek-faq-4">
             Fyrir hverja er fjarþjálfun hjá Snerpu?
             <span class="accordion-sign" data-accordion-sign>+</span>
           </button></h3>
-          <div class="accordion-panel" id="fj-faq-3">
+          <div class="accordion-panel" id="ek-faq-4">
             <p>Fyrir íþróttafólk á öllum stigum sem vill bæta árangur í sinni íþrótt, hvort sem það er styrkur, hraði, þol eða almenn líkamleg geta.</p>
           </div>
         </div>
         <div class="accordion-item">
-          <h3><button class="accordion-trigger" data-accordion-trigger aria-expanded="false" aria-controls="fj-faq-4">
+          <h3><button class="accordion-trigger" data-accordion-trigger aria-expanded="false" aria-controls="ek-faq-5">
             Hver þjálfar?
             <span class="accordion-sign" data-accordion-sign>+</span>
           </button></h3>
-          <div class="accordion-panel" id="fj-faq-4">
+          <div class="accordion-panel" id="ek-faq-5">
             <p>Haukur Leifur Eiríksson, íþróttafræðingur með sérhæfingu í styrktar- og þrekþjálfun.</p>
           </div>
         </div>
         <div class="accordion-item">
-          <h3><button class="accordion-trigger" data-accordion-trigger aria-expanded="false" aria-controls="fj-faq-5">
-            Er binding?
+          <h3><button class="accordion-trigger" data-accordion-trigger aria-expanded="false" aria-controls="ek-faq-6">
+            Er binding í fjarþjálfun?
             <span class="accordion-sign" data-accordion-sign>+</span>
           </button></h3>
-          <div class="accordion-panel" id="fj-faq-5">
+          <div class="accordion-panel" id="ek-faq-6">
             <p>Nei. Hægt er að segja upp áskrift hvenær sem er og byrja aftur síðar, enginn uppsagnarfrestur.</p>
           </div>
         </div>
         <div class="accordion-item">
-          <h3><button class="accordion-trigger" data-accordion-trigger aria-expanded="false" aria-controls="fj-faq-6">
+          <h3><button class="accordion-trigger" data-accordion-trigger aria-expanded="false" aria-controls="ek-faq-7">
             Hvernig skrái ég mig?
             <span class="accordion-sign" data-accordion-sign>+</span>
           </button></h3>
-          <div class="accordion-panel" id="fj-faq-6">
-            <p>Veldu pakka á síðunni og fylltu út skráningarformið. Við höfum samband til að ganga frá skráningu.</p>
+          <div class="accordion-panel" id="ek-faq-7">
+            <p>Veldu einkaþjálfun eða fjarþjálfunarpakka á síðunni og fylltu út formið. Við höfum samband til að ganga frá skráningu.</p>
           </div>
         </div>
       </div>
@@ -412,7 +485,7 @@
 </main>
 
 <div class="sticky-cta">
-  <a class="btn btn-available" href="#skraning">Skrá mig í fjarþjálfun</a>
+  <a class="btn btn-available" href="#velja">Skrá mig í þjálfun</a>
 </div>
 
 <footer class="site-footer">
@@ -431,7 +504,7 @@
     <div class="footer-grid">
       <div>
         <img class="wordmark" src="assets/img/wordmark.png" alt="Snerpa Þjálfun" width="140" height="23" loading="lazy">
-        <p class="tagline">Knattspyrnu Akademía, Handbolta Akademía, 60+ æfingar og fjarþjálfun - fyrir alla, á öllum aldri.</p>
+        <p class="tagline">Knattspyrnu Akademía, Handbolta Akademía, 60+ æfingar og einkaþjálfun. Fyrir alla, á öllum aldri.</p>
       </div>
       <div class="footer-col">
         <h2>Þjálfun</h2>
@@ -439,7 +512,7 @@
           <li><a href="/fotbolti">Knattspyrnu Akademía</a></li>
           <li><a href="/handbolti">Handbolta Akademía</a></li>
           <li><a href="/skraning-60-plus">60+ Æfingar</a></li>
-          <li><a href="/fjarthjalfun">Fjarþjálfun</a></li>
+          <li><a href="/einkathjalfun">Einkaþjálfun</a></li>
           <li><a href="/golf-styrkur">Golf Styrkur</a></li>
           <li><a href="/taekni-thjalfun">Tækniþjálfun</a></li>
           <li><a href="/felog">Fyrir félög</a></li>
