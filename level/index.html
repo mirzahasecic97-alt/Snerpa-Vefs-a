@@ -367,7 +367,7 @@
         '</div>' +
         '<div class="lv-hero-foot"><p class="lv-lead">' + T("Hér sérðu hvernig iðkandanum gengur í fótboltanum hjá Snerpu: mætingu, einkunnir frá þjálfara, markmið og leiki.") + '</p>' +
           '<div class="lv-login" id="innskraning">' +
-            (state.buy && state.buy.back ? '<p class="lv-login-link">' + T("Takk fyrir! Skráðu þig inn og þá opnast Level.") + '</p>' : '') + (state.link ? '<p class="lv-login-link">' + (state.link.skyrsla ? T("Skráðu þig inn til að lesa mánaðarskýrsluna.") : T("Skráðu þig inn til að sjá nýjustu æfinguna.")) + '</p>' : '') + L.loginBox(G_ICON) +
+            (state.buy && Date.now() - state.buy.back < 6e5 ? '<p class="lv-login-link">' + T("Takk fyrir! Skráðu þig inn og þá opnast Level.") + '</p>' : '') + (state.link ? '<p class="lv-login-link">' + (state.link.skyrsla ? T("Skráðu þig inn til að lesa mánaðarskýrsluna.") : T("Skráðu þig inn til að sjá nýjustu æfinguna.")) + '</p>' : '') + L.loginBox(G_ICON) +
             '<p class="lv-login-note">' + T("Fyrir foreldra fótboltaiðkenda í Snerpu. Notaðu netfangið sem þú gafst upp við skráningu.") + '</p></div></div>' +
       '</section>' +
 
@@ -720,7 +720,7 @@
     ].filter(Boolean);
     var notes = [lv.used ? T("Prufumánuðurinn hefur þegar verið notaður.") : T("Fyrsti mánuðurinn er frír."), !o.siblingShop ? "" : sib ? T("50% systkinaafsláttur er kominn á.") : T("Annað barn er á 50% afslætti.")].filter(Boolean);
     // Nýkominn úr kaupunum og áskriftin ekki komin: bíða í stað þess að bjóða kaup aftur
-    var wait = !sub && !state.visit && state.buy && state.buy.back && (!state.buy.barn || state.buy.barn === p.id) ? state.buy : null;
+    var wait = !sub && !state.visit && state.buy && Date.now() - state.buy.back < 6e5 && (!state.buy.barn || state.buy.barn === p.id) ? state.buy : null; // í tíu mínútur, svo er boðið að kaupa eins og venjulega
     var ended = lv.until && !lv.on ? '<p class="of-ended">' + esc(T("Level rann út {dagur}.", { dagur: fullDate(lv.until) })) + '</p>' : '';
     app.innerHTML = '<section class="solo of"><div class="solo-in of-in inn">' +
       '<div class="of-top">' + logo() + langSwitch() + '</div>' +
@@ -730,7 +730,8 @@
       '<p class="of-lead">' + esc(T("Level er valfrjáls viðbót við æfingarnar. {nafn} er ekki með Level eins og er.", { nafn: name })) + '</p>' + ended +
       '<ul class="of-list">' + OFFER_PERKS.map(function (x) { return '<li>' + ic("check", 22, 2.8) + '<div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div></li>'; }).join("") + '</ul>') +
       (wait ? '<div class="of-price" role="status">' + (wait.slow
-        ? '<p class="of-small">' + esc(T("Áskriftin er ekki komin til okkar ennþá. Notaðir þú annað netfang í kaupunum en {netfang}? Skrifaðu okkur þá á {snerpa} og við opnum Level.", { netfang: state.user.email, snerpa: "info@snerpacoaching.is" })) + '</p><button type="button" class="b1 of-cta" data-lvagain>' + T("Athuga aftur") + '</button>'
+        ? '<p class="of-small">' + esc(T("Áskriftin er ekki komin til okkar ennþá. Notaðir þú annað netfang í kaupunum en {netfang}? Skrifaðu okkur þá á {snerpa} og við opnum Level.", { netfang: state.user.email, snerpa: "info@snerpacoaching.is" })) + '</p><button type="button" class="b1 of-cta" data-lvagain>' + T("Athuga aftur") + '</button>' +
+          '<p class="of-small">' + esc(T("Kláraðir þú ekki kaupin eða hættir við?")) + '</p><a class="b2 of-cta" data-kaupa href="' + esc(shop) + '">' + T("Kaupa Level") + '</a>'
         : '<p class="of-small">' + esc(T("Við erum að opna Level fyrir {nafn}. Það tekur nokkrar sekúndur.", { nafn: name })) + '</p>') + '</div>'
       : '<div class="of-price">' + (sub ? '' : (terms.length ? '<p class="of-p">' + terms.join('<br>') + '</p>' : '') + '<p class="of-terms">' + notes.map(esc).join(' ') + '</p>') +
         (sub ? '<p class="of-small">' + esc(T("Veldu barnið sem áskriftin er fyrir og opnaðu Level.")) + '</p><button type="button" class="b1 of-cta" data-claim="' + esc(sub) + '">' + esc(T("Opna Level fyrir {nafn}", { nafn: name })) + '</button>'
@@ -814,7 +815,7 @@
       var id = boughtFor();
       if (id && state.players.some(function (x) { return x.id === id; })) state.childId = id;
       if (L.levelOf(child()).on || r[1].open.length !== had) { state.shown = null; loadChild(); return; }
-      if (!more && gap && state.buy && state.buy.back) { state.buy.slow = true; loadChild(); return; }
+      if (!more && gap && state.buy && state.buy.back) { state.buy.slow = true; buyMark({ barn: state.buy.barn, t: state.buy.t, back: state.buy.back, slow: true }); loadChild(); return; }
       again();
     }).catch(function () { state.lvBusy = false; again(); });
   }
@@ -2071,7 +2072,7 @@
     if (d.signout !== undefined && !state.d) { api.signOut().then(function () { location.href = "/level"; }); return; }
     if (d.child && !state.d && d.child !== state.childId) { state.childId = d.child; loadChild(); return; }
     if (d.ofconsent !== undefined || d.ofwall || d.ofvid) { offerConsentAct(d); return; }
-    if (d.lvagain !== undefined) { state.buy.slow = state.buy.on = false; loadChild(); return; }
+    if (d.lvagain !== undefined) { if (state.buy) state.buy.slow = state.buy.on = false; loadChild(); return; }
     if (d.claim) {
       var cb = e.target.closest("[data-claim]"); cb.disabled = true;
       api.claimLevel(d.claim, state.childId).then(function () { checkLevel(0); })

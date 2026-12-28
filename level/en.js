@@ -1656,5 +1656,6 @@ window.LEVEL_EN = {
  "Við erum að opna Level fyrir {nafn}. Það tekur nokkrar sekúndur.": "We are opening Level for {nafn}. It takes a few seconds.",
  "Notaðu sama netfang og hér: {netfang}. Eftir kaupin ferðu beint til baka og Level opnast.": "Use the same email as here: {netfang}. After buying you come straight back and Level opens.",
  "Áskriftin er komin": "Your subscription is here",
- "Veldu barnið sem áskriftin er fyrir og opnaðu Level.": "Choose the child the subscription is for and open Level."
+ "Veldu barnið sem áskriftin er fyrir og opnaðu Level.": "Choose the child the subscription is for and open Level.",
+ "Kláraðir þú ekki kaupin eða hættir við?": "Did you not finish buying, or did you cancel?"
 };
