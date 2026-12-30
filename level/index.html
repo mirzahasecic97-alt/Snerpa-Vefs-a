@@ -710,8 +710,8 @@
       return '<button type="button" class="' + cls + '" data-child="' + esc(k.id) + '" aria-pressed="' + (k.id === state.childId) + '">' + esc(k.name) + '</button>';
     }).join("") + '</div>' : '';
   }
-  /* Fyrstu kaup: ekkert barn á netfanginu hefur verið með Level. Þá sjást engin nöfn fyrr en áskriftin er komin:
-     eitt barn opnast sjálfkrafa, en séu þau fleiri velur foreldri barnið. Annars sjást nöfnin, svo foreldri geti skipt á milli barna, keypt fyrir annað barn og dregið leyfi til baka. */
+  /* Fyrstu kaup: ekkert barn á netfanginu hefur verið með Level. Snerpa er þegar búin að skrá barnið,
+     svo nafnið sést strax og foreldri þarf bara að fylla út prófílinn þegar Level er opið. */
   function firstBuy() {
     return !state.visit && !(state.lvSub && state.lvSub.kids.length) && !state.players.some(function (k) { return k.level_until || k.level_trial_used; });
   }
@@ -732,9 +732,9 @@
     var ended = lv.until && !lv.on ? '<p class="of-ended">' + esc(T("Level rann út {dagur}.", { dagur: fullDate(lv.until) })) + '</p>' : '';
     app.innerHTML = '<section class="solo of"><div class="solo-in of-in inn">' +
       '<div class="of-top">' + logo() + langSwitch() + '</div>' +
-      (fresh ? '' : kidButtons("b2 barn") + '<p class="of-k">' + esc(name) + '</p>') +
+      kidButtons("b2 barn") + '<p class="of-k">' + esc(name) + '</p>' +
       '<h1 class="dsp h1 of-h1">' + (wait ? T("Takk fyrir!") : sub ? T("Áskriftin er komin") : T("Fylgstu með framförunum")) + '</h1>' + (wait || sub ? '' :
-      '<p class="of-lead">' + esc(fresh ? T("Level er valfrjáls viðbót við æfingarnar.") : T("Level er valfrjáls viðbót við æfingarnar. {nafn} er ekki með Level eins og er.", { nafn: name })) + '</p>' + ended +
+      '<p class="of-lead">' + esc(fresh ? T("{nafn} er þegar á skrá hjá okkur. Þegar Level er opið þarf bara að fylla út prófílinn. Level er valfrjáls viðbót við æfingarnar.", { nafn: name }) : T("Level er valfrjáls viðbót við æfingarnar. {nafn} er ekki með Level eins og er.", { nafn: name })) + '</p>' + ended +
       '<ul class="of-list">' + OFFER_PERKS.map(function (x) { return '<li>' + ic("check", 22, 2.8) + '<div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div></li>'; }).join("") + '</ul>') +
       (wait ? '<div class="of-price" role="status">' + (wait.slow
         ? '<p class="of-small">' + esc(T("Áskriftin er ekki komin til okkar ennþá. Notaðir þú annað netfang í kaupunum en {netfang}? Skrifaðu okkur þá á {snerpa} og við opnum Level.", { netfang: state.user.email, snerpa: "info@snerpacoaching.is" })) + '</p><button type="button" class="b1 of-cta" data-lvagain>' + T("Athuga aftur") + '</button>' +
@@ -2073,7 +2073,7 @@
   }
 
   app.addEventListener("click", function (e) {
-    if (e.target.closest("[data-kaupa]")) { state.buy = buyMark({ barn: firstBuy() && state.players.length > 1 ? "" : state.childId, t: Date.now() }); return; }
+    if (e.target.closest("[data-kaupa]")) { state.buy = buyMark({ barn: state.childId, t: Date.now() }); return; }
     var b = e.target.closest("button"); if (!b || b.disabled || !app.contains(b) || b.closest("#feed-root")) return;
     var d = b.dataset;
     // Barn og útskráning virka líka á Level tilboðinu (þá er state.d tómt)

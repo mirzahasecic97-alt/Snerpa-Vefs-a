@@ -1652,7 +1652,7 @@ window.LEVEL_EN = {
  "Takk fyrir!": "Thank you!",
  "Áskriftin er ekki komin til okkar ennþá. Notaðir þú annað netfang í kaupunum en {netfang}? Skrifaðu okkur þá á {snerpa} og við opnum Level.": "Your subscription hasn't reached us yet. Did you use a different email than {netfang} when buying? Then write to us at {snerpa} and we will open Level.",
  "Athuga aftur": "Check again",
- "Level er valfrjáls viðbót við æfingarnar.": "Level is an optional extra alongside training.",
+ "{nafn} er þegar á skrá hjá okkur. Þegar Level er opið þarf bara að fylla út prófílinn. Level er valfrjáls viðbót við æfingarnar.": "{nafn} is already registered with us. Once Level is open, you just fill in the profile. Level is an optional extra alongside training.",
  "Við erum að opna Level. Það tekur nokkrar sekúndur.": "We are opening Level. It takes a few seconds.",
  "Mætingin er áfram skráð á hverri æfingu, með eða án Level.": "Attendance is still recorded at every training, with or without Level.",
  "Ýttu á {b}punktana þrjá{bb} við slóðina í Safari. Sjást þeir ekki? Ýttu þá á {b}strikin þrjú{bb}. Veldu svo {b}Share{bb}. Stundum sést Share strax.": "Tap the {b}three dots{bb} next to the address in Safari. No dots? Tap the {b}three lines{bb}. Then choose {b}Share{bb}. Sometimes Share is already showing.",
