@@ -9,7 +9,7 @@
   function T(is, vars) { return esc(L.t(is, vars)); } // þýddur texti fyrir html, sjá L.t í level.js
   var W = 63, H = 88, PW = 210, PH = 297, BLEED = 3;
   var MARK_FROM = 3.5, MARK_LEN = 4; // skurðmerki: byrja 3,5 mm frá brún spjalds, 4 mm löng, svo þau lendi aldrei á blæðingunni
-  var SMARK = "/assets/img/level/snerpa-s.png", WORD = "/assets/img/lvl-wordmark-yellow.png";
+  var SMARK = "/assets/img/level/snerpa-s.png", WORD = "/assets/img/level/snerpa-level.png";
   var O = null; // opin forskoðun: { cards, back, bleed, single, from }
 
   /* ---------- Uppröðun á A4 ----------

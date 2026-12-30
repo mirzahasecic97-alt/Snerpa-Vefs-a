@@ -7,9 +7,8 @@
 <meta name="description" content="Snerpa Level: foreldrar fylgjast með mætingu, færni og markmiðum barnsins hjá Snerpu.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0a0b0c">
-<link rel="icon" type="image/svg+xml" href="/assets/img/level/level-merki-silfur.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
-<link rel="apple-touch-icon" href="/assets/img/level/level-app-takn.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/img/level/sl-64.png">
+<link rel="apple-touch-icon" href="/assets/img/level/sl-app.png">
 <link rel="manifest" href="/level/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -81,6 +80,7 @@
     assist: "M4 17c4-8 9-9 15-9M14 4l5 4-5 4",
     send: "M4 12L20 4l-5 16-4-6z",
     grid: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",
+    nidur: "M12 4v11 M7 10.5l5 5 5-5 M5 20h14",
     print: "M7 9V4h10v5 M7 17H4v-7h16v7h-3 M7 14h10v6H7z",
     image: "M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15.5 9.5a1 1 0 1 0 .01 0z",
     chevL: "M15 5l-7 7 7 7",
@@ -100,7 +100,7 @@
   }
   // Merkið í horninu: aðeins gula Level merkið (silfurplatan var tekin burt)
   function logo() {
-    return '<span class="lv-brand lk"><img class="lk-s" src="/assets/img/wordmark.png" alt="Snerpa Level" width="560" height="91"><img class="lk-l" src="/assets/img/lvl-wordmark-yellow.png" alt="" width="705" height="241"></span>';
+    return '<span class="lv-brand lk"><img class="lk-s" src="/assets/img/level/snerpa-level.png" alt="Snerpa Level" width="1200" height="117"></span>';
   }
   var SNERPA_S = "/assets/img/level/snerpa-s.png";
 
@@ -348,8 +348,7 @@
   function landingHtml() {
     return '<div class="lvf">' +
       '<header class="lv-head"><div class="lv-head-in">' +
-        '<a class="lv-head-snerpa" href="' + site("/") + '" aria-label="' + T("Snerpa Þjálfun, forsíða") + '"><img src="/assets/img/wordmark.png" alt="" width="120" height="20"></a>' +
-        '<a href="#efst" class="lv-logo"><img class="lv-head-lvl" src="/assets/img/lvl-wordmark-yellow.png" alt="Snerpa Level" width="705" height="241"></a>' +
+        '<a class="lv-head-snerpa" href="' + site("/") + '" aria-label="' + T("Snerpa Level, til baka á forsíðu Snerpu") + '"><img src="/assets/img/level/snerpa-level.png" alt="" width="1200" height="117"></a>' +
         '<nav class="lv-nav" aria-label="Level"><ul><li><a href="#spjaldid">' + T("Spjaldið") + '</a></li><li><a href="#virkar">' + T("Svona virkar það") + '</a></li><li><a href="#oryggi">' + T("Öryggi") + '</a></li></ul></nav>' +
         langSwitch() +
         '<button type="button" class="lv-pause lv-dk" data-pause aria-label="' + T("Stöðva myndband") + '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path data-icon d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>' +
@@ -1421,10 +1420,17 @@
     var list = state.d.reports;
     return list.filter(function (x) { return x.id === state.report; })[0] || list[0] || null;
   }
+  // Það sem fer í PDF skjalið umfram skýrsluna sjálfa: mynd barnsins og einkunn þjálfara eftir mánuðum
+  // Slóðin á myndina rennur út eftir tíu mínútur, svo ný er sótt þegar skjalið er búið til
+  function reportExtra() {
+    var path = state.d.profile.photo_path;
+    return { hist: state.d.hist.map(function (h) { return { month: h.month, coach: h.coach }; }), photo: path || "", photoUrl: function () { return api.photoUrl(path); } };
+  }
   function viewReports() {
     var list = state.d.reports, now = reportNow();
+    if (now) L.Report.prepare(now, reportExtra());
     var head = '<div class="pg-head rp-head"><h1 class="dsp h1">' + T("Mánaðarskýrslur") + '</h1>' +
-      (now ? '<div class="pg-acts"><button type="button" class="b2" data-reportprint>' + ic("print") + T("Prenta skýrslu") + '</button></div>' : '') + '</div>';
+      (now ? '<div class="pg-acts"><button type="button" class="b1" data-reportpdf="' + esc(now.id) + '">' + ic("nidur") + '<span data-lab>' + T("Sækja PDF") + '</span></button><button type="button" class="b2" data-reportprint>' + ic("print") + T("Prenta skýrslu") + '</button></div>' : '') + '</div>';
     if (!now) return head + '<p class="p note-p">' + T("Engin skýrsla ennþá. Þjálfari tekur mánuðinn saman eftir hver mánaðamót og þá birtist skýrslan hér.") + '</p>';
     return head + '<div class="rp-grid"><ul class="rp-list" aria-label="' + T("Veldu mánuð") + '">' + list.map(function (x) {
       return '<li><button type="button" class="b2" data-report="' + esc(x.id) + '"' + (x === now ? ' aria-current="page"' : '') + '>' + esc(L.Report.monthYear(x.month)) + '</button></li>';
@@ -2098,6 +2104,7 @@
       if (state.tab !== "skyrslur") go("skyrslur"); else { rerender(); refocus('[data-report="' + CSS.escape(d.report) + '"]'); }
       return;
     }
+    if (d.reportpdf !== undefined) { var rp = state.d.reports.filter(function (x) { return x.id === d.reportpdf; })[0]; if (rp) L.Report.save(rp, reportExtra(), b); return; }
     if (d.reportprint !== undefined) { var rn = reportNow(); if (rn) L.Report.print(rn); return; }
     if (d.stats !== undefined) {
       state.statsOpen = !state.statsOpen;

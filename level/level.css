@@ -1008,8 +1008,6 @@ body.landing :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
               linear-gradient(180deg, rgba(10,11,12,.7) 0%, rgba(10,11,12,0) 22%); }
 .lv-hero-top { position: relative; flex: 1; display: flex; flex-direction: column; }
 .lv-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.lv-logo { display: flex; align-items: center; gap: 20px; text-decoration: none; }
-.lv-logo-svg { display: block; height: 60px; width: auto; overflow: visible; }
 .lv-nav { display: flex; align-items: center; gap: 36px; font-size: 16px; font-weight: 700; }
 .lv-nav a { color: #ffffff; text-decoration: none; padding: 12px 0; }
 .lv-pause { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #ffffff; cursor: pointer; }
@@ -1030,8 +1028,6 @@ body.landing :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
                                linear-gradient(180deg, rgba(10,11,12,.85) 0%, rgba(10,11,12,0) 24%); }
   .lv-hero-top { flex: none; min-height: 624px; }
   .lv-head { gap: 0; }
-  .lv-logo { gap: 13px; }
-  .lv-logo-svg { height: 46px; }
   .lv-nav { gap: 10px; }
   .lv-nav-login { display: inline-flex; align-items: center; min-height: 44px; padding: 0; color: #ffffff; font-size: 16px; font-weight: 800; text-decoration: none; }
   .lv-hero-title { padding-top: 0; }
@@ -1295,17 +1291,13 @@ body.landing :focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
 .lv-metall { animation: lv-inn .8s .1s cubic-bezier(.2,.8,.2,1) both, lv-glampi 7s 1.2s ease-in-out infinite; }
 @keyframes lv-saman1 { from { transform: translate(16px, -14px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes lv-saman2 { from { transform: translate(-16px, 14px); opacity: 0; } to { transform: none; opacity: 1; } }
-.lv-logo .lv-logo-a { animation: lv-saman1 .7s .3s cubic-bezier(.2,.8,.2,1) both; }
-.lv-logo .lv-logo-b { animation: lv-saman2 .7s .3s cubic-bezier(.2,.8,.2,1) both; }
-.lv-logo:hover .lv-logo-a { animation: none; transform: translate(3px, -3px); transition: transform .2s; }
-.lv-logo:hover .lv-logo-b { animation: none; transform: translate(-3px, 3px); transition: transform .2s; }
 .lv-card-wrap:nth-child(1) .lv-tilt { animation: lv-svif 3.4s ease-in-out infinite alternate; }
 .lv-card-wrap:nth-child(2) .lv-tilt { animation: lv-svif 3.9s .6s ease-in-out infinite alternate; }
 .lv-card-wrap:nth-child(3) .lv-tilt { animation: lv-svif 3.6s 1.1s ease-in-out infinite alternate; }
 .lv-puls { animation: lv-puls 1.8s ease-out infinite; animation-play-state: paused; }
 .lv-synt .lv-puls { animation-play-state: running; }
 @media (prefers-reduced-motion: reduce) {
-  .lv-lina, .lv-metall, .lv-tilt, .lv-logo .lv-logo-a, .lv-logo .lv-logo-b, .lv-puls { animation: none !important; }
+  .lv-lina, .lv-metall, .lv-tilt, .lv-puls { animation: none !important; }
 }
 
 /* ==========================================================================
@@ -1797,7 +1789,6 @@ body.landing #demo:not([hidden]) + #app .lv-hero { padding-top: calc(52px + env(
 }
 /* Sími á hlið: forsíðan fyllir einn skjá í stað 900 px */
 @media (min-width: 800px) and (max-height: 600px) { .lv-hero { min-height: 100svh; } }
-.lv-logo { min-width: 44px; min-height: 44px; }
 
 /* Sími á hlið og spjaldtölvur með tölvuútliti: hliðarvalmyndin og efnið víkja fyrir hakinu */
 @media (min-width: 1000px), (min-width: 800px) and (max-height: 500px) {
@@ -1877,13 +1868,9 @@ body.lb-open .bnav, body.lb-open .c-tabbar { visibility: hidden; }
 .lv-head-in { display: flex; align-items: center; gap: 14px; height: 64px;
   padding: 0 max(64px, env(safe-area-inset-right, 0px)) 0 max(64px, env(safe-area-inset-left, 0px)); }
 .lv-head-snerpa { display: flex; align-items: center; min-height: 44px; }
-/* Snerpa og Lvl lesast sem eitt merki. --mh er hæð Snerpu merkisins. Lvl er stillt eftir því:
-   hástafirnir jafn háir og stafirnir standa á sömu línu (p í Snerpa nær niður fyrir línuna) */
+/* Merkið er ein mynd: Snerpa Level. --mh stýrir hæðinni */
 .lv-head-in { --mh: 24px; }
-.lv-head-snerpa img { display: block; height: var(--mh); width: auto; }
-.lv-head-lvl { display: block; height: calc(var(--mh) * .66); width: auto; transform: translateY(calc(var(--mh) * -.02)); } /* sömu hlutföll og .lk */
-.lv-head .lv-logo { margin-left: -3px; }
-.lv-head .lv-logo { display: flex; align-items: center; gap: 0; min-height: 44px; }
+.lv-head-snerpa img { display: block; height: calc(var(--mh) * .85); width: auto; }
 .lv-head .lv-nav { margin-left: auto; display: flex; gap: 0; font-size: 15px; }
 .lv-head .lv-nav ul { display: flex; align-items: center; gap: 4px; margin: 0; padding: 6px; list-style: none;
   background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 999px; }
@@ -1900,14 +1887,13 @@ body.lb-open .bnav, body.lb-open .c-tabbar { visibility: hidden; }
 .lv-hero { padding-top: 40px; }
 body.landing #demo:not([hidden]) + #app .lv-hero { padding-top: 40px; }
 body.landing .demo-bar { position: relative; top: 0; }
-@media (max-width: 899px) {
+@media (max-width: 939.98px) {
   .lv-head .lv-nav { display: none; }
   .lv-head .lv-pause { margin-left: auto; }
 }
 @media (max-width: 699.98px) {
   .lv-head-in { gap: 10px; padding: 0 max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px)); }
   .lv-head-in { --mh: 18px; }
-  .lv-head .lv-logo { margin-left: -2px; }
   .lv-head .lv-pause { flex: none; width: 44px; height: 44px; margin-left: auto; }
   .lvf .lv-head-cta { min-height: 44px; padding: 0 14px; font-size: 14px; }
   .lv-hero, body.landing #demo:not([hidden]) + #app .lv-hero { padding-top: 24px; }
@@ -1923,7 +1909,6 @@ body.landing .demo-bar { position: relative; top: 0; }
 @media (max-width: 400px) {
   .lv-head-in { gap: 8px; }
   .lv-head-in { --mh: 16px; }
-  .lv-head .lv-logo { margin-left: 0; }
   .lvf .lv-head-cta { padding: 0 12px; }
 }
 @media (max-width: 360px) {
@@ -2033,13 +2018,15 @@ body :is(.veggur, .c-feed) .wins .win h3 { margin: 6px 0 0; font-family: var(--d
 .mr { box-sizing: border-box; width: 100%; max-width: 860px; padding: 40px 44px 32px; background: #ffffff; color: #0a0b0c; font: 500 17px/1.5 "Manrope", sans-serif; }
 .mr h2, .mr h3, .mr h4, .mr p, .mr ul { margin: 0; padding: 0; color: inherit; }
 .mr ul { list-style: none; }
-.mr-h { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 24px; padding-bottom: 18px; border-bottom: 3px solid #0a0b0c; }
+.mr-h { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 24px; margin: -40px -44px 0; padding: 34px 44px 30px; background: linear-gradient(135deg, #2b3036, #14171a 55%, #0a0b0c); color: #ffffff; }
 .mr-h > div { min-width: 0; }
 .mr-h h2 { font: italic 900 42px/1 "Archivo", sans-serif; font-stretch: 125%; letter-spacing: -.03em; text-transform: uppercase; overflow-wrap: anywhere; }
-.mr-h h2 + p { margin-top: 8px; color: #54595f; }
-.mr .mr-k { margin-bottom: 8px; font-size: 15px; font-weight: 800; }
-.mr-m { flex: none; text-align: right; color: #54595f; }
-.mr-m b { display: block; font-size: 21px; font-weight: 800; line-height: 1.25; color: #0a0b0c; }
+.mr-h h2 + p { margin-top: 8px; color: #b9c0c7; }
+.mr .mr-k { display: block; width: auto; height: 18px; margin-bottom: 28px; }
+.mr-m { flex: none; text-align: right; color: #b9c0c7; }
+.mr-m b { display: block; font-size: 21px; font-weight: 800; line-height: 1.25; color: #ffff00; }
+.mr-r p + p { margin-top: 6px; }
+.mr-r p:first-child { font-size: 19px; font-weight: 600; }
 .mr-n { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 18px 16px; padding: 22px 0 !important; border-bottom: 1px solid #c5ccd2; }
 .mr-n b { display: block; font-size: 30px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
 .mr-n span { font-size: 15px; color: #54595f; }
@@ -2068,7 +2055,7 @@ body :is(.veggur, .c-feed) .wins .win h3 { margin: 6px 0 0; font-family: var(--d
 .mr-f { padding-top: 16px; font-size: 14px; color: #54595f; }
 @media (max-width: 699.98px) {
   .mr { padding: 24px 18px 22px; font-size: 16px; }
-  .mr-h { flex-direction: column; align-items: flex-start; }
+  .mr-h { flex-direction: column; align-items: flex-start; margin: -24px -18px 0; padding: 24px 18px 22px; }
   .mr-h h2 { font-size: 34px; }
   .mr-m { text-align: left; }
   .mr-n { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2123,11 +2110,13 @@ body.mr-open { overflow: hidden; }
   body.printing-report > *:not(.mr-print) { display: none !important; }
   .mr-print { display: block; }
   .mr-print .mr { max-width: none; padding: 0; font-size: 10.5pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .mr-print .mr-h { flex-direction: row; align-items: flex-end; padding-bottom: 8pt; border-bottom-width: 2pt; }
+  .mr-print .mr-h { flex-direction: row; align-items: flex-end; margin: 0; padding: 0 0 8pt; border-bottom: 2pt solid #0a0b0c; background: none; color: #0a0b0c; }
+  .mr-print .mr-h h2 + p, .mr-print .mr-m { color: #54595f; }
   .mr-print .mr-h h2 { font-size: 24pt; }
-  .mr-print .mr-k { margin-bottom: 5pt; font-size: 9.5pt; }
+  .mr-print .mr-k { height: 11pt; margin-bottom: 8pt; filter: brightness(0); }
   .mr-print .mr-m { text-align: right; }
-  .mr-print .mr-m b { font-size: 13pt; }
+  .mr-print .mr-m b { font-size: 13pt; color: #0a0b0c; }
+  .mr-print .mr-r p:first-child { font-size: 12pt; }
   .mr-print .mr-n { grid-template-columns: repeat(auto-fit, minmax(24mm, 1fr)); gap: 8pt; padding: 10pt 0 !important; }
   .mr-print .mr-n b { font-size: 16pt; }
   .mr-print .mr-n span, .mr-print .mr-s h4, .mr-print .mr-by, .mr-print .mr-l li > span { font-size: 9pt; line-height: 1.5; }
@@ -2422,7 +2411,7 @@ html.fn-on, html.fn-on body { overflow: hidden; }
 .lv-lang button:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
 .lv-head .lv-lang { margin-left: 14px; }
 .lv-head .lv-pause { margin-left: 0; }
-@media (max-width: 899px) { .lv-head .lv-lang { margin-left: auto; } }
+@media (max-width: 939.98px) { .lv-head .lv-lang { margin-left: auto; } }
 /* Sími: stöðvunarhnappurinn er á myndbandinu, svo rofinn komist fyrir við hliðina á Skrá inn */
 .lv-hero-pause { position: absolute; top: 14px; right: max(20px, env(safe-area-inset-right, 0px)); z-index: 3; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: rgba(13,13,13,.5); }
 .lv-hero-pause:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
@@ -2505,14 +2494,21 @@ html.fn-on, html.fn-on body { overflow: hidden; }
 /* Tafla fyrir skjálesara: töflur virða ekki 1px breidd nema svona, annars breikkaði hún síðuna á minnstu símum */
 table.sr { table-layout: fixed; white-space: normal; }
 
-/* Merkið í appinu: Snerpa og lítið Lvl við hliðina. --lk er hæð Snerpu, Lvl stendur á sömu grunnlínu (p nær niður fyrir hana). */
-.lk { --lk: 20px; display: inline-flex; align-items: flex-end; gap: calc(var(--lk) * .4); flex: none; height: auto; }
+/* Merkið í appinu, ein mynd: Snerpa Level. --lk stýrir hæðinni */
+.lk { --lk: 20px; display: inline-flex; align-items: center; flex: none; height: auto; }
 .lk img { display: block; width: auto; flex: none; }
-.lk .lk-s { height: var(--lk); }
-.lk .lk-l { height: calc(var(--lk) * .66); margin-bottom: calc(var(--lk) * .19); }
+.lk .lk-s { height: calc(var(--lk) * .84); }
 .solo-in .lk, .of-top .lk { --lk: 24px; }
 @media (max-width: 699.98px) { .of-top .lk { --lk: 20px; } .fn-top .lk { --lk: 16px; } }
 @media (max-width: 430px) { .fn-top .lk { --lk: 14px; } .ph-top .lk { --lk: 18px; } }
+/* Minnstu símarnir: merkið víkur fyrir hnöppunum, og í uppsetningunni fer framvindan í sína eigin línu */
+@media (max-width: 400px) {
+  .fn-top:has(.lv-lang) { flex-wrap: wrap; gap: 4px 10px; }
+  .fn-top:has(.lv-lang) .lk { --lk: 11.5px; }
+  .fn-top:has(.lv-lang) .fn-prog { order: 9; flex: 1 0 100%; }
+  .fn-top:has(.lv-lang) .fn-later { margin-left: auto; padding: 0; font-size: 14px; }
+}
+@media (max-width: 339.98px) { .ph-top .lk { --lk: 16px; } .solo-in .lk { --lk: 20px; } }
 @media print { .lk img { filter: grayscale(1) brightness(0); } }
 
 /* ---------- Level á heimaskjáinn (install.js) ---------- */

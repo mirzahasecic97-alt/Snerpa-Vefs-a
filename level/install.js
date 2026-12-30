@@ -22,7 +22,7 @@
     down: "M12 4v11M7 11l5 5 5-5M5 20h14", check: "M4 12l6 6L20 6", cross: "M6 6l12 12M18 6L6 18", web: "M12 3a9 9 0 1 0 .01 0zM3 12h18M12 3c-5 6-5 12 0 18c5-6 5-12 0-18"
   };
   function ic(n) { return '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="' + IC[n] + '" fill="none" stroke="currentColor" stroke-width="' + (n === "dots" ? 4 : 2.2) + '" stroke-linecap="square"/></svg>'; }
-  var APP = '<img src="/assets/img/level/level-app-takn.png" alt="" width="44" height="44">';
+  var APP = '<img src="/assets/img/level/sl-app.png" alt="" width="44" height="44">';
 
   // [mynd, texti]
   var STEPS = {
@@ -62,7 +62,7 @@
     if (box) return;
     store("1"); shown = true;
     box = document.createElement("dialog"); box.className = "app-gl"; box.setAttribute("aria-labelledby", "ap-h");
-    box.innerHTML = '<div class="ap-in"><div class="ap-top"><img src="/assets/img/level/level-app-takn.png" alt="" width="60" height="60"><h2 class="dsp" id="ap-h" tabindex="-1" autofocus>' + T("Hafðu Level sem app") + '</h2>' +
+    box.innerHTML = '<div class="ap-in"><div class="ap-top"><img src="/assets/img/level/sl-app.png" alt="" width="60" height="60"><h2 class="dsp" id="ap-h" tabindex="-1" autofocus>' + T("Hafðu Level sem app") + '</h2>' +
       '<button type="button" class="ap-x" data-ap="loka" aria-label="' + T("Loka") + '">' + ic("cross") + '</button></div>' +
       '<p class="ap-lead">' + T("Level fer á heimaskjáinn eins og önnur öpp. Það þarf ekki App Store.") + (setup ? ' ' + T("Prófíllinn geymist, svo þú getur klárað hann í appinu.") : '') + '</p>' +
       (device ? '' : '<p class="ap-warn">' + H("Opnaðu {b}snerpathjalfun.is/level{bb} í símanum eða spjaldtölvunni og fylgdu skrefunum þar.") + '</p>') +

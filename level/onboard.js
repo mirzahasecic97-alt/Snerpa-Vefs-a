@@ -240,7 +240,7 @@
     function render(focus) {
       if (!alive) return;
       root.innerHTML = '<div class="fn" data-skref="' + key() + '">' +
-        '<header class="fn-top"><span class="lk"><img class="lk-s" src="/assets/img/wordmark.png" alt="Snerpa Level" width="560" height="91"><img class="lk-l" src="/assets/img/lvl-wordmark-yellow.png" alt="" width="705" height="241"></span>' +
+        '<header class="fn-top"><span class="lk"><img class="lk-s" src="/assets/img/level/snerpa-level.png" alt="Snerpa Level" width="1200" height="117"></span>' +
           '<div class="fn-prog" role="progressbar" aria-valuemin="1" aria-valuemax="' + N + '" aria-valuenow="' + st.step + '" aria-valuetext="' + T("Skref {n} af {alls}", { n: st.step, alls: N }) + '">' +
             L.SETUP_STEPS.map(function (x, i) { return '<i' + (i < st.step ? ' class="on"' : '') + '></i>'; }).join("") + '</div>' +
           (key() === "byrja" && ctx.lang ? ctx.lang : '') + // tungumálið er valið í fyrsta skrefi, á meðan ekkert er skrifað
@@ -408,7 +408,7 @@
      ========================================================================== */
   function unlinked(root, ctx) {
     var mail = '<a href="mailto:info@snerpacoaching.is">info@snerpacoaching.is</a>', me = '<b>' + esc(ctx.email) + '</b>';
-    root.innerHTML = '<section class="solo bd"><div class="solo-in inn"><span class="lv-brand lk"><img class="lk-s" src="/assets/img/wordmark.png" alt="Snerpa Level" width="560" height="91"><img class="lk-l" src="/assets/img/lvl-wordmark-yellow.png" alt="" width="705" height="241"></span>' +
+    root.innerHTML = '<section class="solo bd"><div class="solo-in inn"><span class="lv-brand lk"><img class="lk-s" src="/assets/img/level/snerpa-level.png" alt="Snerpa Level" width="1200" height="117"></span>' +
       (ctx.staff
         ? '<h1 class="dsp h1">' + T("Ekkert barn tengt") + '</h1><p>' + H("Netfangið {netfang} er skráð sem þjálfari og er ekki tengt við barn.", { netfang: me }) + '</p>'
         : '<h1 class="dsp h1">' + T("Netfangið er ekki skráð") + '</h1>' +
