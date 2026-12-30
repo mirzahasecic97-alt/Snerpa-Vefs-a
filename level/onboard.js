@@ -412,8 +412,8 @@
       (ctx.staff
         ? '<h1 class="dsp h1">' + T("Ekkert barn tengt") + '</h1><p>' + H("Netfangið {netfang} er skráð sem þjálfari og er ekki tengt við barn.", { netfang: me }) + '</p>'
         : '<h1 class="dsp h1">' + T("Netfangið er ekki skráð") + '</h1>' +
-          '<p>' + H("Level er aðeins fyrir iðkendur Snerpu og {netfang} er ekki skráð hjá okkur.", { netfang: me }) + '</p>' +
-          '<p>' + H("Æfir barnið hjá Snerpu? Skrifaðu okkur á {netfang} og við skráum netfangið þitt.", { netfang: mail }) + '</p>' +
+          '<p>' + H("Netfangið {netfang} er ekki í kerfinu hjá okkur.", { netfang: me }) + '</p>' +
+          '<p>' + H("Endilega hafðu samband við okkur á {netfang} og við bætum því inn.", { netfang: mail }) + '</p>' +
           '<p class="bd-smatt">' + H("Er barnið ekki í Snerpu? {hlekkur}.", { hlekkur: '<a href="' + (L.lang === "en" ? '/en' : '') + '/skraning-fotbolti">' + T("Skráðu það á æfingar") + '</a>' }) + '</p>') +
       '<div class="solo-acts">' + (ctx.staff ? '<a class="b1" href="/level/thjalfari">' + ic("grid") + T("Opna þjálfarasýn") + '</a>' : '') +
         '<button type="button" class="b2" data-bdout>' + ic("out") + T("Skrá inn með öðru netfangi") + '</button></div></div></section>';

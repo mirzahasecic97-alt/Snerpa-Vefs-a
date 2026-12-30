@@ -187,6 +187,8 @@ input[type="date"].inp { min-height: 54px; }
 .code-form #lg-code::placeholder { letter-spacing: 0; font-size: 16px; font-weight: 600; }
 .code-form .btn { width: 100%; }
 .code-sent { margin: 0; font-size: 14px; color: var(--muted); text-align: center; }
+.code-no { grid-column: 1 / -1; margin: 6px 0 0; padding: 12px 14px; border-left: 4px solid #ffff00; background: rgba(255,255,0,.12); color: #ffffff; font-size: 15px; line-height: 1.5; text-align: left; overflow-wrap: anywhere; }
+.code-no a { color: #ffffff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .code-back { justify-self: center; }
 
 /* Þjálfarasýn (eldri útgáfa) */

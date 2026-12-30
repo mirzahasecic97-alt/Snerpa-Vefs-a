@@ -2978,8 +2978,18 @@
       });
     });
     root.querySelectorAll(".code-form").forEach(function (f) {
+      // Óskráð netfang fær engan kóða. Skilaboðin standa í forminu þar til netfanginu er breytt.
+      function refused(v) {
+        var p = f.querySelector(".code-no") || document.createElement("p");
+        p.className = "code-no"; p.setAttribute("role", "alert");
+        p.innerHTML = v ? t("Netfangið <b>{netfang}</b> er ekki í kerfinu hjá okkur.", { netfang: esc(v) }) + " " +
+          t("Endilega hafðu samband við okkur á {netfang} og við bætum því inn.", { netfang: '<a href="mailto:info@snerpacoaching.is">info@snerpacoaching.is</a>' }) : "";
+        if (v) f.appendChild(p); else p.remove();
+      }
+      f.addEventListener("input", function () { refused(""); });
       f.addEventListener("submit", function (e) {
         e.preventDefault();
+        refused("");
         var btn = f.querySelector("button[type=submit]");
         if (f.dataset.step === "pw") {
           var em = (f.querySelector("#lg-email").value || "").trim().toLowerCase(), pv = f.querySelector("#lg-pw").value || "";
@@ -3002,7 +3012,11 @@
               '<button type="submit" class="btn">' + esc(t("Skrá inn")) + '</button><button type="button" class="link-btn code-back">' + esc(t("Annað netfang")) + '</button>';
             f.querySelector(".code-back").addEventListener("click", function () { location.reload(); });
             f.querySelector("input").focus();
-          }).catch(function (err) { btn.disabled = false; toast(err && err.message === "lokað" ? t("Snerpa Level opnar fljótlega.") : notListed(err && err.message) ? NOT : t("Ekki tókst að senda kóða. Bíddu aðeins og reyndu aftur."), true); });
+          }).catch(function (err) {
+            btn.disabled = false;
+            if (notListed(err && err.message)) { refused(v); return; }
+            toast(err && err.message === "lokað" ? t("Snerpa Level opnar fljótlega.") : t("Ekki tókst að senda kóða. Bíddu aðeins og reyndu aftur."), true);
+          });
         } else {
           var c = (f.querySelector("input").value || "").replace(/\s/g, "");
           if (!/^\d{6,10}$/.test(c)) { toast(t("Kóðinn er 6 tölustafir."), true); return; }
