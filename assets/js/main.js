@@ -11,7 +11,7 @@
       months: ["Janúar","Febrúar","Mars","Apríl","Maí","Júní","Júlí","Ágúst","September","Október","Nóvember","Desember"],
       easter_sun: "Páskadagur", may1: "Verkalýðsdagurinn", ascension: "Uppstigningardagur", whitsun: "Hvítasunnudagur",
       xmas: "Jólafrí", easter: "Páskafrí", summer_first: "Sumardagurinn fyrsti",
-      sun_title: "Fótbolti 6 til 8 ára kl. 12:30 og 9 til 11 ára kl. 13:30. Handbolti 12 til 13 ára kl. 10:00 og 14 til 15 ára kl. 11:00.",
+      sun_title: "Fótbolti 6 til 8 ára kl. 12:30 og 9 til 11 ára kl. 13:30. Handbolti 9 til 13 ára kl. 10:00 og 14 til 15 ára kl. 11:00.",
       sun_aria: "æfing", sat_title: "Fótbolti 12 til 14 ára kl. 12:00", sat_aria: "12 til 14 ára æfing kl. 12:00",
       week_title: "60+ Æfingar kl. 10:00 og kl. 11:00", week_aria: "60+ æfing", off: "frí",
       send_inquiry: "Senda fyrirspurn", next: "Áfram", sending: "Sendi...",
@@ -23,7 +23,7 @@
       months: ["January","February","March","April","May","June","July","August","September","October","November","December"],
       easter_sun: "Easter Sunday", may1: "Labour Day", ascension: "Ascension Day", whitsun: "Whit Sunday",
       xmas: "Christmas break", easter: "Easter break", summer_first: "First Day of Summer",
-      sun_title: "Football ages 6 to 8 at 12:30 and 9 to 11 at 13:30. Handball ages 12 to 13 at 10:00 and 14 to 15 at 11:00.",
+      sun_title: "Football ages 6 to 8 at 12:30 and 9 to 11 at 13:30. Handball ages 9 to 13 at 10:00 and 14 to 15 at 11:00.",
       sun_aria: "training", sat_title: "Football ages 12 to 14 at 12:00", sat_aria: "ages 12 to 14 training at 12:00",
       week_title: "60+ Training at 10:00 and 11:00", week_aria: "60+ training", off: "no training",
       send_inquiry: "Send inquiry", next: "Next", sending: "Sending...",
@@ -35,7 +35,7 @@
       months: ["Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec","Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"],
       easter_sun: "Niedziela Wielkanocna", may1: "Święto Pracy", ascension: "Wniebowstąpienie", whitsun: "Zielone Świątki",
       xmas: "Przerwa świąteczna", easter: "Przerwa wielkanocna", summer_first: "Pierwszy dzień lata",
-      sun_title: "Piłka nożna 6 do 8 lat o 12:30 i 9 do 11 lat o 13:30. Piłka ręczna 12 do 13 lat o 10:00 i 14 do 15 lat o 11:00.",
+      sun_title: "Piłka nożna 6 do 8 lat o 12:30 i 9 do 11 lat o 13:30. Piłka ręczna 9 do 13 lat o 10:00 i 14 do 15 lat o 11:00.",
       sun_aria: "trening", sat_title: "Piłka nożna 12 do 14 lat o 12:00", sat_aria: "trening 12 do 14 lat o 12:00",
       week_title: "Treningi 60+ o 10:00 i 11:00", week_aria: "trening 60+", off: "brak treningu",
       send_inquiry: "Wyślij zapytanie", next: "Dalej", sending: "Wysyłanie...",
@@ -588,7 +588,7 @@
     // Formid gefur vikudagsheiti en ekki dagsetningu. Vid reiknum naesta
     // slikan dag svo haegt se ad senda aminningu ad morgni aefingadags.
     // Handboltaformid er ekki med serstaka dag- og timareiti, their eru
-    // inni i aldurshopnum: "12 til 13 ara, sunnudaga kl. 10:00".
+    // inni i aldurshopnum: "9 til 13 ara, sunnudaga kl. 10:00".
     var dagurTexti = gogn.dagur || gogn.aldurshopur;
     var timiTexti = gogn.timi || gogn.aldurshopur;
     gogn.aefing_ts = naestiDagur(dagurTexti, timiTexti);
